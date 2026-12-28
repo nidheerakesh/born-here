@@ -5,7 +5,7 @@ Contracts are in `contracts.md`. Each task has its own branch and touches only i
 | # | Task | Owns | Needs | Proved by | State |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation | `sim/core`, `game/world.gd`, `tools`, `tests/core`, docs | - | `tools/test.sh core`, grey-box screenshot | done |
-| 1 | Cooking rules | `sim/cooking`, `data/ingredients.json`, `tests/cooking` | 0 | 22 reference dishes, 4 new ones, 4,000 random tries | wave 1a |
+| 1 | Cooking rules | `sim/cooking`, `data/ingredients.json`, `tests/cooking` | 0 | 22 reference dishes, 4 new ones, 4,000 random tries | merged |
 | 2 | Body and health | `sim/needs`, `data/needs.json`, `data/illness.json`, `tests/needs` | 0 | 30 sensible days above 80 health, 12 h of warning before any death | wave 1a |
 | 3 | Things, money, work | `sim/economy`, `data/items.json`, `data/jobs.json`, `data/prices.json`, `data/shops.json`, `data/start.json`, `tests/economy` | 0 | 10,000 transfers, 30 stable days | wave 1a |
 | 4 | NPC minds | `sim/npc`, `data/people.json`, `data/ai.json`, `tests/npc` | 1, 2, 3 merged | 30 days with no model, broken-model test, memory test | wave 1b |
