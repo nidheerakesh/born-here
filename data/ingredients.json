@@ -1,0 +1,106 @@
+{
+"kinds": {
+  "rice":         {"n":"Rice", "raw":"Dry rice", "u":50, "col":[250,247,236], "kcal":3.6, "water":0.12, "mins":0, "t":80, "br":0.05, "starch":1, "savoury":1},
+  "water":        {"n":"Water", "u":50, "liq":1, "water":1.0},
+  "egg":          {"n":"Egg", "raw":"Raw egg in its shell", "u":50, "col":[250,205,70], "kcal":1.5, "water":0.75, "mins":4, "t":62, "br":0.08, "prot":1, "savoury":1, "risk":45},
+  "flour":        {"n":"Flour", "raw":"Dry flour", "u":100, "col":[240,226,196], "kcal":3.6, "water":0.12, "mins":5, "t":62, "br":0.1, "starch":1, "risk_once":14},
+  "potato":       {"n":"Potato", "raw":"Raw potato", "u":80, "col":[238,208,120], "kcal":0.8, "water":0.79, "mins":18, "t":75, "br":0.09, "starch":1, "savoury":1, "cuts":1, "stir_mush":0.14, "boil_mush":0.025, "dry_slow":0.6},
+  "onion":        {"n":"Onion", "raw":"Raw onion", "u":60, "col":[226,176,200], "kcal":0.4, "water":0.89, "mins":9, "t":70, "br":0.1, "wet":0.35, "savoury":1, "cuts":1, "raw_ok":1, "gentle":-6},
+  "tomato":       {"n":"Tomato", "raw":"Tomato", "u":70, "col":[214,58,40], "kcal":0.2, "water":0.94, "mins":7, "t":65, "br":0.06, "wet":0.6, "savoury":1, "cuts":1, "raw_ok":1, "stir_mush":0.08, "boil_mush":0.025},
+  "fish":         {"n":"Fish", "raw":"Raw fish", "u":100, "col":[222,206,200], "kcal":1.2, "water":0.75, "mins":9, "t":60, "br":0.08, "prot":1, "wet":0.1, "savoury":1, "cuts":1, "stir_mush":0.08, "risk":60},
+  "milk":         {"n":"Milk", "u":100, "liq":1, "kcal":0.6, "water":0.87},
+  "oil":          {"n":"Oil", "u":15, "liq":1, "kcal":9, "water":0},
+  "sugar":        {"n":"Sugar", "u":10, "col":[255,255,255], "kcal":4, "water":0, "mins":2, "t":99, "br":0.12, "seas":1, "sweet":1},
+  "salt":         {"n":"Salt", "u":1, "col":[255,255,255], "kcal":0, "water":0, "seas":1},
+  "chilli":       {"n":"Chilli powder", "name":"chilli", "u":2, "col":[196,44,20], "kcal":0, "water":0.08, "br":0.12, "seas":1, "hot":1},
+  "choc":         {"n":"Chocolate", "raw":"Chocolate", "u":25, "col":[82,44,26], "kcal":5.4, "water":0.01, "mins":1, "t":32, "br":0.12, "cuts":1, "raw_ok":1, "sweet":0.5},
+  "coconut":      {"n":"Coconut", "raw":"Coconut", "u":40, "col":[250,248,240], "kcal":3.5, "water":0.47, "mins":6, "t":60, "br":0.11, "cuts":1, "raw_ok":1, "eaten_raw":1, "sweet":0.03, "gentle":-4},
+  "curry_leaves": {"n":"Curry leaves", "raw":"Curry leaves", "plural":1, "u":2, "col":[52,110,44], "kcal":1.1, "water":0.64, "mins":2, "t":60, "br":0.16, "cuts":1, "raw_ok":1, "eaten_raw":1, "aroma":1, "best_pct":2, "not_sweet":1},
+  "garlic":       {"n":"Garlic", "raw":"Garlic", "u":5, "col":[244,238,220], "kcal":1.5, "water":0.59, "mins":4, "t":65, "br":0.13, "cuts":1, "raw_ok":1, "eaten_raw":1, "aroma":1, "best_pct":5, "not_sweet":1},
+  "ginger":       {"n":"Ginger", "raw":"Ginger", "u":10, "col":[222,196,130], "kcal":0.8, "water":0.79, "mins":5, "t":70, "br":0.1, "cuts":1, "raw_ok":1, "eaten_raw":1, "aroma":1, "best_pct":5, "gentle":4},
+  "green_chilli": {"n":"Green chilli", "raw":"Green chilli", "u":5, "col":[70,140,50], "kcal":0.4, "water":0.88, "mins":4, "t":65, "br":0.1, "cuts":1, "raw_ok":1, "eaten_raw":1, "aroma":1, "best_pct":6, "hot":0.2, "not_sweet":1},
+  "turmeric":     {"n":"Turmeric", "u":1, "col":[232,160,24], "kcal":3.1, "water":0.12, "br":0.12, "seas":1, "best_pct":0.8, "gentle":2},
+  "coriander":    {"n":"Coriander powder", "name":"coriander", "u":3, "col":[166,132,74], "kcal":3, "water":0.09, "br":0.12, "seas":1, "best_pct":2.5, "not_sweet":1},
+  "lentils":      {"n":"Lentils", "raw":"Dry lentils", "plural":1, "u":50, "col":[232,176,70], "kcal":3.5, "water":0.1, "mins":16, "t":80, "br":0.08, "starch":1, "savoury":1, "stir_mush":0.12, "boil_mush":0.05, "soak":{"cap":1.7, "rate":0.09, "done":1.1, "from_c":70}, "gentle":-3},
+  "chicken":      {"n":"Chicken", "raw":"Raw chicken", "u":100, "col":[240,196,180], "kcal":1.7, "water":0.7, "mins":16, "t":68, "br":0.08, "prot":1, "wet":0.12, "savoury":1, "cuts":1, "stir_mush":0.02, "risk":60, "risk_once":35},
+  "banana":       {"n":"Banana", "raw":"Banana", "u":100, "col":[246,222,130], "kcal":0.9, "water":0.75, "mins":5, "t":60, "br":0.12, "cuts":1, "raw_ok":1, "eaten_raw":1, "stir_mush":0.14, "boil_mush":0.025, "sweet":0.045, "gentle":6},
+  "tea":          {"n":"Tea", "raw":"Dry tea leaves", "name":"tea leaves", "plural":1, "u":4, "col":[58,34,22], "kcal":0, "water":0.05, "mins":3, "t":75, "br":0.15, "raw_ok":1, "eaten_raw":1, "gentle":-4}
+},
+
+"step_min": 0.1,
+"heated_vessels": ["pot", "pan", "steam"],
+"cracks_eggs": ["pan", "bowl"],
+"tap_ml": 250,
+"capacity_ml": {"pot": 3500, "pan": 1800, "steam": 3000, "bowl": 600, "plate": 700, "board": 1000},
+"trace": 1.0,
+"dust_g": 0.001,
+
+"hands": {
+  "all": 0.999, "least_part": 0.001, "joins_cook": 0.03, "joins_brown": 0.03, "joins_hyd": 0.05, "add_unmixes": 0.5,
+  "cut_to": [[0.9, 0.5], [0.4, 0.25], [0.1, 0.1]], "empty_ml": 2, "oil_clings": 0.08, "oil_clings_ml": 1, "oil_clings_fry": 0.3,
+  "alike": {"cook": 0.08, "brown": 0.08, "hyd": 0.12, "scr": 0.3, "beat": 0.1, "mush": 0.15, "old": 0.2, "off": 0.5}
+},
+"dough": {
+  "least_g": 10, "least_hyd": 0.33, "egg_wet": 0.7, "egg_wet_until": 0.3, "filling": 1.6, "ball_wet": 0.24, "ball_hyd": 0.95, "batter_wet": 4
+},
+"side_by_side": {"least_left": 0.25, "splash": 0.1},
+
+"heat": {
+  "room_c": 28, "level_c": [28, 135, 190, 265], "warm_rate": 0.55, "warm_mass_g": 300, "cool_rate": 0.035,
+  "boil_c": 100, "simmer_c": 93, "steam_low_c": 92,
+  "wet_ml": 3, "wet_share": 0.03, "counts_c": 80, "still_c": 0.05,
+  "add_liquid_g": 80, "add_solid_g": 200, "vessel_g": 120
+},
+"fry": {"from_c": 115, "oil_ml": 4, "deep_ml": 40, "deep_share": 0.55},
+"evaporate": {
+  "from_c": 70, "hot_c": 85, "boil_c": 96, "warm": 0.4, "hot": 1.6, "boil": [0, 2, 5, 12], "pan": 1.7
+},
+"rice": {
+  "from_c": 70, "span_c": 28, "first_hyd": 2, "first_rate": 0.15, "full_hyd": 4.2, "full_rate": 0.045,
+  "steam_share": 0.35, "hyd_done": 1.85, "mush_from": 1, "mush_c": 85, "mush_min": 28
+},
+"flour": {
+  "damp": 0.3,   "stir_hyd": 0.8, "hot_c": 64, "hot_hyd": 2.4, "hot_rate": 0.5, "cook_rate": 0.75, "speed_max": 1.6, "span_c": 38, "ball_size": 1.6, "flat_size": 0
+},
+"egg": {
+  "size": 0.25, "in_shell": 0.42, "thin": 0.3, "beat_until": 0.06, "scramble_until": 0.97, "scramble": 0.4, "scramble_set": 0.12, "loose_ml": 0.8
+},
+"cook": {
+  "max": 1.5, "speed_max": 1.7, "size_min": 0.3, "size_part": 0.7, "weep_from": 0.2, "weep_rate": 0.12, "weep_water": 0.55,
+  "stir_mush_from": 0.85, "boil_mush_from": 1.2, "dry_oil_ml": 3
+},
+"brown": {
+  "from_c": 115, "base_c": 112, "span_c": 68, "max": 2.3, "no_oil": 0.85, "stirred": 0.6, "stirred_min": 1.2,
+  "flat": 1.9, "fine": 1.5, "dry_rice": 0.03, "dry_rice_until": 0.5, "fine_size": 0.2, "oil_ml": 2
+},
+"aroma_max": 0.3,
+"spoil": {"old_from": 0.5, "old_taste": 18, "old_safe": 12, "off_taste": 45, "off_safe": 65, "off_all": 0.2, "old_says": 0.4},
+
+"read": {
+  "raw": 0.8, "main_share": 0.45, "milk_sweet": 0.05, "deep_water_ml": 5, "deep_min": 0.5,
+  "milky_ml": 30, "milky_water": 0.5, "milky_much_ml": 60, "milky_food": 0.6
+},
+
+"judge": {
+  "fried_min": 0.5, "raw_c": 0.12, "half_c": 0.5, "flour_c": 0.7, "mushy": 0.4, "wet": 1.0, "risk_until": 0.8, "burnt_risk_from": 1.0,
+  "known": 66, "unknown": 48, "not_a_meal": 14,
+  "dark": 0.7, "burnt": 0.95, "charcoal": 1.7,
+  "salt_low": 0.15, "salt_high": 1.6, "salt_name": 2.6, "salt_bad": 12, "salt_good": 12, "salt_over": 22,
+  "sweet_from": 4, "sweet_good": 8, "sweet_high": 28, "sweet_over": 12,
+  "spice_high": 0.9, "spice_name": 1.4, "spice_good": 7, "spice_over": 14,
+  "browned": 11, "browned_from": 0.12, "browned_to": 0.6, "bitter": 70, "clash": 26, "raw": 24, "nearly": 10, "greasy_from": 0.22, "greasy": 12,
+  "aroma": 3, "aroma_most": 10, "aroma_over": 6, "aroma_over_most": 18, "aroma_in_sweet": 8,
+  "brew": 8, "brew_low": 0.8, "brew_high": 4, "brew_over": 10,
+  "burnt_risk": 18, "full_kcal": 450, "deep_oil_eaten": 0.08,
+  "gentle": 72, "gentle_wet": 20, "gentle_oil": 160, "gentle_spice": 38, "gentle_brown": 25, "gentle_brown_from": 0.6, "gentle_salt_from": 1.4, "gentle_salt": 18,
+  "gentle_unsafe": 0.8, "gentle_clash": 15, "gentle_deep": 40, "gentle_no_food": 60, "gentle_raw": 18
+},
+"status": {"very_hot_c": 120, "hot_c": 45, "steam_c": 90, "boil_c": 96, "simmer_c": 80, "wet_ml": 3, "fry_min": 0.2, "round_ml": 5},
+"told": {"heat_min": 0.5, "new_share": 0.3, "cooked": 0.3},
+"clash": [
+  ["fish", "choc", 0], ["onion", "choc", 0], ["fish", "sugar", 9], ["tomato", "choc", 0], ["onion", "sugar", 9], ["fish", "milk", 40],
+  ["chicken", "choc", 0], ["chicken", "sugar", 9], ["lentils", "choc", 0], ["garlic", "choc", 0],
+  ["banana", "fish", 0], ["banana", "chicken", 0], ["banana", "onion", 0], ["banana", "garlic", 0],
+  ["tea", "fish", 0], ["tea", "chicken", 0], ["tea", "onion", 0], ["tea", "garlic", 0], ["tea", "egg", 0], ["tea", "rice", 0]
+]
+}
