@@ -1,0 +1,68 @@
+{
+ "shelf": {
+  "name": "Shelf",
+  "unit": "count",
+  "holds_g": 60000,
+  "fixed": true
+ },
+ "stall_box": {
+  "name": "Stall",
+  "unit": "count",
+  "holds_g": 200000,
+  "fixed": true
+ },
+ "pot": {
+  "name": "Pot",
+  "unit": "count",
+  "weight_g": 900,
+  "vessel": true
+ },
+ "pan": {
+  "name": "Pan",
+  "unit": "count",
+  "weight_g": 1100,
+  "vessel": true
+ },
+ "steam": {
+  "name": "Steamer",
+  "unit": "count",
+  "weight_g": 1200,
+  "vessel": true
+ },
+ "bowl": {
+  "name": "Bowl",
+  "unit": "count",
+  "weight_g": 300,
+  "vessel": true
+ },
+ "plate": {
+  "name": "Plate",
+  "unit": "count",
+  "weight_g": 350,
+  "vessel": true
+ },
+ "board": {
+  "name": "Board",
+  "unit": "count",
+  "weight_g": 800,
+  "vessel": true
+ },
+ "rice": {
+  "name": "Rice",
+  "unit": "g"
+ },
+ "salt": {
+  "name": "Salt",
+  "unit": "g"
+ },
+ "onion": {
+  "name": "Onion",
+  "unit": "g",
+  "piece_g": 60
+ },
+ "egg": {
+  "name": "Egg",
+  "unit": "g",
+  "piece_g": 50
+ }
+}

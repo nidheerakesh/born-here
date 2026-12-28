@@ -1,0 +1,6 @@
+{
+ "hunger_per_hour": 4.0,
+ "thirst_per_hour": 6.0,
+ "energy_per_hour": 4.5,
+ "sleep_energy_per_hour": 12.0
+}

@@ -1,0 +1,17 @@
+{
+  "move_to": {"need": {}, "may": {"pos": "vec3", "place": "text", "run": "bool"}},
+  "take": {"need": {"item": "int"}, "may": {"amount": "num", "slot": "text"}},
+  "put": {"need": {"item": "int"}, "may": {"amount": "num", "into": "int", "place": "text", "pos": "vec3"}},
+  "give": {"need": {"item": "int", "to": "int"}, "may": {"amount": "num"}},
+  "buy": {"need": {"item": "int"}, "may": {"amount": "num"}},
+  "sell": {"need": {"item": "int", "shop": "text"}, "may": {"amount": "num"}},
+  "use": {"need": {"object": "text"}, "may": {"set": "num", "item": "int"}},
+  "cook": {"need": {"op": "text", "vessel": "int"}, "may": {"item": "int", "into": "int", "lot": "int", "share": "num", "amount": "num"}},
+  "eat": {"need": {"item": "int"}, "may": {"share": "num", "eater": "int"}},
+  "drink": {"need": {}, "may": {"item": "int", "object": "text", "ml": "num", "drinker": "int"}},
+  "sleep": {"need": {}, "may": {"object": "text", "wake": "bool"}},
+  "work": {"need": {}, "may": {"stop": "bool"}},
+  "say": {"need": {"text": "text"}, "may": {"to": "int"}},
+  "gesture": {"need": {"kind": "text"}, "may": {"to": "int"}},
+  "visit_clinic": {"need": {}, "may": {}}
+}

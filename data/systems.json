@@ -1,0 +1,7 @@
+[
+  {"name": "movement", "script": "res://sim/core/movement.gd"},
+  {"name": "economy", "script": "res://sim/economy/economy.gd"},
+  {"name": "cooking", "script": "res://sim/cooking/cooking.gd"},
+  {"name": "needs", "script": "res://sim/needs/needs.gd"},
+  {"name": "npc", "script": "res://sim/npc/npc.gd"}
+]

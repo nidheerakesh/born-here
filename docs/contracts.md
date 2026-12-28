@@ -1,0 +1,113 @@
+# Contracts
+
+The shared parts every system builds on. Only the lead changes this file.
+If you need a change, stop and say why.
+
+## Units
+
+Grams, millilitres, metres, °C, game minutes, whole rupees. Needs, health and food scores run 0 to 100, and more is always better.
+Time: 1 real second = 0.4 game minutes, a day = 1440 game minutes = 1 real hour, a year = 24 days. `sim.clock` has `t`, `day()`, `hour()`, `between(from, to)`.
+
+## The simulation
+
+`Sim.new_game(seed)` makes a world. `sim.submit(actor, verb, args)` asks for something and returns `{ok, why, data}`. `sim.step(game_min)` moves time on in fixed ticks of `sim.tick_min` (0.1). Long tests may set `sim.tick_min = 1.0`, so every system must behave the same at any tick from 0.1 to 1.0. Use `sim.rng` for chance, never `randf()`.
+
+A client may read anything and change nothing. Inside `sim/`, use only these to change shared things:
+
+| Need | Call |
+| --- | --- |
+| New thing | `sim.make_item(kind, amount, where, owner, why)` |
+| Thing is used up | `sim.destroy_item(item, why)`, only when empty |
+| Move a whole thing | `sim.move_item(item, where)` |
+| Part of a stack | `sim.split_item(item, amount)`, `sim.merge_items(into, from)` |
+| Money | `sim.pay(from, to, amount, why)`, returns false if it cannot |
+| Tell the world | `sim.emit_event(type, actor, data)` |
+
+`where` is one of `Sim.at_place(place, pos)`, `Sim.in_hands(p)`, `Sim.in_bag(p)`, `Sim.in_item(item)`.
+Look things up with `carried`, `contents`, `lying_in`, `item_pos`, `item_place`, `can_reach`, `can_reach_fixture`, `near`, `witnesses`.
+Account keys are `"p:3"` for a person, `"shop:market"`, `"org:clinic"`, and `Sim.OUTSIDE` for the world beyond the town. The sum of all accounts is always zero.
+
+## Systems
+
+Extend `SimSystem` (`sim/core/system.gd`): `verbs`, `setup`, `apply`, `step`, `on_event`, `to_dict`, `from_dict`. They load from `data/systems.json`. Reach another system with `sim.system(&"cooking")`. Anything a system remembers outside `Person.` and `Item.` must go through its own `to_dict` and `from_dict`, using plain values only. A world that is saved and loaded must carry on exactly as if it had not been.
+
+Return `done(data)`, `fail(why)`, or `not_mine()` when another system may answer the same verb. `apply` changes nothing when it fails.
+
+## Person and Item
+
+Fields are in `sim/core/person.gd` and `sim/core/item.gd`. Notes:
+
+- `needs`: hunger, thirst, energy, hygiene, mood (0 bad, 100 good) and temp_c. Owned by needs. Others change mood only through events.
+- `conditions`: `{id, severity 0-100, since, signs: [..], seen_since}`. Signs are plain words the client can show and play: cough, shiver, sweat, vomit, limp, faint, pale, wince.
+- `activity`: `{verb, since, ...}` while busy with sleep, faint or work, else empty.
+- `relations`: `{person_id: {kind, warmth -100..100, ...}}`. `memories`: `{t, what, who, feeling, ...}`. Owned by npc, for players too.
+- An item is always in exactly one place. `amount` is in the unit given in `data/items.json`.
+
+## Food
+
+Owned by cooking. An item whose definition has `vessel: true` (pot, pan, steam, bowl, plate, board) holds food in `item.state.vessel`, which is the prototype's vessel: `{id, items: [lots], water, milk, oil, T, heat, ...}`. Raw stacks (rice, eggs) are ordinary items until added to a vessel, and then the item loses that weight and the vessel gains it.
+
+- `cooking.facts(sim, item) -> {name, grams, kcal, water_ml, taste, gentle, safe, spice, salt, temp_c, kinds, raw}` for all of the food in it. `{}` if there is none. `spice` and `salt` are percent by weight. `raw` is `{kind: how cooked 0-1}` for risky things (egg, fish, chicken, flour).
+- `cooking.take_share(sim, item, share) -> facts` of the part removed. The vessel stays, the food goes.
+
+`data/items.json` belongs to economy, `data/ingredients.json` to cooking. A food kind uses the same name in both.
+
+## Fixtures
+
+Fixed objects such as `home/stove` are in `sim.map.fixtures` as `{kind, place, pos}`. Kinds: stove, counter, tap, bed, desk, stall, field. What changes about one is in `sim.fixture_state[id]`, for example `{"heat": 2, "vessel": 14}`.
+
+## Verbs
+
+Arguments and types are in `data/verbs.json` and are checked before a system sees them. Any verb can fail with `no_such_verb`, `no_such_person`, `bad_args`, `dead`, `asleep`, `cannot`.
+
+| Verb | Arguments | What happens | Fails with |
+| --- | --- | --- | --- |
+| `move_to` | pos or place, run | Walks there over time. A player with `pos` goes straight; everyone else uses the paths | `no_such_place` |
+| `take` | item, amount, slot hands/bag | Picks up all or part. Taking what is someone else's works, and is a `theft` event if seen | `no_such_item`, `too_far`, `too_heavy`, `hands_full`, `fixed` |
+| `put` | item, amount, into or pos | Puts down or into a container | `not_carrying`, `too_far`, `full` |
+| `give` | item, to, amount | Hands over, ownership goes too | `too_far`, `not_carrying`, `too_heavy` |
+| `buy` | item, amount | Pays the shown price, goes to the bag | `not_for_sale`, `closed`, `no_money`, `too_far`, `too_heavy` |
+| `sell` | item, shop, amount | The shop pays if it wants it and can | `not_wanted`, `closed`, `shop_has_no_money`, `not_yours`, `too_far` |
+| `use` | object, set, item | Works a fixture. Stove: heat 0 to 3, with `item` puts a vessel on it. Tap: with `item` fills it by `set` ml, without it washes hands and body. Field: farm work | `too_far`, `cannot`, `in_use` |
+| `cook` | op, vessel, item, into, lot, share, amount | One hand movement, see below | `not_a_vessel`, `too_far`, `nothing_there`, `bad_op` |
+| `eat` | item, share, eater | Eats, or feeds `eater` when close. An awake person who feels well may refuse | `not_food`, `too_far`, `full`, `refused` |
+| `drink` | item or object, ml, drinker | From a vessel or a tap | `nothing_there`, `too_far` |
+| `sleep` | object, wake | Lies down, or gets up with `wake` | `in_use`, `too_far` |
+| `work` | stop | Works the actor's job, or stops | `no_job`, `not_here`, `closed`, `too_ill` |
+| `say` | text, to | Speech, at most 200 characters, never a command | `too_far` |
+| `gesture` | kind, to | wave, nod, shake_head, point, hug, bow, laugh, cry | `bad_kind`, `too_far` |
+| `visit_clinic` | none | Sees the clinic: pays the fee, gets treated | `not_here`, `closed`, `no_money`, `not_needed` |
+
+`cook` ops: `add` item to vessel by `amount`; `take` a `share` of `lot` from vessel `into` another vessel; `pour` vessel `into` another; `stir`; `cut` a lot, or everything; `crack`; `flatten`.
+
+## Events
+
+`{type, t, actor, place, data}`, sent on `sim.event` and to every system's `on_event`.
+
+| Type | Data |
+| --- | --- |
+| `entered`, `arrived` | from, to / none |
+| `item_made`, `item_gone` | item, kind, amount, why |
+| `took`, `put`, `gave`, `bought`, `sold` | item, kind, amount, price, to |
+| `theft` | item, kind, owner, seen_by: [ids] |
+| `paid`, `unpaid`, `lost_job` | amount, why |
+| `shop_opened`, `shop_closed` | shop |
+| `cooked` | vessel, name, taste |
+| `ate`, `drank` | food facts, fed_by |
+| `fell_ill`, `got_worse`, `got_better`, `recovered` | condition |
+| `fainted`, `died` | cause |
+| `slept`, `woke` | none / slept_min |
+| `treated` | condition, fee |
+| `said`, `gestured` | text or kind, to |
+
+## The client
+
+`World` (`game/world.gd`) holds `sim`. Scenes read `World.sim`, call `World.ask(verb, args)` for the player, and listen to `World.event`. The simulation ticks 4 times a second, so scenes smooth between positions themselves.
+
+## The town
+
+Positions, sizes, doors, fixtures and paths are in `data/places.json`, owned by the lead. Models are built around their place's centre at floor level, facing the way their door does, so they can be put at `pos` with no offset.
+
+## Tests
+
+`tests/<folder>/test_*.gd` extends `TestCase`. `tools/test.sh <folder>` runs one folder, `tools/test.sh` runs all, side by side. A test file should finish in under 30 seconds. `tools/shot.sh <scene> <out.png> [frames] [key=value]` takes a screenshot; a scene may have `shot(options)` to set itself up.

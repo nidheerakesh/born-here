@@ -1,0 +1,685 @@
+{
+ "places": {
+  "home": {
+   "name": "Home",
+   "kind": "home",
+   "pos": [
+    -36,
+    0,
+    -14
+   ],
+   "size": [
+    12,
+    4,
+    10
+   ],
+   "door": [
+    -36,
+    0,
+    -9.0
+   ],
+   "fixtures": {
+    "home/stove": {
+     "kind": "stove",
+     "pos": [
+      -39.5,
+      0,
+      -18
+     ]
+    },
+    "home/counter": {
+     "kind": "counter",
+     "pos": [
+      -37.5,
+      0,
+      -18
+     ]
+    },
+    "home/tap": {
+     "kind": "tap",
+     "pos": [
+      -35.5,
+      0,
+      -18
+     ]
+    },
+    "home/bed_1": {
+     "kind": "bed",
+     "pos": [
+      -32,
+      0,
+      -17.5
+     ]
+    },
+    "home/bed_2": {
+     "kind": "bed",
+     "pos": [
+      -32,
+      0,
+      -14
+     ]
+    }
+   }
+  },
+  "house_1": {
+   "name": "House 1",
+   "kind": "house",
+   "pos": [
+    -16,
+    0,
+    -14
+   ],
+   "size": [
+    10,
+    4,
+    9
+   ],
+   "door": [
+    -16,
+    0,
+    -9.5
+   ],
+   "fixtures": {
+    "house_1/stove": {
+     "kind": "stove",
+     "pos": [
+      -19,
+      0,
+      -17
+     ]
+    },
+    "house_1/counter": {
+     "kind": "counter",
+     "pos": [
+      -17,
+      0,
+      -17
+     ]
+    },
+    "house_1/tap": {
+     "kind": "tap",
+     "pos": [
+      -15,
+      0,
+      -17
+     ]
+    },
+    "house_1/bed_1": {
+     "kind": "bed",
+     "pos": [
+      -12.5,
+      0,
+      -16.5
+     ]
+    },
+    "house_1/bed_2": {
+     "kind": "bed",
+     "pos": [
+      -12.5,
+      0,
+      -14
+     ]
+    },
+    "house_1/bed_3": {
+     "kind": "bed",
+     "pos": [
+      -12.5,
+      0,
+      -11.5
+     ]
+    }
+   }
+  },
+  "house_2": {
+   "name": "House 2",
+   "kind": "house",
+   "pos": [
+    4,
+    0,
+    -14
+   ],
+   "size": [
+    10,
+    4,
+    9
+   ],
+   "door": [
+    4,
+    0,
+    -9.5
+   ],
+   "fixtures": {
+    "house_2/stove": {
+     "kind": "stove",
+     "pos": [
+      1,
+      0,
+      -17
+     ]
+    },
+    "house_2/counter": {
+     "kind": "counter",
+     "pos": [
+      3,
+      0,
+      -17
+     ]
+    },
+    "house_2/tap": {
+     "kind": "tap",
+     "pos": [
+      5,
+      0,
+      -17
+     ]
+    },
+    "house_2/bed_1": {
+     "kind": "bed",
+     "pos": [
+      7.5,
+      0,
+      -16.5
+     ]
+    },
+    "house_2/bed_2": {
+     "kind": "bed",
+     "pos": [
+      7.5,
+      0,
+      -14
+     ]
+    },
+    "house_2/bed_3": {
+     "kind": "bed",
+     "pos": [
+      7.5,
+      0,
+      -11.5
+     ]
+    }
+   }
+  },
+  "clinic": {
+   "name": "Clinic",
+   "kind": "clinic",
+   "pos": [
+    26,
+    0,
+    -14
+   ],
+   "size": [
+    14,
+    4,
+    10
+   ],
+   "door": [
+    26,
+    0,
+    -9.0
+   ],
+   "fixtures": {
+    "clinic/desk": {
+     "kind": "desk",
+     "pos": [
+      26,
+      0,
+      -16
+     ]
+    },
+    "clinic/bed_1": {
+     "kind": "bed",
+     "pos": [
+      22,
+      0,
+      -17
+     ]
+    },
+    "clinic/tap": {
+     "kind": "tap",
+     "pos": [
+      31,
+      0,
+      -18
+     ]
+    }
+   }
+  },
+  "house_3": {
+   "name": "House 3",
+   "kind": "house",
+   "pos": [
+    -32,
+    0,
+    14
+   ],
+   "size": [
+    10,
+    4,
+    9
+   ],
+   "door": [
+    -32,
+    0,
+    9.5
+   ],
+   "fixtures": {
+    "house_3/stove": {
+     "kind": "stove",
+     "pos": [
+      -35,
+      0,
+      11
+     ]
+    },
+    "house_3/counter": {
+     "kind": "counter",
+     "pos": [
+      -33,
+      0,
+      11
+     ]
+    },
+    "house_3/tap": {
+     "kind": "tap",
+     "pos": [
+      -31,
+      0,
+      11
+     ]
+    },
+    "house_3/bed_1": {
+     "kind": "bed",
+     "pos": [
+      -28.5,
+      0,
+      11.5
+     ]
+    },
+    "house_3/bed_2": {
+     "kind": "bed",
+     "pos": [
+      -28.5,
+      0,
+      14
+     ]
+    },
+    "house_3/bed_3": {
+     "kind": "bed",
+     "pos": [
+      -28.5,
+      0,
+      16.5
+     ]
+    }
+   }
+  },
+  "house_4": {
+   "name": "House 4",
+   "kind": "house",
+   "pos": [
+    -12,
+    0,
+    14
+   ],
+   "size": [
+    10,
+    4,
+    9
+   ],
+   "door": [
+    -12,
+    0,
+    9.5
+   ],
+   "fixtures": {
+    "house_4/stove": {
+     "kind": "stove",
+     "pos": [
+      -15,
+      0,
+      11
+     ]
+    },
+    "house_4/counter": {
+     "kind": "counter",
+     "pos": [
+      -13,
+      0,
+      11
+     ]
+    },
+    "house_4/tap": {
+     "kind": "tap",
+     "pos": [
+      -11,
+      0,
+      11
+     ]
+    },
+    "house_4/bed_1": {
+     "kind": "bed",
+     "pos": [
+      -8.5,
+      0,
+      11.5
+     ]
+    },
+    "house_4/bed_2": {
+     "kind": "bed",
+     "pos": [
+      -8.5,
+      0,
+      14
+     ]
+    },
+    "house_4/bed_3": {
+     "kind": "bed",
+     "pos": [
+      -8.5,
+      0,
+      16.5
+     ]
+    }
+   }
+  },
+  "market": {
+   "name": "Market",
+   "kind": "market",
+   "pos": [
+    14,
+    0,
+    16
+   ],
+   "size": [
+    24,
+    4,
+    16
+   ],
+   "door": [
+    14,
+    0,
+    8.0
+   ],
+   "fixtures": {
+    "market/stall_1": {
+     "kind": "stall",
+     "pos": [
+      7,
+      0,
+      18
+     ]
+    },
+    "market/stall_2": {
+     "kind": "stall",
+     "pos": [
+      14,
+      0,
+      18
+     ]
+    },
+    "market/stall_3": {
+     "kind": "stall",
+     "pos": [
+      21,
+      0,
+      18
+     ]
+    }
+   }
+  },
+  "tea_stall": {
+   "name": "Tea stall",
+   "kind": "tea_stall",
+   "pos": [
+    36,
+    0,
+    12
+   ],
+   "size": [
+    7,
+    4,
+    6
+   ],
+   "door": [
+    36,
+    0,
+    9.0
+   ],
+   "fixtures": {
+    "tea_stall/stove": {
+     "kind": "stove",
+     "pos": [
+      34.5,
+      0,
+      13
+     ]
+    },
+    "tea_stall/counter": {
+     "kind": "counter",
+     "pos": [
+      36.5,
+      0,
+      13
+     ]
+    },
+    "tea_stall/tap": {
+     "kind": "tap",
+     "pos": [
+      38.5,
+      0,
+      13
+     ]
+    }
+   }
+  },
+  "farm": {
+   "name": "Farm",
+   "kind": "farm",
+   "pos": [
+    64,
+    0,
+    0
+   ],
+   "size": [
+    30,
+    4,
+    30
+   ],
+   "door": [
+    49.0,
+    0,
+    0
+   ],
+   "fixtures": {
+    "farm/field_1": {
+     "kind": "field",
+     "pos": [
+      60,
+      0,
+      -6
+     ]
+    },
+    "farm/field_2": {
+     "kind": "field",
+     "pos": [
+      60,
+      0,
+      6
+     ]
+    },
+    "farm/well": {
+     "kind": "tap",
+     "pos": [
+      53,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "paths": {
+  "nodes": {
+   "door_home": [
+    -36,
+    0,
+    -9.0
+   ],
+   "road_home": [
+    -36,
+    0,
+    0
+   ],
+   "door_house_1": [
+    -16,
+    0,
+    -9.5
+   ],
+   "road_house_1": [
+    -16,
+    0,
+    0
+   ],
+   "door_house_2": [
+    4,
+    0,
+    -9.5
+   ],
+   "road_house_2": [
+    4,
+    0,
+    0
+   ],
+   "door_clinic": [
+    26,
+    0,
+    -9.0
+   ],
+   "road_clinic": [
+    26,
+    0,
+    0
+   ],
+   "door_house_3": [
+    -32,
+    0,
+    9.5
+   ],
+   "road_house_3": [
+    -32,
+    0,
+    0
+   ],
+   "door_house_4": [
+    -12,
+    0,
+    9.5
+   ],
+   "road_house_4": [
+    -12,
+    0,
+    0
+   ],
+   "door_market": [
+    14,
+    0,
+    8.0
+   ],
+   "road_market": [
+    14,
+    0,
+    0
+   ],
+   "door_tea_stall": [
+    36,
+    0,
+    9.0
+   ],
+   "road_tea_stall": [
+    36,
+    0,
+    0
+   ],
+   "door_farm": [
+    49.0,
+    0,
+    0
+   ],
+   "road_farm": [
+    46.0,
+    0,
+    0
+   ]
+  },
+  "edges": [
+   [
+    "door_home",
+    "road_home"
+   ],
+   [
+    "door_house_1",
+    "road_house_1"
+   ],
+   [
+    "door_house_2",
+    "road_house_2"
+   ],
+   [
+    "door_clinic",
+    "road_clinic"
+   ],
+   [
+    "door_house_3",
+    "road_house_3"
+   ],
+   [
+    "door_house_4",
+    "road_house_4"
+   ],
+   [
+    "door_market",
+    "road_market"
+   ],
+   [
+    "door_tea_stall",
+    "road_tea_stall"
+   ],
+   [
+    "door_farm",
+    "road_farm"
+   ],
+   [
+    "road_home",
+    "road_house_3"
+   ],
+   [
+    "road_house_3",
+    "road_house_1"
+   ],
+   [
+    "road_house_1",
+    "road_house_4"
+   ],
+   [
+    "road_house_4",
+    "road_house_2"
+   ],
+   [
+    "road_house_2",
+    "road_market"
+   ],
+   [
+    "road_market",
+    "road_clinic"
+   ],
+   [
+    "road_clinic",
+    "road_tea_stall"
+   ],
+   [
+    "road_tea_stall",
+    "road_farm"
+   ]
+  ]
+ }
+}

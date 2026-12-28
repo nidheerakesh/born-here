@@ -1,0 +1,106 @@
+{
+ "items": [
+  {
+   "kind": "shelf",
+   "amount": 1,
+   "place": "home",
+   "pos": [
+    -39,
+    0,
+    -18.5
+   ],
+   "owner": "p:2",
+   "name": "home_shelf"
+  },
+  {
+   "kind": "rice",
+   "amount": 150,
+   "in": "home_shelf",
+   "owner": "p:2"
+  },
+  {
+   "kind": "salt",
+   "amount": 40,
+   "in": "home_shelf",
+   "owner": "p:2"
+  },
+  {
+   "kind": "pot",
+   "amount": 1,
+   "in": "home_shelf",
+   "owner": "p:2"
+  },
+  {
+   "kind": "pan",
+   "amount": 1,
+   "in": "home_shelf",
+   "owner": "p:2"
+  },
+  {
+   "kind": "steam",
+   "amount": 1,
+   "in": "home_shelf",
+   "owner": "p:2"
+  },
+  {
+   "kind": "bowl",
+   "amount": 2,
+   "in": "home_shelf",
+   "owner": "p:2"
+  },
+  {
+   "kind": "plate",
+   "amount": 2,
+   "in": "home_shelf",
+   "owner": "p:2"
+  },
+  {
+   "kind": "board",
+   "amount": 1,
+   "in": "home_shelf",
+   "owner": "p:2"
+  },
+  {
+   "kind": "stall_box",
+   "amount": 1,
+   "place": "market",
+   "pos": [
+    7,
+    0,
+    18
+   ],
+   "owner": "shop:market",
+   "name": "stall"
+  },
+  {
+   "kind": "rice",
+   "amount": 20000,
+   "in": "stall",
+   "owner": "shop:market"
+  },
+  {
+   "kind": "salt",
+   "amount": 2000,
+   "in": "stall",
+   "owner": "shop:market"
+  },
+  {
+   "kind": "onion",
+   "amount": 3000,
+   "in": "stall",
+   "owner": "shop:market"
+  },
+  {
+   "kind": "egg",
+   "amount": 1500,
+   "in": "stall",
+   "owner": "shop:market"
+  }
+ ],
+ "accounts": {
+  "shop:market": 5000,
+  "shop:tea_stall": 2000,
+  "org:clinic": 5000,
+  "org:farm": 5000
+ }
+}

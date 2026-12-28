@@ -1,0 +1,7 @@
+{
+  "minutes_per_day": 1440,
+  "days_per_year": 24,
+  "game_min_per_real_sec": 0.4,
+  "tick_min": 0.1,
+  "start_hour": 6.5
+}

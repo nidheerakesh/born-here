@@ -1,0 +1,30 @@
+{
+ "shopkeeper": {
+  "place": "market",
+  "payer": "shop:market",
+  "wage_per_hour": 30,
+  "from": 8,
+  "to": 18
+ },
+ "farm_hand": {
+  "place": "farm",
+  "payer": "org:farm",
+  "wage_per_hour": 28,
+  "from": 7,
+  "to": 15
+ },
+ "clinic_assistant": {
+  "place": "clinic",
+  "payer": "org:clinic",
+  "wage_per_hour": 35,
+  "from": 9,
+  "to": 17
+ },
+ "tea_stall_cook": {
+  "place": "tea_stall",
+  "payer": "shop:tea_stall",
+  "wage_per_hour": 26,
+  "from": 6,
+  "to": 14
+ }
+}

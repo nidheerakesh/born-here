@@ -1,0 +1,7 @@
+{
+  "walk_m_per_min": 3.5,
+  "run_m_per_min": 9.0,
+  "reach_m": 2.0,
+  "talk_m": 8.0,
+  "see_m": 15.0
+}

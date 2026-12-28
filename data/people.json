@@ -1,0 +1,165 @@
+[
+ {
+  "id": 1,
+  "name": "Player",
+  "age": 22,
+  "sex": "f",
+  "home": "home",
+  "job": "",
+  "money": 140,
+  "is_player": true,
+  "traits": {},
+  "skills": {},
+  "relations": {
+   "2": {
+    "kind": "mother",
+    "warmth": 80
+   }
+  }
+ },
+ {
+  "id": 2,
+  "name": "Amma",
+  "age": 51,
+  "sex": "f",
+  "home": "home",
+  "job": "",
+  "money": 60,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {
+   "1": {
+    "kind": "child",
+    "warmth": 90
+   }
+  },
+  "conditions": [
+   {
+    "id": "fever",
+    "severity": 35,
+    "signs": [
+     "cough"
+    ]
+   }
+  ],
+  "health": 62
+ },
+ {
+  "id": 3,
+  "name": "Arun",
+  "age": 38,
+  "sex": "m",
+  "home": "house_1",
+  "job": "shopkeeper",
+  "money": 600,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {}
+ },
+ {
+  "id": 4,
+  "name": "Maya",
+  "age": 35,
+  "sex": "f",
+  "home": "house_1",
+  "job": "clinic_assistant",
+  "money": 600,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {}
+ },
+ {
+  "id": 5,
+  "name": "Ravi",
+  "age": 44,
+  "sex": "m",
+  "home": "house_2",
+  "job": "farm_hand",
+  "money": 600,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {}
+ },
+ {
+  "id": 6,
+  "name": "Leela",
+  "age": 41,
+  "sex": "f",
+  "home": "house_2",
+  "job": "tea_stall_cook",
+  "money": 600,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {}
+ },
+ {
+  "id": 7,
+  "name": "Dev",
+  "age": 19,
+  "sex": "m",
+  "home": "house_2",
+  "job": "farm_hand",
+  "money": 600,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {}
+ },
+ {
+  "id": 8,
+  "name": "Asha",
+  "age": 67,
+  "sex": "f",
+  "home": "house_3",
+  "job": "",
+  "money": 600,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {}
+ },
+ {
+  "id": 9,
+  "name": "Kiran",
+  "age": 29,
+  "sex": "m",
+  "home": "house_3",
+  "job": "shopkeeper",
+  "money": 600,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {}
+ },
+ {
+  "id": 10,
+  "name": "Tara",
+  "age": 33,
+  "sex": "f",
+  "home": "house_4",
+  "job": "farm_hand",
+  "money": 600,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {}
+ },
+ {
+  "id": 11,
+  "name": "Sam",
+  "age": 36,
+  "sex": "m",
+  "home": "house_4",
+  "job": "clinic_assistant",
+  "money": 600,
+  "is_player": false,
+  "traits": {},
+  "skills": {},
+  "relations": {}
+ }
+]
