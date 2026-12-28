@@ -8,7 +8,8 @@ People must move like people. Motion that is keyed from code alone, with even ti
 | --- | --- | --- |
 | Bodies, faces, ages, skeleton, skin weights | MakeHuman and MPFB asset data | CC0 |
 | Body motion | CMU Graphics Lab Motion Capture Database, BVH conversion by B. Hahne | Free for any use, acknowledged in `credits.md` |
-| Hair, clothes, props | Made for this game in Blender | Ours |
+| Hair, clothes | Made for this game in Blender | Ours |
+| Hard props (pots, spoons, tools) | Made for this game in Sculta | Ours |
 | Hands, face, breathing, contact | Made for this game on top of the recordings | Ours |
 
 The raw libraries stay outside this repository. Scripts in `art/blender/people/` read them from a path and write finished `.glb` files.
