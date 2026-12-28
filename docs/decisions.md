@@ -18,3 +18,6 @@ Small things decided along the way. Newest last. Any of these can change.
 | 12 | People use real motion capture and CC0 anatomical bodies, finished by hand, to the standard in `animation.md` | You asked for good animation, not generic code-made motion |
 | 13 | Animation clips are shown to you as video before they count as finished | Movement can only be judged by watching it |
 | 14 | Sculta models hard objects (vessels, stove, furniture, stalls). Blender keeps people and all animation | You asked for Sculta. Its own docs leave rigging, skinning and keyframes to Blender |
+| 15 | Rent on the player's home is Rs 540 every 6 days, and pots, pans and knives wear out | With lower rent a daily worker piled up money without limit after the first day |
+| 16 | Working somewhere else with a vacancy is how you change jobs | Needs no menu |
+| 17 | A dead person's money and things go to the adults of their home | Families should not go broke while the money sits unused |

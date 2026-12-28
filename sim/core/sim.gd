@@ -68,7 +68,8 @@ func step(game_min: float) -> void:
 	_owed_min += game_min
 	while _owed_min >= tick_min - 0.000001:
 		_owed_min -= tick_min
-		clock.t += tick_min
+		# Rounded, or tiny errors add up and 7:00 comes a hair late.
+		clock.t = roundf((clock.t + tick_min) * 1000.0) / 1000.0
 		for s: SimSystem in systems.values():
 			s.step(self, tick_min)
 

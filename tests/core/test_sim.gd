@@ -108,3 +108,16 @@ func test_the_clock() -> void:
 	c.t = 23.5 * 60.0 + 1440.0 * 2.0
 	same(c.day(), 2, "day")
 	check(c.between(22, 6) and not c.between(8, 18), "across midnight")
+
+
+func test_the_clock_strikes_exactly() -> void:
+	for tick: float in [0.1, 0.25, 0.35, 1.0]:
+		var sim: Sim = Sim.new_game(1)
+		sim.systems.clear()
+		sim.tick_min = tick
+		sim.step(1440.0 * 3.0)
+		var gone: float = sim.clock.t - 390.0
+		var off: float = absf(gone - roundf(gone / tick) * tick)
+		check(off < 0.0000001, "tick %s is off by %s" % [tick, off])
+		if tick == 0.1:
+			same(sim.clock.t, 390.0 + 4320.0, "half past six, three days on")
