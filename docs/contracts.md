@@ -39,6 +39,7 @@ Fields are in `sim/core/person.gd` and `sim/core/item.gd`. Notes:
 
 - `needs`: hunger, thirst, energy, hygiene, mood (0 bad, 100 good) and temp_c. Owned by needs. Others change mood only through events.
 - `conditions`: `{id, severity 0-100, since, signs: [..], seen_since}`. Signs are plain words the client can show and play: cough, shiver, sweat, vomit, limp, faint, pale, wince.
+- Condition ids: cold, fever, food_poisoning, exhaustion, burn, cut, starvation, dehydration. Cause one with `sim.system(&"needs").harm(sim, person, id, severity, why)`.
 - `activity`: `{verb, since, ...}` while busy with sleep, faint or work, else empty.
 - `relations`: `{person_id: {kind, warmth -100..100, ...}}`. `memories`: `{t, what, who, feeling, ...}`. Owned by npc, for players too.
 - An item is always in exactly one place. `amount` is in the unit given in `data/items.json`.
@@ -49,6 +50,8 @@ Owned by cooking. An item whose definition has `vessel: true` (pot, pan, steam, 
 
 - `cooking.facts(sim, item) -> {name, grams, kcal, water_ml, taste, gentle, safe, spice, salt, temp_c, kinds, raw}` for all of the food in it. `{}` if there is none. `spice` and `salt` are percent by weight. `raw` is `{kind: how cooked 0-1}` for risky things (egg, fish, chicken, flour).
 - `cooking.take_share(sim, item, share) -> facts` of the part removed. The vessel stays, the food goes.
+- Each vessel kind has a capacity in millilitres in `data/ingredients.json`. Adding, filling or pouring moves what fits and leaves the rest; it fails with `full` only when nothing fits.
+- `Item.grams()` on a vessel does not count the food in it. Add `facts(...).grams` when weight matters.
 
 `data/items.json` belongs to economy, `data/ingredients.json` to cooking. A food kind uses the same name in both.
 
@@ -68,15 +71,15 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | `give` | item, to, amount | Hands over, ownership goes too | `too_far`, `not_carrying`, `too_heavy` |
 | `buy` | item, amount | Pays the shown price, goes to the bag | `not_for_sale`, `closed`, `no_money`, `too_far`, `too_heavy` |
 | `sell` | item, shop, amount | The shop pays if it wants it and can | `not_wanted`, `closed`, `shop_has_no_money`, `not_yours`, `too_far` |
-| `use` | object, set, item | Works a fixture. Stove: heat 0 to 3, with `item` puts a vessel on it. Tap: with `item` fills it by `set` ml, without it washes hands and body. Field: farm work | `too_far`, `cannot`, `in_use` |
-| `cook` | op, vessel, item, into, lot, share, amount | One hand movement, see below | `not_a_vessel`, `too_far`, `nothing_there`, `bad_op` |
-| `eat` | item, share, eater | Eats, or feeds `eater` when close. An awake person who feels well may refuse | `not_food`, `too_far`, `full`, `refused` |
-| `drink` | item or object, ml, drinker | From a vessel or a tap | `nothing_there`, `too_far` |
+| `use` | object, set, item | Works a fixture. Stove: heat 0 to 3, with `item` puts a vessel on it. Tap: with `item` fills it by `set` ml, without it washes hands and body (answered by needs). Field: farm work | `too_far`, `cannot`, `in_use`, `full` |
+| `cook` | op, vessel, item, into, lot, share, amount | One hand movement, see below | `not_a_vessel`, `too_far`, `nothing_there`, `bad_op`, `full` |
+| `eat` | item, share, eater | Eats, or feeds `eater` when close. An awake person who feels well may refuse | `no_such_item`, `not_food`, `too_far`, `full`, `refused` |
+| `drink` | item or object, ml, drinker | From a vessel or a tap | `nothing_there`, `too_far`, `refused` |
 | `sleep` | object, wake | Lies down, or gets up with `wake` | `in_use`, `too_far` |
 | `work` | stop | Works the actor's job, or stops | `no_job`, `not_here`, `closed`, `too_ill` |
 | `say` | text, to | Speech, at most 200 characters, never a command | `too_far` |
 | `gesture` | kind, to | wave, nod, shake_head, point, hug, bow, laugh, cry | `bad_kind`, `too_far` |
-| `visit_clinic` | none | Sees the clinic: pays the fee, gets treated | `not_here`, `closed`, `no_money`, `not_needed` |
+| `visit_clinic` | none | Sees the clinic: pays the fee. The sickest of the actor and those of the same home standing close is treated | `not_here`, `closed`, `no_money`, `not_needed` |
 
 `cook` ops: `add` item to vessel by `amount`; `take` a `share` of `lot` from vessel `into` another vessel; `pour` vessel `into` another; `stir`; `cut` a lot, or everything; `crack`; `flatten`.
 
@@ -93,11 +96,11 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | `paid`, `unpaid`, `lost_job` | amount, why |
 | `shop_opened`, `shop_closed` | shop |
 | `cooked` | vessel, name, taste |
-| `ate`, `drank` | food facts, fed_by |
+| `ate`, `drank` | the food facts, plus food (its name) and fed_by. The actor is the eater |
 | `fell_ill`, `got_worse`, `got_better`, `recovered` | condition |
 | `fainted`, `died` | cause |
 | `slept`, `woke` | none / slept_min |
-| `treated` | condition, fee |
+| `treated` | condition, fee, paid_by. The actor is the patient |
 | `said`, `gestured` | text or kind, to |
 
 ## The client
