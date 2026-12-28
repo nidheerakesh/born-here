@@ -14,6 +14,7 @@ func poisoned(f: Dictionary, trials: int) -> int:
 	var ill: int = 0
 	for n: int in trials:
 		p.needs.merge({"hunger": 30.0, "hygiene": 80.0}, true)
+		empty_stomach(sim, 3)
 		feed(sim, 3, f)
 		var coming: Array = needs(sim).call("inner", p).coming
 		ill += coming.size()
@@ -40,6 +41,7 @@ func test_food_poisoning_comes_hours_later_and_passes_with_water_and_rest() -> v
 	p.needs.hunger = 30.0
 	while needs(sim).call("inner", p).coming.is_empty():
 		p.needs.hunger = 30.0
+		empty_stomach(sim, 3)
 		feed(sim, 3, MEAL.merged({"raw": {"chicken": 0.0}}, true))
 	run(sim, 120.0)
 	check(p.conditions.is_empty(), "nothing in the first two hours")
@@ -150,6 +152,8 @@ func test_very_hot_food_can_burn() -> void:
 	for n: int in 100:
 		sim.person(3).needs.hunger = 30.0
 		sim.person(3).conditions.clear()
+		empty_stomach(sim, 3)
+		needs(sim).call("inner", sim.person(3)).scald_until = 0.0
 		feed(sim, 3, MEAL.merged({"temp_c": 92.0}, true))
 		burnt += 1 if has(sim.person(3), "burn") else 0
 	check(burnt > 20 and burnt < 65, "%d of 100" % burnt)

@@ -9,9 +9,12 @@ const MEAL: Dictionary = {"name": "Rice and curry", "grams": 450.0, "kcal": 520.
 const FIERY: Dictionary = {"name": "Fiery fried potato", "grams": 550.0, "kcal": 240.0, "water_ml": 480.0, "taste": 72.0, "gentle": 10.0, "safe": 100.0, "spice": 1.4, "salt": 1.0, "temp_c": 48.0, "kinds": ["potato"], "raw": {}}
 
 
-func world(seed_value: int = 1, tick: float = 1.0) -> Sim:
+func world(seed_value: int = 1, tick: float = 1.0, real_cooking: bool = false) -> Sim:
 	var sim: Sim = Sim.new(seed_value)
+	var cooking: SimSystem = sim.system(&"cooking")
 	quiet(sim)
+	if real_cooking:
+		sim.systems[&"cooking"] = cooking
 	sim.tick_min = tick
 	sim._fill_start()
 	needs(sim).setup(sim)
@@ -26,6 +29,10 @@ func quiet(sim: Sim) -> void:
 
 func needs(sim: Sim) -> SimSystem:
 	return sim.system(&"needs")
+
+
+func empty_stomach(sim: Sim, id: int) -> void:
+	needs(sim).call("inner", sim.person(id)).stomach_g = 0.0
 
 
 ## Keeps only these people, so long runs are quick and nobody else interferes.

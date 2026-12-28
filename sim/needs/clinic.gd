@@ -28,9 +28,11 @@ static func visit(sim: Sim, needs: SimSystem, actor: Person) -> Dictionary:
 			most = c.severity
 			worst = c.id
 		c.treated_until = sim.clock.t + float(d.days) * Clock.per_day()
-		c.severity = maxf(float(c.severity) - float(d.at_once), 1.0)
+		c.severity = maxf(float(c.severity) - float(d.at_once), float(_ill.trace))
 	patient.needs.thirst = maxf(float(patient.needs.thirst), float(d.fluids))
 	s.water = maxf(float(s.water), float(d.fluids))
+	patient.needs.hunger = maxf(float(patient.needs.hunger), float(d.meal))
+	s.food = minf(float(s.food) + float(d.store_food), 100.0)
 	sim.emit_event(&"treated", patient.id, {"condition": worst, "fee": int(d.fee), "paid_by": actor.id})
 	return SimSystem.done({"patient": patient.id, "condition": worst, "fee": int(d.fee)})
 
@@ -60,4 +62,4 @@ static func _sickest(sim: Sim, actor: Person, d: Dictionary) -> Person:
 
 ## Not needed while an earlier treatment still has most of its time to run.
 static func _worth_treating(sim: Sim, c: Dictionary, d: Dictionary) -> bool:
-	return not (c.signs as Array).is_empty() and float(c.treated_until) - sim.clock.t < (float(d.days) - float(d.again_before_days)) * Clock.per_day()
+	return c.severity >= float(d.least_severity) and float(c.treated_until) - sim.clock.t < (float(d.days) - float(d.again_before_days)) * Clock.per_day()

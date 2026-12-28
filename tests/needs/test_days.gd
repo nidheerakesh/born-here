@@ -69,6 +69,17 @@ func test_the_same_at_any_tick() -> void:
 			close(p.conditions[n].severity, q.conditions[n].severity, 0.01, "%s %s" % [p.name, p.conditions[n].id])
 
 
+func test_odd_ticks_treat_everyone_alike() -> void:
+	for tick: float in [0.1, 0.25, 0.35, 0.75, 1.0]:
+		var sim: Sim = world(9, tick)
+		for p: Person in sim.living():
+			p.conditions.clear()
+			p.needs.merge({"thirst": 90.0, "hunger": 90.0}, true)
+		run(sim, 600.0)
+		for p: Person in sim.living():
+			close(p.needs.thirst, 30.0, 0.51, "tick %s, %s" % [tick, p.name])
+
+
 func test_save_and_load_mid_illness() -> void:
 	for tick: float in [0.1, 1.0]:
 		var a: Sim = world(8, tick)

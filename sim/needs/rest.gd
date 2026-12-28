@@ -37,7 +37,9 @@ static func sleeper(sim: Sim, bed: String) -> Person:
 
 
 static func faint(sim: Sim, p: Person, s: Dictionary, cause: String, now: float) -> void:
-	var lie: Dictionary = {"verb": "faint", "since": now, "cause": cause}
+	var f: Dictionary = _n.faint
+	var minutes: float = float(f.dying_minutes if s.sinking else f.minutes)
+	var lie: Dictionary = {"verb": "faint", "since": now, "cause": cause, "until": now + minutes}
 	if p.activity.has("bed"):
 		lie.bed = p.activity.bed
 	p.activity = lie
@@ -54,8 +56,8 @@ static func pass_time(sim: Sim, p: Person, s: Dictionary, now: float, _hours: fl
 			if float(p.needs.energy) >= 100.0 or _kept_awake(p, now):
 				_wake(sim, p, now)
 		"faint":
-			var f: Dictionary = _n.faint
-			if now - float(p.activity.since) >= float(f.minutes) and float(p.needs.energy) >= float(f.energy_until):
+			if now >= float(p.activity.get("until", now)):
+				p.needs.energy = maxf(float(p.needs.energy), float(_n.faint.energy_after))
 				_wake(sim, p, now)
 
 

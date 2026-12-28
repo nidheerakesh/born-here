@@ -21,20 +21,31 @@ static func pass_time(sim: Sim, p: Person, s: Dictionary, now: float, hours: flo
 		if h > most:
 			most = h
 			worst = c
-	p.health = clampf(p.health + (healing_per_day(p) - harm) * hours / 24.0, 0.0, 100.0)
+	var change: float = healing_per_day(p) - harm
+	p.health = clampf(p.health + change * hours / 24.0, 0.0, 100.0)
+	s.sinking = p.health < float(_n.faint.dying_below) and change < -float(_n.faint.dying_loses_per_day)
 
-	if p.health < float(g.below) and float(s.grave_since) < 0.0:
-		s.grave_since = now
-	elif p.health > float(g.over):
-		s.grave_since = -1.0
+	_mark_collapse(p, s, g, now)
 	if p.health > 0.0:
 		_faint_if_weak(sim, p, s, now)
 	elif _may_die(s, worst, g, now):
 		die(sim, p, worst.id)
 	else:
-		p.health = 1.0  # hanging on
+		p.health = float(g.hanging_on)
 		if p.activity.get("verb", "") != "faint" and float(s.fainted_at) < float(s.grave_since):
 			Rest.faint(sim, p, s, worst.get("id", "weak"), now)
+
+
+## When the present collapse began. Someone who picks up and then falls again is
+## in a new one, and the warning starts over.
+static func _mark_collapse(p: Person, s: Dictionary, g: Dictionary, now: float) -> void:
+	if float(s.grave_since) >= 0.0:
+		s.grave_low = minf(float(s.grave_low), p.health)
+		if p.health > float(g.over) or p.health > float(s.grave_low) + float(g.risen):
+			s.grave_since = -1.0
+	if float(s.grave_since) < 0.0 and p.health < float(g.below):
+		s.grave_since = now
+		s.grave_low = p.health
 
 
 static func healing_per_day(p: Person) -> float:
@@ -46,11 +57,13 @@ static func healing_per_day(p: Person) -> float:
 
 ## Mild illness does no lasting harm. Above that it grows faster than severity does.
 static func harm_per_day(p: Person, c: Dictionary) -> float:
-	var all: Dictionary = _ill
-	var over: float = float(c.severity) - float(all.harm_from)
-	if over <= 0.0:
+	var kind: Dictionary = _ill.conditions[c.id]
+	var over: float = float(c.severity) - float(_ill.harm_from)
+	if over <= 0.0 or p.health <= float(kind.get("weakens_to", -1.0)):
 		return 0.0
-	return float(all.conditions[c.id].harm_per_day) * pow(over / (100.0 - float(all.harm_from)), float(all.harm_curve)) * Body.frailty(p)
+	# Thirst and hunger stop doing harm as soon as they are met.
+	var eased: float = minf(float(p.needs[kind.eased_by]) / float(kind.eased_at), 1.0) if kind.has("eased_by") else 0.0
+	return (1.0 - eased) * float(kind.harm_per_day) * pow(over / (100.0 - float(_ill.harm_from)), float(_ill.harm_curve)) * Body.frailty(p)
 
 
 static func _may_die(s: Dictionary, worst: Dictionary, g: Dictionary, now: float) -> bool:
@@ -66,9 +79,10 @@ static func _faint_if_weak(sim: Sim, p: Person, s: Dictionary, now: float) -> vo
 	var f: Dictionary = _n.faint
 	if float(p.needs.energy) <= 0.0:
 		Rest.faint(sim, p, s, "tired", now)
-		Illness.harm(sim, p, s, "exhaustion", float(_n.energy.tired_severity), "tired", now)
+		if Illness.having(p, "exhaustion").is_empty():
+			Illness.harm(sim, p, s, "exhaustion", float(_n.energy.tired_severity), "tired", now)
 		return
-	if float(s.fainted_at) >= 0.0 and now - float(s.fainted_at) < float(f.again_after_min):
+	if float(s.fainted_at) >= 0.0 and now - float(s.fainted_at) < float(f.dying_again_min if s.sinking else f.again_after_min):
 		return
 	var why: String = "weak" if p.health < float(f.health_below) else ""
 	for c: Dictionary in p.conditions:

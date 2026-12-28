@@ -11,6 +11,7 @@ const Illness: GDScript = preload("res://sim/needs/illness.gd")
 const Food: GDScript = preload("res://sim/needs/food.gd")
 const Rest: GDScript = preload("res://sim/needs/rest.gd")
 const Clinic: GDScript = preload("res://sim/needs/clinic.gd")
+const Mood: GDScript = preload("res://sim/needs/mood.gd")
 const Vital: GDScript = preload("res://sim/needs/vital.gd")
 ## Time is counted in tenths of a minute here, the shortest tick there is.
 const TENTHS: float = 10.0
@@ -60,8 +61,8 @@ func apply(sim: Sim, actor: Person, verb: StringName, args: Dictionary) -> Dicti
 
 
 func step(sim: Sim, game_min: float) -> void:
-	var end: int = roundi(sim.clock.t * TENTHS)
-	var from: int = end - roundi(game_min * TENTHS)
+	var end: int = _tenth(sim.clock.t)
+	var from: int = _tenth(sim.clock.t - game_min)
 	while from < end:
 		var span: int = mini(end - from, _every)
 		var due: Array[Vector2i] = []
@@ -78,8 +79,14 @@ func step(sim: Sim, game_min: float) -> void:
 		from += span
 
 
+## Rounds the same way for the end of one tick and the start of the next, also
+## when a tick ends half way between two tenths.
+func _tenth(t: float) -> int:
+	return roundi(t * TENTHS + 0.001)
+
+
 func on_event(sim: Sim, e: Dictionary) -> void:
-	Body.feel(sim, e)
+	Mood.feel(sim, self, e)
 
 
 func to_dict() -> Dictionary:
@@ -94,6 +101,7 @@ func _live(sim: Sim, p: Person, now: float) -> void:
 	var s: Dictionary = inner(p)
 	var hours: float = float(_every) / TENTHS / 60.0
 	Body.pass_time(sim, p, s, now, hours)
+	Mood.pass_time(sim, self, p, s, now, hours)
 	Illness.pass_time(sim, p, s, now, hours)
 	Vital.pass_time(sim, p, s, now, hours)
 	Rest.pass_time(sim, p, s, now, hours)

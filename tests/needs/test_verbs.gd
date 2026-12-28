@@ -51,7 +51,7 @@ func test_eat_fails() -> void:
 	var before: PackedByteArray = var_to_bytes(sim.to_dict())
 	sim.submit(1, &"eat", {"item": d, "eater": 3})
 	check(before == var_to_bytes(sim.to_dict()), "a failure changes nothing")
-	sim.person(2).activity = {"verb": "faint", "since": sim.clock.t}
+	sim.person(2).activity = {"verb": "faint", "since": sim.clock.t, "until": sim.clock.t + 45.0}
 	same(why(sim.submit(1, &"eat", {"item": d, "eater": 2})), "cannot", "someone who fainted")
 	sim.person(2).alive = false
 	same(why(sim.submit(1, &"eat", {"item": d, "eater": 2})), "dead", "the dead")
