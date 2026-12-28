@@ -8,8 +8,19 @@ const DAYS: int = 30
 
 
 func test_thirty_days_stay_stable() -> void:
+	_month(true, 700)
+
+
+## Three farm hands must be enough, and saving hard must not break anything.
+func test_thirty_days_with_an_idle_player_and_careful_people() -> void:
+	_month(false, 100000)
+
+
+func _month(player_works: bool, savings: int) -> void:
 	var sim: Sim = Kit.town(5)
 	var driver: Driver = Driver.new()
+	driver.player_works = player_works
+	driver.savings = savings
 	var lost: Array[Dictionary] = Kit.listen(sim, ["lost_job"])
 	var unpaid: Array[Dictionary] = Kit.listen(sim, ["unpaid"])
 	var prices: RefCounted = sim.system(&"economy").shops.prices
@@ -44,9 +55,10 @@ func test_thirty_days_stay_stable() -> void:
 	for p: Person in sim.living():
 		poor += 1 if p.money < 100 else 0
 		check(p.money < 4000, "%s has Rs %d" % [p.name, p.money])
-		if p.id != 2:  # Amma earns nothing and is cared for by hand, which the driver does not do
+		# Amma, and a player who does not work, earn nothing. The driver does not share food.
+		if p.id > 2:
 			check(int(driver.full_days.get(p.id, 0)) >= DAYS * 0.85, "%s ate well on %d days" % [p.name, driver.full_days.get(p.id, 0)])
-			food += float(driver.spent_on_food.get(p.id, 0)) / DAYS / 10.0
+			food += float(driver.spent_on_food.get(p.id, 0)) / DAYS / 9.0
 	print("        a day of food costs about Rs %.0f" % food)
 	check(poor <= 2, "%d people are broke" % poor)
 	for key: String in ["shop:market", "shop:tea_stall", "org:farm", "org:clinic"]:

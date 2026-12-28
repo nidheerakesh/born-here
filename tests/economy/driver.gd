@@ -5,8 +5,10 @@ extends RefCounted
 const DAY_FOOD: Dictionary = {"rice": 300.0, "lentils": 80.0, "potato": 160.0, "onion": 60.0, "tomato": 70.0, "egg": 100.0, "milk": 250.0, "banana": 100.0, "oil": 20.0, "coriander": 10.0}
 const TREATS: Array[String] = ["fish", "chicken", "choc", "coconut", "sugar"]
 const DAYS_AT_ONCE: float = 2.0
-const SPARE: int = 700
 
+## Money people like to keep. What is over it is partly spent on treats.
+var savings: int = 700
+var player_works: bool = true
 var ate: Dictionary = {}
 var full_days: Dictionary = {}
 var spent_on_food: Dictionary = {}
@@ -28,7 +30,7 @@ func _act(sim: Sim, p: Person) -> void:
 	var turn: float = 11.0 + (p.id / 3) % 3 * 2.0  # one after the other, so the shop stays open
 	var lunch: bool = p.job == "shopkeeper" and h >= turn and h < turn + 1.0
 	var wants: Array[String] = _wants(sim, p) if _gave_up.get(p.id, -1) != day else ([] as Array[String])
-	if p.job == "" and p.is_player and h >= 7.0 and h < 14.0:
+	if player_works and p.job == "" and p.is_player and h >= 7.0 and h < 14.0:
 		if p.place == "farm":
 			sim.submit(p.id, &"work", {})
 		else:
@@ -95,7 +97,7 @@ func _shop(sim: Sim, p: Person, wants: Array[String], day: int) -> void:
 
 ## Two parts in ten of what is over their savings goes on something nicer.
 func _treat(sim: Sim, p: Person, stock: Array) -> void:
-	var spare: int = (p.money - SPARE) / 5
+	var spare: int = (p.money - savings) / 5
 	for s: Dictionary in stock:
 		if s.kind in TREATS and s.price <= spare and sim.can_reach(p, sim.item(s.item)):
 			var r: Dictionary = sim.submit(p.id, &"buy", {"item": s.item})

@@ -2,11 +2,9 @@ extends RefCounted
 ## What things cost. Each shop has a level per kind that rises when it runs short
 ## or sells fast, and eases back when it does not.
 
-const Stacks: GDScript = preload("res://sim/economy/stacks.gd")
-
 ## {"shop:market/rice": 1.0}
 var level: Dictionary = {}
-## How much was asked for in about the last day, by the same keys.
+## How much was asked for in about the last working day, by the same keys.
 var wanted: Dictionary = {}
 
 
@@ -34,8 +32,8 @@ func note_demand(shop: String, kind: String, amount: float) -> void:
 	wanted[k] = float(wanted.get(k, 0.0)) + amount
 
 
-## Once an hour per kind.
-func ease_level(shop: String, kind: String, have: float, goods: Dictionary) -> void:
+## Once per open hour and kind. `part` is how much of the working day that hour is.
+func ease_level(shop: String, kind: String, have: float, goods: Dictionary, part: float) -> void:
 	var r: Dictionary = Data.dict("shops").pricing
 	var k: String = shop + "/" + kind
 	var normal: float = goods.get("usual", 0.0)
@@ -44,4 +42,4 @@ func ease_level(shop: String, kind: String, have: float, goods: Dictionary) -> v
 	var rush: float = clampf(lately / normal - 1.0, -1.0, 1.0) if normal > 0.0 else 0.0
 	var target: float = clampf(1.0 + float(r.short_pull) * short + float(r.demand_pull) * rush, float(r.lowest), float(r.highest))
 	level[k] = lerpf(level_of(shop, kind), target, float(r.ease_per_hour))
-	wanted[k] = lately * (1.0 - 1.0 / 24.0)
+	wanted[k] = lately * (1.0 - part)

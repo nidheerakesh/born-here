@@ -6,6 +6,7 @@ const Kit: GDScript = preload("res://tests/economy/kit.gd")
 
 var _made: Dictionary = {}
 var _tally: Dictionary = {}
+var _money: Dictionary = {}
 
 
 func test_ten_thousand_random_transfers() -> void:
@@ -87,6 +88,15 @@ func _everything_adds_up(sim: Sim, start: Dictionary) -> void:
 		want[kind] = float(want.get(kind, 0.0)) + float(_made[kind])
 	_same_amounts(want, Kit.amounts(sim), "the record")
 	same(Kit.money_total(sim), 0, "all accounts together")
+	if not _money.is_empty():
+		check(sim.ledger.size() < Sim.LEDGER_KEEP, "the ledger still holds everything since the last look")
+		for row: Dictionary in sim.ledger:
+			_money[row.from] = int(_money.get(row.from, 0)) - int(row.amount)
+			_money[row.to] = int(_money.get(row.to, 0)) + int(row.amount)
+		for key: String in sim.accounts:
+			same(sim.balance(key), int(_money.get(key, 0)), "the ledger explains the money of " + key)
+	_money = sim.accounts.duplicate()
+	sim.ledger.clear()
 	var seen: Dictionary = {}
 	for place: String in sim.map.places.keys() + ["street"]:
 		_count(sim, sim.lying_in(place), seen)

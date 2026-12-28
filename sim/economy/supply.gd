@@ -43,7 +43,12 @@ func _tend(sim: Sim, key: String, kind: String, m: int, n: int, shops: Shops, ef
 			_visitors(sim, shops, key, kind, g)
 		if g.has("from"):
 			_deliver(sim, shops, key, kind, g, box, m, n)
-	shops.prices.ease_level(key, kind, shops.amount_of(sim, key, kind), g)
+		if Shops.stores()[key].sells and not g.get("pantry", false):
+			shops.prices.ease_level(key, kind, shops.amount_of(sim, key, kind), g, 1.0 / _open_hours(key))
+
+
+static func _open_hours(key: String) -> float:
+	return float(Shops.stores()[key].to) - float(Shops.stores()[key].from)
 
 
 static func _step_of(kind: String) -> float:
@@ -102,8 +107,7 @@ func _trade(sim: Sim, shops: Shops, key: String, kind: String, keep: float) -> v
 ## People from the villages around buy too, and buy less when it is dear.
 func _visitors(sim: Sim, shops: Shops, key: String, kind: String, g: Dictionary) -> void:
 	var prices: Prices = shops.prices
-	var s: Dictionary = Shops.stores()[key]
-	var want: float = float(g.day) / (float(s.to) - float(s.from)) * clampf(2.0 - prices.level_of(key, kind), 0.2, 1.2)
+	var want: float = float(g.day) / _open_hours(key) * clampf(2.0 - prices.level_of(key, kind), 0.2, 1.2)
 	if want <= 0.0:
 		return
 	prices.note_demand(key, kind, want)
