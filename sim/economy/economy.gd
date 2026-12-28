@@ -3,6 +3,7 @@ extends SimSystem
 ## one, the numbers in data/shops.json, prices.json, jobs.json and items.json.
 ##
 ## Slow work runs once per game minute, counted by the clock and not by ticks.
+## Each minute is done in four parts so that no single tick is heavy.
 
 const Stacks: GDScript = preload("res://sim/economy/stacks.gd")
 const Hands: GDScript = preload("res://sim/economy/hands.gd")
@@ -19,7 +20,8 @@ var supply: Supply = Supply.new()
 var jobs: Jobs = Jobs.new()
 var rent: Rent = Rent.new()
 
-var _minute: int = -1
+## Quarters of a game minute done so far.
+var _quarter: int = -1
 
 
 # --- For screens and minds: reading only ---
@@ -71,7 +73,7 @@ func verbs() -> Array[StringName]:
 
 
 func setup(sim: Sim) -> void:
-	_minute = _now(sim)
+	_quarter = _now(sim)
 
 
 func apply(sim: Sim, actor: Person, verb: StringName, args: Dictionary) -> Dictionary:
@@ -101,24 +103,29 @@ func _use(sim: Sim, actor: Person, args: Dictionary) -> Dictionary:
 
 func step(sim: Sim, _game_min: float) -> void:
 	var now: int = _now(sim)
-	if now < _minute or _minute < 0:
-		_minute = now
-	while _minute < now:
-		_minute += 1
-		_each_minute(sim, _minute)
+	if now < _quarter or _quarter < 0:
+		_quarter = now
+	while _quarter < now:
+		_quarter += 1
+		_each_quarter(sim, _quarter / 4, _quarter % 4)
 
 
 func _now(sim: Sim) -> int:
-	return floori(sim.clock.t + 0.0001)
+	return floori(sim.clock.t * 4.0 + 0.0001)
 
 
-func _each_minute(sim: Sim, m: int) -> void:
-	Spoilage.minute(sim, m)
-	jobs.minute(sim, m)
-	shops.watch_doors(sim)
-	supply.minute(sim, m, shops, jobs.effort)
-	rent.minute(sim, m)
-	Accounts.minute(sim, m)
+func _each_quarter(sim: Sim, m: int, part: int) -> void:
+	match part:
+		0:
+			jobs.minute(sim, m)
+			shops.watch_doors(sim)
+		1:
+			supply.minute(sim, m, shops, jobs.effort)
+		2:
+			Spoilage.minute(sim, m)
+		3:
+			rent.minute(sim, m)
+			Accounts.minute(sim, m)
 
 
 func on_event(sim: Sim, e: Dictionary) -> void:
@@ -132,7 +139,7 @@ func on_event(sim: Sim, e: Dictionary) -> void:
 
 func to_dict() -> Dictionary:
 	return {
-		"minute": _minute,
+		"quarter": _quarter,
 		"level": shops.prices.level.duplicate(), "wanted": shops.prices.wanted.duplicate(), "open": shops.open.duplicate(),
 		"asked": supply.asked.duplicate(), "made_at": supply.made_at.duplicate(), "delivered": supply.delivered.duplicate(),
 		"staff": jobs.staff.duplicate(true), "owed": jobs.owed.duplicate(true), "unpaid_min": jobs.unpaid_min.duplicate(),
@@ -143,6 +150,6 @@ func to_dict() -> Dictionary:
 
 func from_dict(d: Dictionary) -> void:
 	shops.forget_boxes()
-	_minute = d.get("minute", -1)
+	_quarter = d.get("quarter", -1)
 	for row: Array in [[shops.prices, "level"], [shops.prices, "wanted"], [shops, "open"], [supply, "asked"], [supply, "made_at"], [supply, "delivered"], [jobs, "staff"], [jobs, "owed"], [jobs, "unpaid_min"], [jobs, "effort"], [jobs, "fired"], [rent, "late"]]:
 		(row[0] as RefCounted).set(row[1], (d.get(row[1], {}) as Dictionary).duplicate(true))

@@ -38,7 +38,7 @@ func note_demand(shop: String, kind: String, amount: float) -> void:
 func ease_level(shop: String, kind: String, have: float, goods: Dictionary) -> void:
 	var r: Dictionary = Data.dict("shops").pricing
 	var k: String = shop + "/" + kind
-	var normal: float = float(goods.get("day", 0.0)) * float(r.town_share)
+	var normal: float = goods.get("usual", 0.0)
 	var lately: float = wanted.get(k, normal)
 	var short: float = clampf(1.0 - have / (float(r.enough) * float(goods.keep)), 0.0, 1.0)
 	var rush: float = clampf(lately / normal - 1.0, -1.0, 1.0) if normal > 0.0 else 0.0

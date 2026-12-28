@@ -60,20 +60,23 @@ func _collect(sim: Sim, home: String, adults: Array[Person], due: int, day: int)
 		sim.emit_event(&"unpaid", p.id, {"amount": left, "why": "rent", "home": home, "days_late": days})
 
 
-## Equal shares first, then whoever still has money. Returns what was paid.
+## Each pays in line with what they have, so nobody is left with nothing while
+## another has plenty. Returns what was paid.
 func _take(sim: Sim, adults: Array[Person], due: int, leave: int) -> int:
 	var paid: Dictionary = {}
-	var left: int = due
-	for round_no: int in 2:
-		var share: int = ceili(float(left) / adults.size()) if round_no == 0 else left
-		for p: Person in adults:
-			var part: int = mini(mini(share, left), p.money - leave)
-			if part > 0 and sim.pay(p.key(), rules().to, part, "rent"):
-				left -= part
-				paid[p] = int(paid.get(p, 0)) + part
+	var have: int = 0
+	for p: Person in adults:
+		have += maxi(0, p.money - leave)
+	var left: int = mini(due, have)
+	var share: float = float(left) / maxf(have, 1.0)
+	for p: Person in adults:
+		var part: int = mini(ceili((p.money - leave) * share), left)
+		if part > 0 and sim.pay(p.key(), rules().to, part, "rent"):
+			left -= part
+			paid[p] = part
 	for p: Person in paid:
 		sim.emit_event(&"paid", p.id, {"amount": paid[p], "why": "rent", "from": p.key(), "to": rules().to})
-	return due - left
+	return mini(due, have) - left
 
 
 ## The collector takes one thing from the home, never the pot, and lets it count.

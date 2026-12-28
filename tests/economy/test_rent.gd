@@ -11,18 +11,19 @@ func test_rent_comes_every_six_days() -> void:
 	sim.step(5.0 * 1440.0)
 	same(sim.person(3).money + sim.person(4).money, had, "nothing yet")
 	sim.step(1440.0 + 180.0)
-	same(had - sim.person(3).money - sim.person(4).money, 1080, "the rent of the house")
-	same(sim.person(4).money, 60, "a half each")
+	same(had - sim.person(3).money - sim.person(4).money, int(Data.dict("shops").rent.homes.house_1), "the rent of the house")
+	check(sim.person(3).money > sim.person(4).money and sim.person(4).money > 200, "who has more pays more")
 	same(sim.system(&"economy").call("rent_owed", "house_1"), 0, "nothing owed")
 
 
-func test_who_has_more_covers_the_rest() -> void:
+func test_nobody_is_left_with_nothing_beside_someone_with_plenty() -> void:
 	var sim: Sim = Kit.town()
-	sim.pay(Sim.OUTSIDE, "p:3", 2000, "test")
-	sim.pay("p:4", Sim.OUTSIDE, 590, "test")
+	sim.pay(Sim.OUTSIDE, "p:3", 2300, "test")
+	sim.pay("p:4", Sim.OUTSIDE, 500, "test")
+	var rent: int = Data.dict("shops").rent.homes.house_1
 	sim.step(6.0 * 1440.0 + 180.0)
-	same(sim.person(4).money, 0, "gave what she had")
-	same(sim.person(3).money, 2600 - 1070, "he paid the rest")
+	same(sim.person(3).money + sim.person(4).money, 3000 - rent, "all of it is paid")
+	close(sim.person(4).money, 100.0 * (3000 - rent) / 3000.0, 2.0, "she keeps the same part of hers as he does")
 
 
 func test_missing_rent_gets_worse_but_nobody_is_thrown_out() -> void:
