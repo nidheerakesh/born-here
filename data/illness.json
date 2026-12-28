@@ -1,0 +1,76 @@
+{
+ "conditions": {
+  "cold": {
+   "signs": [[8, "cough"], [35, "shiver"], [60, "sweat"]],
+   "rise_days": 1.5, "rise_per_day": 18.0,
+   "worsen_per_day": 24.0, "heal_per_day": 14.0,
+   "care": {"water": 0.2, "food": 0.2, "gentle": 0.1, "rest": 0.5},
+   "harm_per_day": 14.0, "temp": 0.008, "stomach": 1.0, "treat_per_day": 10.0,
+   "drain": {"energy": 1.0, "thirst": 1.0},
+   "becomes": {"id": "fever", "at": 65.0, "severity": 35.0}, "again_after_days": 8
+  },
+  "fever": {
+   "signs": [[8, "cough"], [42, "sweat"], [55, "shiver"], [70, "pale"], [85, "faint"]],
+   "rise_days": 0.5, "rise_per_day": 14.0,
+   "worsen_per_day": 23.0, "heal_per_day": 8.0,
+   "care": {"water": 0.2, "food": 0.35, "gentle": 0.25, "rest": 0.2},
+   "harm_per_day": 42.0, "temp": 0.035, "stomach": 2.0, "treat_per_day": 12.0,
+   "drain": {"energy": 2.0, "thirst": 1.5, "hygiene": 1.0}
+  },
+  "food_poisoning": {
+   "signs": [[8, "pale"], [25, "vomit"], [60, "sweat"], [80, "faint"]],
+   "rise_days": 0.2, "rise_per_day": 40.0,
+   "worsen_per_day": 24.0, "heal_per_day": 32.0,
+   "care": {"water": 0.55, "food": 0.0, "gentle": 0.25, "rest": 0.2},
+   "harm_per_day": 36.0, "temp": 0.012, "stomach": 9.0, "treat_per_day": 16.0,
+   "drain": {"thirst": 5.0, "hunger": 1.5, "energy": 3.0, "hygiene": 2.0}
+  },
+  "exhaustion": {
+   "signs": [[8, "pale"], [70, "faint"]],
+   "rise_days": 0.0, "rise_per_day": 0.0,
+   "worsen_per_day": 14.0, "heal_per_day": 34.0,
+   "care": {"water": 0.05, "food": 0.15, "gentle": 0.0, "rest": 0.8},
+   "harm_per_day": 12.0, "temp": 0.0, "stomach": 0.0, "treat_per_day": 8.0,
+   "drain": {"energy": 1.0}
+  },
+  "burn": {
+   "signs": [[2, "wince"], [70, "sweat"], [80, "pale"]],
+   "rise_days": 0.0, "rise_per_day": 0.0,
+   "worsen_per_day": 16.0, "heal_per_day": 14.0,
+   "care": {"water": 0.1, "food": 0.2, "gentle": 0.0, "rest": 0.15, "clean": 0.55},
+   "harm_per_day": 20.0, "temp": 0.004, "stomach": 0.0, "treat_per_day": 14.0,
+   "drain": {"energy": 0.5},
+   "becomes": {"id": "fever", "at": 75.0, "severity": 40.0, "dirty_below": 25.0}
+  },
+  "cut": {
+   "signs": [[2, "wince"], [45, "limp"], [75, "pale"]],
+   "rise_days": 0.0, "rise_per_day": 0.0,
+   "worsen_per_day": 16.0, "heal_per_day": 16.0,
+   "care": {"water": 0.1, "food": 0.2, "gentle": 0.0, "rest": 0.1, "clean": 0.6},
+   "harm_per_day": 18.0, "temp": 0.004, "stomach": 0.0, "treat_per_day": 14.0,
+   "drain": {"energy": 0.5},
+   "becomes": {"id": "fever", "at": 65.0, "severity": 40.0, "dirty_below": 25.0}
+  },
+  "starvation": {
+   "signs": [[8, "pale"], [70, "faint"]],
+   "reserve": "food", "from": 55.0,
+   "harm_per_day": 32.0, "temp": -0.004, "stomach": 0.0, "drain": {"energy": 1.0}
+  },
+  "dehydration": {
+   "signs": [[8, "pale"], [65, "faint"]],
+   "reserve": "water", "from": 75.0,
+   "harm_per_day": 75.0, "temp": 0.006, "stomach": 0.0, "drain": {"energy": 1.5}
+  }
+ },
+ "harm_from": 15.0, "harm_curve": 1.3, "band": 20.0, "band_slack": 3.0, "luck": 0.15, "repeat_adds": 0.3,
+ "care_full": {"water": 40.0, "food": 40.0, "rest": 50.0, "clean": 50.0},
+ "catch_cold": {"per_hour": 0.0004, "tired": 0.006, "tired_below": 15.0, "chill": 0.015, "chill_below": 36.5, "wet": 0.003, "cough": 0.006, "cough_m": 3.0, "coughs_most": 2, "dirty_below": 40.0, "dirty": 1.5, "severity": 12.0},
+ "bad_food": {
+  "always": 0.0005, "unsafe": 0.6, "unsafe_curve": 2.0,
+  "raw": {"chicken": 0.7, "fish": 0.35, "egg": 0.14, "flour": 0.03}, "done_at": 0.8,
+  "dose_g": 100.0, "least_dose": 0.2, "dirty_below": 30.0, "dirty": 0.005,
+  "hours": [3.0, 10.0], "severity": [30.0, 60.0]
+ },
+ "hot_food": {"over_c": 65.0, "chance_per_c": 0.015, "severity": 5.0, "severity_per_c": 0.3},
+ "clinic": {"place": "clinic", "account": "org:clinic", "open": 9, "close": 17, "fee": 120, "days": 3.0, "again_before_days": 1.0, "at_once": 6.0, "fluids": 60.0, "with_m": 4.0}
+}

@@ -1,6 +1,33 @@
 {
- "hunger_per_hour": 4.0,
- "thirst_per_hour": 6.0,
- "energy_per_hour": 4.5,
- "sleep_energy_per_hour": 12.0
+ "step_min": 5,
+ "hunger": {"per_hour": 4.0, "asleep": 2.0, "kcal_per_point": 14.0, "full_at": 95.0, "eat_to": 105.0},
+ "thirst": {"per_hour": 6.0, "asleep": 3.0, "ml_per_point": 15.0, "drink_ml": 500.0, "most_ml": 1000.0, "sip_ml": 50.0, "salt_over": 1.8, "salt_cost": 4.0},
+ "energy": {"per_hour": 4.3, "bed": 9.5, "floor": 6.5, "hungry_below": 25.0, "hungry_extra": 0.5, "tired_below": 12.0, "tired_hours": 4.0, "tired_severity": 22.0},
+ "hygiene": {"per_hour": 2.4, "asleep": 1.0, "wash": 60.0},
+ "effort": {"run": 1.8, "work": 1.25},
+ "mood": {
+  "base": 66.0, "settle_hours": 7.0,
+  "hunger": {"below": 40.0, "cost": 28.0}, "thirst": {"below": 30.0, "cost": 16.0}, "energy": {"below": 30.0, "cost": 18.0}, "hygiene": {"below": 25.0, "cost": 10.0},
+  "ill": 0.25,
+  "taste": 0.15, "taste_even": 45.0,
+  "events": {"gave": 4.0, "hug": 6.0, "laugh": 1.5, "wave": 0.5, "theft": -8.0, "unpaid": -10.0, "lost_job": -18.0, "treated": 3.0},
+  "grief": 0.5, "grief_warmth": 20.0
+ },
+ "temp": {"normal": 36.8, "settle_hours": 1.5, "outdoors": ["street", "farm"], "cold_from": 21, "cold_to": 6, "night_outdoors": -0.6, "wet": -0.3, "wet_min": 45},
+ "wake": {"energy": 45.0, "hunger_below": 8.0, "thirst_below": 12.0, "after_min": 180},
+ "reserve": {
+  "food": {"falls_below": 15.0, "falls_per_day": 24.0, "fills_above": 30.0, "fills_per_day": 26.0},
+  "water": {"falls_below": 10.0, "falls_per_day": 52.0, "fills_above": 20.0, "fills_per_day": 220.0}
+ },
+ "health": {"heal_per_day": 9.0, "food_enough": 40.0, "water_enough": 35.0, "energy_enough": 40.0},
+ "grave": {"below": 30.0, "over": 36.0, "warning_min": 720, "after_faint_min": 60},
+ "faint": {"health_below": 18.0, "minutes": 45, "again_after_min": 360, "energy_until": 15.0},
+ "frail": {"child_under": 12, "elder_from": 60, "by": 1.25},
+ "feeding": {
+  "weak_health": 35.0, "weak_severity": 55.0,
+  "hungry": 60.0, "fond_warmth": 40.0, "fond_hungry": 88.0,
+  "dislike_warmth": -30.0, "starving": 15.0, "vile_taste": 15.0,
+  "thirsty": 70.0
+ },
+ "gentle": {"rest_at": 40.0, "drift_hours": 24.0, "meal_kcal": 350.0, "meal_weight": 0.6, "lost_at_most": 0.6, "very_upset": 9.0, "none_at": 20.0, "best_at": 80.0}
 }
