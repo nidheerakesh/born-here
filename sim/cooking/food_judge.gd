@@ -100,6 +100,21 @@ static func judge(serving: Dictionary) -> Dictionary:
 	}
 
 
+## The dishes on a plate, for remembering them when another one is put beside them.
+## Empty when it holds something without a name, or nothing to eat.
+static func dishes(v: Dictionary) -> Array:
+	if not v.served.is_empty():
+		return v.served.duplicate()
+	if KitchenRules.empty(v):
+		return []
+	var whole: Dictionary = KitchenRules.batch(v)
+	var r: Dictionary = DishNames.read(whole)
+	var name: String = DishNames.dish(whole, r)
+	if name == "" or r.ks.is_empty() or NOT_A_MEAL.any(func(s: String) -> bool: return name.begins_with(s)):
+		return []
+	return [name]
+
+
 ## Most of the oil food was deep fried in is not eaten.
 static func kcal(v: Dictionary, r: Dictionary) -> float:
 	var sum: float = v.milk * Ingredients.num("milk", "kcal")

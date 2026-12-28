@@ -176,9 +176,28 @@ func _move(sim: Sim, actor: Person, from: Item, args: Dictionary) -> Dictionary:
 	if KitchenRules.empty(b):
 		to.state.told = from.state.get("told", "")
 	to.state.by = from.state.get("by", actor.id) if not KitchenRules.heated(b) else actor.id
+	var beside: Array = _side_by_side(a, b, args.op == "pour" or a.items.size() == 1)
 	var lots: Dictionary = KitchenRules.pour(a, b, share) if args.op == "pour" else KitchenRules.give(a, b, [[args.lot, share]])
+	b.served = beside
 	_forget_if_empty(from)
 	return done({"lots": lots})
+
+
+## What a plate or bowl will hold once `a` is put into `b`: "Plain rice" and "Fish curry" stay two
+## dishes until they are heated together. Empty when there are not two dishes with names.
+func _side_by_side(a: Dictionary, b: Dictionary, whole_dish: bool) -> Array:
+	if KitchenRules.heated(b) or not whole_dish:
+		return []
+	if KitchenRules.empty(b):
+		return a.served.duplicate()
+	var out: Array = FoodJudge.dishes(b)
+	var more: Array = FoodJudge.dishes(a)
+	if out.is_empty() or more.is_empty():
+		return []
+	for name: String in more:
+		if name not in out:
+			out.append(name)
+	return out if out.size() > 1 else []
 
 
 # --- Stoves and taps ---

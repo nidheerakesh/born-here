@@ -10,6 +10,7 @@ class_name KitchenRules extends RefCounted
 ##   fry, boil, stm, df   minutes spent frying, boiling, steaming, deep frying
 ##   ol      1 once fried in oil. age, stir_at: minutes. next: next lot id. owed: time not stepped yet
 ##   part    how much of the batch that was cooked is here, so a serving keeps the name of the dish
+##   served  names of the dishes put side by side on a plate, when there is more than one
 ## A lot is one kind of food in one condition:
 ##   id, k (kind), g (raw grams), size (1 whole to 0.1 fine), cook (1 = done), brown (1 = burnt),
 ##   hyd (water soaked up per gram), out (water given off per gram), mush, scr (scrambled),
@@ -36,7 +37,7 @@ const LEAST: float = 0.001
 
 
 static func vessel(kind: String) -> Dictionary:
-	return {"id": kind, "items": [], "water": 0.0, "milk": 0.0, "oil": 0.0, "T": float(_h.room_c), "heat": 0, "mixed": 0.0, "flat": 0, "fry": 0.0, "boil": 0.0, "stm": 0.0, "df": 0.0, "ol": 0, "age": 0.0, "stir_at": -99.0, "part": 1.0, "next": 1, "owed": 0.0}
+	return {"id": kind, "items": [], "water": 0.0, "milk": 0.0, "oil": 0.0, "T": float(_h.room_c), "heat": 0, "mixed": 0.0, "flat": 0, "fry": 0.0, "boil": 0.0, "stm": 0.0, "df": 0.0, "ol": 0, "age": 0.0, "stir_at": -99.0, "part": 1.0, "served": [], "next": 1, "owed": 0.0}
 
 
 # --- Looking ---
@@ -157,8 +158,10 @@ static func add(v: Dictionary, kind: String, q: float, looks: int = 0) -> int:
 		return 0
 	var shell: int = 1 if kind == "egg" and v.id not in _cracks and v.milk == 0.0 else 0
 	v.T -= (v.T - _h.room_c) * minf(1.0, q / (mass(v) + _h.add_solid_g))
-	if not d.has("seas") and v.items.size() > 1:
-		v.mixed *= 0.5
+	if not d.has("seas"):
+		v.served = []
+		if v.items.size() > 1:
+			v.mixed *= 0.5
 	for o: Dictionary in v.items:
 		if o.k == kind and o.size == 1.0 and o.shell == shell and o.cook < 0.03 and o.brown < 0.03 and o.hyd < 0.05 and o.beat == 0.0:
 			o.g += q

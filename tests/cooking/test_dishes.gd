@@ -20,6 +20,7 @@ func _recipes() -> Array:
 		["Chicken fry", "pan", 80, [["add", "board", {"chicken": 200}], ["cut", "board", 2], ["add", "pan", {"oil": 20}], ["heat", "pan", 2], ["wait", 2], ["pour", "board", "pan"], ["add", "pan", {"salt": 2, "chilli": 1, "turmeric": 1, "curry_leaves": 2}], ["fry", "pan", 12]]],
 		["Chicken soup", "pot", 70, [["add", "pot", {"chicken": 150, "water": 500, "salt": 4, "garlic": 5}], ["heat", "pot", 2], ["wait", 25]]],
 		["Raw chicken", "plate", 0, [["add", "plate", {"chicken": 200}]]],
+		["Ginger water", "pot", 0, [["add", "pot", {"ginger": 10, "water": 200}], ["heat", "pot", 2], ["wait", 5]]],
 		["Tea", "pot", 70, [["add", "pot", {"water": 200}], ["heat", "pot", 2], ["wait", 4], ["add", "pot", {"tea": 3}], ["wait", 4]]],
 		["Milk tea", "pot", 80, [["add", "pot", {"water": 150, "milk": 100, "tea": 4, "sugar": 10, "ginger": 5}], ["heat", "pot", 2], ["wait", 7]]],
 		["Tea leaves in cold water", "bowl", 0, [["add", "bowl", {"water": 150, "tea": 4}]]],

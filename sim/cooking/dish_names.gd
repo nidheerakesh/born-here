@@ -49,6 +49,8 @@ static func read(v: Dictionary, without: String = "") -> Dictionary:
 ## The name of a dish people know, or "".
 static func dish(v: Dictionary, r: Dictionary) -> String:
 	var ks: Array = r.ks
+	if v.served.size() > 1:
+		return cap(join(v.served).to_lower())
 	if ks.is_empty():
 		return _no_solids(v, r)
 	if KitchenRules.avg(v, "egg", "shell") > 0.0:
@@ -66,6 +68,8 @@ static func dish(v: Dictionary, r: Dictionary) -> String:
 		return _lentils(v, r)
 	if ks.has("coconut"):
 		return _coconut(v, r)
+	if v.water > 20.0 and v.milk == 0.0 and ks.all(func(k: String) -> bool: return _kinds[k].has("aroma")):
+		return cap(_words(ks)) + " water"
 	return _classic(v, r)
 
 
@@ -409,7 +413,7 @@ static func _lentils(v: Dictionary, r: Dictionary) -> String:
 	if r.free > 4.0:
 		return "Thin dal"
 	if r.free < 0.1 and v.fry > 0.5:
-		return "Fried lentils"
+		return "Fried lentils" if v.oil > 4.0 or v.ol > 0 else "Dry dal"
 	return "Dal with potato" if veg.has("potato") else "Dal"
 
 

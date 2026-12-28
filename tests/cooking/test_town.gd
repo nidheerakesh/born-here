@@ -90,6 +90,27 @@ func test_a_whole_meal() -> void:
 	same(_told().size(), 1, "not announced twice")
 
 
+func test_a_plate_of_rice_and_curry_is_two_dishes() -> void:
+	_start()
+	var plate: int = _new("plate")
+	var pot: int = _rice_on()
+	run(sim, 21.0)
+	_do(&"cook", {"op": "pour", "vessel": pot, "into": plate})
+	for k: String in ["onion", "tomato", "fish", "oil", "chilli", "salt"]:
+		_do(&"cook", {"op": "add", "vessel": pot, "item": _new(k, {"onion": 60.0, "tomato": 70.0, "fish": 150.0, "oil": 15.0}.get(k, 2.0))})
+	KitchenRules.add(sim.item(pot).state.vessel, "water", 150.0)
+	run(sim, 20.0)
+	_do(&"cook", {"op": "pour", "vessel": pot, "into": plate, "share": 0.5})
+	same(_food(plate).name, "Plain rice and fish curry", "both names")
+	_do(&"cook", {"op": "pour", "vessel": pot, "into": plate, "share": 0.5})
+	same(_food(plate).name, "Plain rice and fish curry", "a second ladle changes nothing")
+	check(_food(plate).taste > 75.0, "a proper meal: %s" % _food(plate))
+	sim.system(&"cooking").call("take_share", sim, sim.item(plate), 0.9)
+	same(_food(plate).name, "Plain rice and fish curry", "to the last bite")
+	_do(&"cook", {"op": "add", "vessel": plate, "item": _new("banana", 100.0)})
+	check(not _food(plate).name.begins_with("Plain rice and"), "until something else goes in")
+
+
 func test_raw_food_can_be_eaten_as_it_is() -> void:
 	_start()
 	var food: SimSystem = sim.system(&"cooking")
