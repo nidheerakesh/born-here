@@ -15,3 +15,5 @@ Small things decided along the way. Newest last. Any of these can change.
 | 9 | Blender runs as its Python module (`bpy` 5.3.1), not the `blender` program | Same export, and it installs without touching the system |
 | 10 | Three agents at a time | The build machine has 15 GB of RAM |
 | 11 | A person's memories, the ledger and similar lists have a length limit | Saves must not grow forever |
+| 12 | People use real motion capture and CC0 anatomical bodies, finished by hand, to the standard in `animation.md` | You asked for good animation, not generic code-made motion |
+| 13 | Animation clips are shown to you as video before they count as finished | Movement can only be judged by watching it |
