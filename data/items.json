@@ -1,68 +1,43 @@
 {
- "shelf": {
-  "name": "Shelf",
-  "unit": "count",
-  "holds_g": 60000,
-  "fixed": true
- },
- "stall_box": {
-  "name": "Stall",
-  "unit": "count",
-  "holds_g": 200000,
-  "fixed": true
- },
- "pot": {
-  "name": "Pot",
-  "unit": "count",
-  "weight_g": 900,
-  "vessel": true
- },
- "pan": {
-  "name": "Pan",
-  "unit": "count",
-  "weight_g": 1100,
-  "vessel": true
- },
- "steam": {
-  "name": "Steamer",
-  "unit": "count",
-  "weight_g": 1200,
-  "vessel": true
- },
- "bowl": {
-  "name": "Bowl",
-  "unit": "count",
-  "weight_g": 300,
-  "vessel": true
- },
- "plate": {
-  "name": "Plate",
-  "unit": "count",
-  "weight_g": 350,
-  "vessel": true
- },
- "board": {
-  "name": "Board",
-  "unit": "count",
-  "weight_g": 800,
-  "vessel": true
- },
- "rice": {
-  "name": "Rice",
-  "unit": "g"
- },
- "salt": {
-  "name": "Salt",
-  "unit": "g"
- },
- "onion": {
-  "name": "Onion",
-  "unit": "g",
-  "piece_g": 60
- },
- "egg": {
-  "name": "Egg",
-  "unit": "g",
-  "piece_g": 50
- }
+  "shelf": {"name": "Shelf", "unit": "count", "holds_g": 60000, "fixed": true},
+  "stall_box": {"name": "Stall", "unit": "count", "holds_g": 200000, "fixed": true},
+  "crop_store": {"name": "Crop store", "unit": "count", "holds_g": 400000, "fixed": true},
+  "basket": {"name": "Basket", "unit": "count", "weight_g": 500, "holds_g": 8000},
+  "pot": {"name": "Pot", "unit": "count", "weight_g": 900, "hands": 2, "vessel": true},
+  "pan": {"name": "Pan", "unit": "count", "weight_g": 1100, "hands": 1, "vessel": true},
+  "steam": {"name": "Steamer", "unit": "count", "weight_g": 1200, "hands": 2, "vessel": true},
+  "bowl": {"name": "Bowl", "unit": "count", "weight_g": 300, "hands": 1, "vessel": true},
+  "plate": {"name": "Plate", "unit": "count", "weight_g": 350, "hands": 1, "vessel": true},
+  "board": {"name": "Board", "unit": "count", "weight_g": 800, "hands": 1, "vessel": true},
+  "spoon": {"name": "Spoon", "unit": "count", "weight_g": 60},
+  "knife": {"name": "Knife", "unit": "count", "weight_g": 150},
+  "rice": {"name": "Rice", "unit": "g", "portion": 100},
+  "flour": {"name": "Flour", "unit": "g", "portion": 100},
+  "lentils": {"name": "Lentils", "unit": "g", "portion": 100},
+  "sugar": {"name": "Sugar", "unit": "g", "portion": 50},
+  "salt": {"name": "Salt", "unit": "g", "portion": 50},
+  "oil": {"name": "Oil", "unit": "ml", "portion": 100},
+  "milk": {"name": "Milk", "unit": "ml", "portion": 250, "keeps_days": 1.5},
+  "egg": {"name": "Egg", "unit": "g", "piece_g": 50, "portion": 50, "keeps_days": 15},
+  "potato": {"name": "Potato", "unit": "g", "piece_g": 80, "portion": 80, "keeps_days": 20},
+  "onion": {"name": "Onion", "unit": "g", "piece_g": 60, "portion": 60, "keeps_days": 20},
+  "tomato": {"name": "Tomato", "unit": "g", "piece_g": 70, "portion": 70, "keeps_days": 6},
+  "garlic": {"name": "Garlic", "unit": "g", "piece_g": 30, "portion": 30, "keeps_days": 30},
+  "ginger": {"name": "Ginger", "unit": "g", "portion": 30, "keeps_days": 20},
+  "green_chilli": {"name": "Green chilli", "unit": "g", "portion": 20, "keeps_days": 8},
+  "coriander": {"name": "Coriander leaves", "unit": "g", "portion": 20, "keeps_days": 3},
+  "curry_leaves": {"name": "Curry leaves", "unit": "g", "portion": 10, "keeps_days": 5},
+  "chilli": {"name": "Chilli powder", "unit": "g", "portion": 20},
+  "turmeric": {"name": "Turmeric", "unit": "g", "portion": 20},
+  "tea": {"name": "Tea leaves", "unit": "g", "portion": 50},
+  "choc": {"name": "Chocolate", "unit": "g", "portion": 50},
+  "coconut": {"name": "Coconut", "unit": "g", "piece_g": 400, "portion": 400, "keeps_days": 20},
+  "banana": {"name": "Banana", "unit": "g", "piece_g": 100, "portion": 100, "keeps_days": 4},
+  "fish": {"name": "Fish", "unit": "g", "piece_g": 100, "portion": 100, "keeps_days": 1.2},
+  "chicken": {"name": "Chicken", "unit": "g", "portion": 250, "keeps_days": 1.5},
+  "samosa": {"name": "Samosa", "unit": "g", "piece_g": 60, "portion": 60, "keeps_days": 1, "ready": {"kcal_per_g": 3.0, "water_per_g": 0.3, "taste": 78, "gentle": 30, "safe": 92, "spice": 0.5, "salt": 1.0}},
+  "bun": {"name": "Sweet bun", "unit": "g", "piece_g": 70, "portion": 70, "keeps_days": 2, "ready": {"kcal_per_g": 3.0, "water_per_g": 0.3, "taste": 68, "gentle": 65, "safe": 96, "spice": 0, "salt": 0.5}},
+  "banana_chips": {"name": "Banana chips", "unit": "g", "portion": 50, "keeps_days": 20, "ready": {"kcal_per_g": 5.2, "water_per_g": 0.03, "taste": 74, "gentle": 35, "safe": 97, "spice": 0, "salt": 1.4}},
+  "sweet": {"name": "Milk sweet", "unit": "g", "piece_g": 40, "portion": 40, "keeps_days": 4, "ready": {"kcal_per_g": 4.0, "water_per_g": 0.2, "taste": 82, "gentle": 45, "safe": 95, "spice": 0, "salt": 0.1}},
+  "tea_cup": {"name": "Glass of tea", "unit": "ml", "piece_g": 150, "portion": 150, "keeps_days": 0.15, "ready": {"kcal_per_g": 0.45, "water_per_g": 0.92, "taste": 72, "gentle": 75, "safe": 97, "spice": 0, "salt": 0}}
 }

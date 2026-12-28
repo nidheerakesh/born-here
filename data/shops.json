@@ -1,0 +1,144 @@
+{
+  "carry": {"hands_g": 10000, "bag_g": 8000, "hand_slots": 2, "least": 1, "pile_m": 0.3, "max_height_m": 2.2},
+  "spoil": {"merge_within": 0.15, "rots_away_days": 3},
+  "pricing": {"lowest": 0.7, "highest": 1.8, "enough": 0.3, "short_pull": 0.9, "demand_pull": 0.25, "town_share": 1.3, "ease_per_hour": 0.15, "cost_share": 0.6, "buy_share": 0.5, "overstock": 1.3, "keep_money_share": 0.1},
+  "stores": {
+    "shop:market": {
+      "name": "Market",
+      "place": "market",
+      "from": 8,
+      "to": 18,
+      "sells": true,
+      "goods": {
+        "potato": {"box": 0, "day": 2500, "keep": 5000, "from": "org:farm", "every_days": 1, "hour": 9},
+        "onion": {"box": 0, "day": 2400, "keep": 4800, "from": "org:farm", "every_days": 1, "hour": 9},
+        "tomato": {"box": 0, "day": 1800, "keep": 3600, "from": "org:farm", "every_days": 1, "hour": 9},
+        "coconut": {"box": 0, "day": 1200, "keep": 2400, "from": "org:farm", "every_days": 1, "hour": 9},
+        "banana": {"box": 0, "day": 1500, "keep": 3000, "from": "org:farm", "every_days": 1, "hour": 9},
+        "green_chilli": {"box": 0, "day": 150, "keep": 300, "from": "org:farm", "every_days": 1, "hour": 9},
+        "coriander": {"box": 0, "day": 200, "keep": 400, "from": "org:farm", "every_days": 1, "hour": 9},
+        "curry_leaves": {"box": 0, "day": 60, "keep": 120, "from": "org:farm", "every_days": 1, "hour": 9},
+        "garlic": {"box": 0, "day": 150, "keep": 450, "from": "outside", "every_days": 2, "hour": 8.5},
+        "ginger": {"box": 0, "day": 120, "keep": 360, "from": "outside", "every_days": 2, "hour": 8.5},
+        "rice": {"box": 1, "day": 6000, "keep": 18000, "from": "outside", "every_days": 2, "hour": 8.5},
+        "flour": {"box": 1, "day": 3000, "keep": 9000, "from": "outside", "every_days": 2, "hour": 8.5},
+        "lentils": {"box": 1, "day": 1000, "keep": 3000, "from": "outside", "every_days": 2, "hour": 8.5},
+        "sugar": {"box": 1, "day": 800, "keep": 2400, "from": "outside", "every_days": 2, "hour": 8.5},
+        "salt": {"box": 1, "day": 300, "keep": 900, "from": "outside", "every_days": 2, "hour": 8.5},
+        "oil": {"box": 1, "day": 400, "keep": 1200, "from": "outside", "every_days": 2, "hour": 8.5},
+        "chilli": {"box": 1, "day": 50, "keep": 150, "from": "outside", "every_days": 2, "hour": 8.5},
+        "turmeric": {"box": 1, "day": 40, "keep": 120, "from": "outside", "every_days": 2, "hour": 8.5},
+        "tea": {"box": 1, "day": 60, "keep": 180, "from": "outside", "every_days": 2, "hour": 8.5},
+        "choc": {"box": 1, "day": 75, "keep": 225, "from": "outside", "every_days": 2, "hour": 8.5},
+        "egg": {"box": 2, "day": 1500, "keep": 3000, "from": "org:farm", "every_days": 1, "hour": 9},
+        "milk": {"box": 2, "day": 2000, "keep": 3000.0, "from": "org:farm", "every_days": 1, "hour": 9},
+        "fish": {"box": 2, "day": 500, "keep": 1200, "from": "outside", "every_days": 1, "hour": 8.5},
+        "chicken": {"box": 2, "day": 700, "keep": 1500, "from": "outside", "every_days": 1, "hour": 8.5},
+        "pot": {"box": 2, "day": 0.25, "keep": 2, "from": "outside", "every_days": 3, "hour": 8.5},
+        "pan": {"box": 2, "day": 0.25, "keep": 2, "from": "outside", "every_days": 3, "hour": 8.5},
+        "steam": {"box": 2, "day": 0.125, "keep": 1, "from": "outside", "every_days": 3, "hour": 8.5},
+        "bowl": {"box": 2, "day": 0.5, "keep": 4, "from": "outside", "every_days": 3, "hour": 8.5},
+        "plate": {"box": 2, "day": 0.5, "keep": 4, "from": "outside", "every_days": 3, "hour": 8.5},
+        "board": {"box": 2, "day": 0.125, "keep": 1, "from": "outside", "every_days": 3, "hour": 8.5},
+        "spoon": {"box": 2, "day": 0.5, "keep": 4, "from": "outside", "every_days": 3, "hour": 8.5},
+        "knife": {"box": 2, "day": 0.25, "keep": 2, "from": "outside", "every_days": 3, "hour": 8.5},
+        "basket": {"box": 2, "day": 0.25, "keep": 2, "from": "outside", "every_days": 3, "hour": 8.5}
+      }
+    },
+    "shop:tea_stall": {
+      "name": "Tea stall",
+      "place": "tea_stall",
+      "from": 6,
+      "to": 14,
+      "sells": true,
+      "goods": {
+        "samosa": {
+          "box": 0,
+          "keep": 900,
+          "day": 900,
+          "per_hour": 240,
+          "made_by": "tea_stall_cook",
+          "uses": {"flour": 0.4, "potato": 0.45, "oil": 0.1}
+        },
+        "bun": {
+          "box": 0,
+          "keep": 980,
+          "day": 840,
+          "per_hour": 210,
+          "made_by": "tea_stall_cook",
+          "uses": {"flour": 0.6, "sugar": 0.1, "milk": 0.25}
+        },
+        "banana_chips": {
+          "box": 0,
+          "keep": 500,
+          "day": 250,
+          "per_hour": 50,
+          "made_by": "tea_stall_cook",
+          "uses": {"banana": 1.4, "oil": 0.2}
+        },
+        "sweet": {
+          "box": 0,
+          "keep": 600,
+          "day": 400,
+          "per_hour": 120,
+          "made_by": "tea_stall_cook",
+          "uses": {"flour": 0.35, "sugar": 0.4, "milk": 0.4}
+        },
+        "tea_cup": {
+          "box": 0,
+          "keep": 1500,
+          "day": 3600,
+          "per_hour": 900,
+          "made_by": "tea_stall_cook",
+          "uses": {"milk": 0.4, "sugar": 0.05, "tea": 0.015}
+        },
+        "flour": {"box": 1, "keep": 4000, "day": 0, "from": "outside", "every_days": 2, "hour": 6.25, "pantry": true},
+        "potato": {"box": 1, "keep": 2500, "day": 0, "from": "outside", "every_days": 2, "hour": 6.25, "pantry": true},
+        "oil": {"box": 1, "keep": 900, "day": 0, "from": "outside", "every_days": 2, "hour": 6.25, "pantry": true},
+        "sugar": {"box": 1, "keep": 2000, "day": 0, "from": "outside", "every_days": 2, "hour": 6.25, "pantry": true},
+        "tea": {"box": 1, "keep": 300, "day": 0, "from": "outside", "every_days": 2, "hour": 6.25, "pantry": true},
+        "banana": {"box": 1, "keep": 1200, "day": 0, "from": "outside", "every_days": 2, "hour": 6.25, "pantry": true},
+        "milk": {"box": 1, "keep": 4000, "day": 0, "from": "outside", "every_days": 1, "hour": 6.25, "pantry": true}
+      }
+    },
+    "org:farm": {
+      "name": "Farm",
+      "place": "farm",
+      "from": 7,
+      "to": 15,
+      "sells": false,
+      "trades_surplus": true,
+      "goods": {
+        "potato": {"box": 0, "keep": 5000, "per_hour": 195, "made_by": "farm_hand"},
+        "onion": {"box": 0, "keep": 4500, "per_hour": 165, "made_by": "farm_hand"},
+        "tomato": {"box": 0, "keep": 3600, "per_hour": 150, "made_by": "farm_hand"},
+        "egg": {"box": 0, "keep": 3000, "per_hour": 130, "made_by": "farm_hand"},
+        "milk": {"box": 0, "keep": 3600, "per_hour": 190, "made_by": "farm_hand"},
+        "banana": {"box": 0, "keep": 3000, "per_hour": 130, "made_by": "farm_hand"},
+        "coconut": {"box": 0, "keep": 2400, "per_hour": 75, "made_by": "farm_hand"},
+        "green_chilli": {"box": 0, "keep": 300, "per_hour": 10, "made_by": "farm_hand"},
+        "coriander": {"box": 0, "keep": 350, "per_hour": 14, "made_by": "farm_hand"},
+        "curry_leaves": {"box": 0, "keep": 150, "per_hour": 5, "made_by": "farm_hand"}
+      }
+    }
+  },
+  "work": {"min_age": 16, "too_ill_health": 30, "too_ill_severity": 80, "good_energy": 40, "good_health": 60, "good_hunger": 25, "standing_start": 60, "present": 5, "half_shift": -8, "poor": -12, "absent": -20, "absent_ill": -6, "came_at_all": 0.1, "enough_of_shift": 0.5, "poor_below": 0.5, "rehire_days": 5},
+  "rent": {
+    "every_days": 6,
+    "hour": 9,
+    "homes": {"home": 240, "house_1": 1080, "house_2": 1260, "house_3": 780, "house_4": 1080},
+    "to": "outside",
+    "late_fee": 0.05,
+    "patience_days": 3,
+    "leave_each": 40,
+    "seize_after_days": 9,
+    "seize_every_days": 3,
+    "seize": ["steam", "pan", "plate", "bowl", "basket"]
+  },
+  "daily": {
+    "hour": 0,
+    "grants": {"org:clinic": 560},
+    "money_cap": {"shop:market": 9000, "shop:tea_stall": 3500, "org:clinic": 6000, "org:farm": 8000},
+    "pension": {"from_age": 60, "amount": 130}
+  }
+}
