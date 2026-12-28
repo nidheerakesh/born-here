@@ -9,6 +9,7 @@ class_name KitchenRules extends RefCounted
 ##   mixed, flat          stirred, rolled flat
 ##   fry, boil, stm, df   minutes spent frying, boiling, steaming, deep frying
 ##   ol      1 once fried in oil. age, stir_at: minutes. next: next lot id. owed: time not stepped yet
+##   part    how much of the batch that was cooked is here, so a serving keeps the name of the dish
 ## A lot is one kind of food in one condition:
 ##   id, k (kind), g (raw grams), size (1 whole to 0.1 fine), cook (1 = done), brown (1 = burnt),
 ##   hyd (water soaked up per gram), out (water given off per gram), mush, scr (scrambled),
@@ -31,10 +32,11 @@ const ALIKE: Dictionary = {"cook": 0.08, "brown": 0.08, "hyd": 0.12, "scr": 0.3,
 const BLEND: Array[String] = ["cook", "brown", "hyd", "mush", "scr", "beat", "out"]
 ## A share this close to 1 means all of it.
 const ALL: float = 0.999
+const LEAST: float = 0.001
 
 
 static func vessel(kind: String) -> Dictionary:
-	return {"id": kind, "items": [], "water": 0.0, "milk": 0.0, "oil": 0.0, "T": float(_h.room_c), "heat": 0, "mixed": 0.0, "flat": 0, "fry": 0.0, "boil": 0.0, "stm": 0.0, "df": 0.0, "ol": 0, "age": 0.0, "stir_at": -99.0, "next": 1, "owed": 0.0}
+	return {"id": kind, "items": [], "water": 0.0, "milk": 0.0, "oil": 0.0, "T": float(_h.room_c), "heat": 0, "mixed": 0.0, "flat": 0, "fry": 0.0, "boil": 0.0, "stm": 0.0, "df": 0.0, "ol": 0, "age": 0.0, "stir_at": -99.0, "part": 1.0, "next": 1, "owed": 0.0}
 
 
 # --- Looking ---
@@ -93,6 +95,18 @@ static func empty(v: Dictionary) -> bool:
 	return v.items.is_empty() and v.water < 1.0 and v.oil < 1.0
 
 
+## The batch this serving came from, for rules that ask "is there more than a spoon of sugar in it".
+static func batch(v: Dictionary) -> Dictionary:
+	if v.part >= ALL:
+		return v
+	var all: Dictionary = v.duplicate(true)
+	for q: String in ["water", "milk", "oil"]:
+		all[q] /= v.part
+	for i: Dictionary in all.items:
+		i.g /= v.part
+	return all
+
+
 static func lot(v: Dictionary, id: int) -> Dictionary:
 	for i: Dictionary in v.items:
 		if i.id == id:
@@ -129,6 +143,9 @@ static func dough(v: Dictionary) -> int:
 ## `looks` is any whole number, kept so each lot can look a little different.
 static func add(v: Dictionary, kind: String, q: float, looks: int = 0) -> int:
 	var d: Dictionary = _kinds[kind]
+	if v.part < 1.0:
+		var before: float = mass(v)
+		v.part = minf(1.0, v.part * (before + q) / before) if before > 0.0 else 1.0
 	if kind == "oil":
 		v.oil += q
 		return 0
@@ -139,7 +156,7 @@ static func add(v: Dictionary, kind: String, q: float, looks: int = 0) -> int:
 		v.T -= (v.T - _h.room_c) * q / (mass(v) + _h.add_liquid_g)
 		return 0
 	var shell: int = 1 if kind == "egg" and v.id not in _cracks and v.milk == 0.0 else 0
-	v.T -= (v.T - _h.room_c) * q / (mass(v) + _h.add_solid_g)
+	v.T -= (v.T - _h.room_c) * minf(1.0, q / (mass(v) + _h.add_solid_g))
 	if not d.has("seas") and v.items.size() > 1:
 		v.mixed *= 0.5
 	for o: Dictionary in v.items:
@@ -219,6 +236,9 @@ static func give(a: Dictionary, b: Dictionary, parts: Array, liquid: float = 0.0
 	var coming: float = mass(a) * liquid if liquid > 0.0 else moved
 	var all: float = coming + held + metal
 	b.T = (b.T * (held + metal) + a.T * coming) / (all if all != 0.0 else 1.0)
+	var share: float = clampf(coming / maxf(mass(a), 0.000001), 0.0, 1.0)
+	b.part = clampf(a.part * share + (b.part if held >= 1.0 else 0.0), LEAST, 1.0)
+	a.part = clampf(a.part * (1.0 - share), LEAST, 1.0)
 	for part: Array in parts:
 		map[part[0]] = _give_lot(a, b, part[0], part[1])
 	if liquid > 0.0:
@@ -254,6 +274,7 @@ static func pour(a: Dictionary, b: Dictionary, share: float = 1.0) -> Dictionary
 ## Throws out, or eats, a share of everything.
 static func remove(v: Dictionary, share: float) -> void:
 	var keep: float = 0.0 if share >= ALL else 1.0 - share
+	v.part = maxf(LEAST, v.part * keep)
 	for q: String in ["water", "milk", "oil"]:
 		v[q] *= keep
 	if keep == 0.0:
@@ -459,6 +480,8 @@ static func _forget_if_empty(v: Dictionary) -> void:
 	if not v.items.is_empty():
 		return
 	var keep: Dictionary = {"next": v.next, "owed": v.owed, "heat": v.heat, "water": v.water, "milk": v.milk, "oil": v.oil}
+	if not empty(v):
+		keep["part"] = v.part
 	if heated(v) or v.water > 1.0:
 		keep["T"] = v.T
 	v.merge(vessel(v.id), true)

@@ -1,7 +1,8 @@
 extends TestCase
 ## The port against numbers recorded from the prototype: its own 22 dishes and 500 random recipes.
-## Recorded with two corrections: sugar cooks from 99 °C, as 100 divides by zero in boiling water,
-## and an emptied vessel forgets when it was last stirred.
+## Recorded with three corrections: sugar cooks from 99 °C, as 100 divides by zero in boiling water;
+## an emptied vessel forgets when it was last stirred; and a big cold piece of food cannot cool a hot
+## pan below room temperature (400 g of fish took it to -4 °C).
 
 const IDS: Array[String] = ["board", "bowl", "pot", "pan", "steam"]
 const VESSEL: Array[String] = ["water", "milk", "oil", "T", "mixed", "flat", "fry", "boil", "stm", "df", "ol"]
@@ -49,6 +50,7 @@ func _compare(v: Dictionary, want: Dictionary, what: String) -> void:
 			_near(v.items[l][LOT[n]], want.lots[l][n + 1], "%s %s %s" % [what, v.items[l].k, LOT[n]])
 	if want.s != null:  # left out where the millilitres sit exactly on a rounding edge
 		same(FoodJudge.status(v), want.s, what + " status")
+	v.part = 1.0  # the prototype did not know about servings
 	var j: Dictionary = FoodJudge.judge(v)
 	if want.j == null:
 		check(j.is_empty(), what + " is empty")

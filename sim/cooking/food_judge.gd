@@ -10,16 +10,18 @@ const SAYS_RAW: Array[String] = ["Raw", "Dry", "Lumpy"]
 
 
 ## {name, known, taste, fill, gentle, safe, kcal, why, read}, or {} when the vessel is empty.
-static func judge(v: Dictionary) -> Dictionary:
-	if KitchenRules.empty(v):
+static func judge(serving: Dictionary) -> Dictionary:
+	if KitchenRules.empty(serving):
 		return {}
+	var v: Dictionary = KitchenRules.batch(serving)
+	var is_part: bool = not is_same(v, serving)
 	var r: Dictionary = DishNames.read(v)
 	var ks: Array = r.ks
 	var known: String = DishNames.dish(v, r)
 	var why: Array[String] = []
 	var b: float = r.brown
 	var salt: float = r.salt
-	var savoury: bool = ks.any(func(k: String) -> bool: return _kinds[k].has("savoury"))
+	var savoury: bool = ks.any(func(k: String) -> bool: return _kinds[k].has("savoury")) or (ks.has("coconut") and ks.size() > 1)
 	var sweet: bool = r.sweet > _j.sweet_from
 
 	var taste: float = _j.known if known != "" else _j.unknown
@@ -87,7 +89,7 @@ static func judge(v: Dictionary) -> Dictionary:
 	if not raw.is_empty():
 		gentle -= _j.gentle_raw
 
-	var energy: float = kcal(v, r)
+	var energy: float = kcal(v, r) * (serving.part if is_part else 1.0)
 	if why.is_empty():
 		why.append("Nothing wrong with it, nothing special either.")
 	return {
