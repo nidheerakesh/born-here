@@ -53,7 +53,13 @@ Owned by cooking. An item whose definition has `vessel: true` (pot, pan, steam, 
 - Each vessel kind has a capacity in millilitres in `data/ingredients.json`. Adding, filling or pouring moves what fits and leaves the rest; it fails with `full` only when nothing fits.
 - `Item.grams()` on a vessel does not count the food in it. Add `facts(...).grams` when weight matters.
 
+Raw food goes off: `item.state.fresh` runs from 1 to 0 (missing means 1) and `item.state.spoiled` is true once it is unsafe. Ready-made food has a `ready` block in `data/items.json` with its values per gram.
+
 `data/items.json` belongs to economy, `data/ingredients.json` to cooking. A food kind uses the same name in both.
+
+## Shops and work
+
+On `sim.system(&"economy")`: `price_of(sim, item, amount)`, `stock(sim, shop)`, `offer_for(sim, shop, item, amount)`, `is_open(sim, shop)`, `staffed(sim, place)`, `vacancies(sim, place)`, `rent_owed(home)`, `weight_of(sim, item)`. Stacks merge, so go on with the `item` id a verb returns in `data`. Moving clears `work`, so a worker who walks calls it again.
 
 ## Fixtures
 
@@ -66,9 +72,9 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | Verb | Arguments | What happens | Fails with |
 | --- | --- | --- | --- |
 | `move_to` | pos or place, run | Walks there over time. A player with `pos` goes straight; everyone else uses the paths | `no_such_place` |
-| `take` | item, amount, slot hands/bag | Picks up all or part. Taking what is someone else's works, and is a `theft` event if seen | `no_such_item`, `too_far`, `too_heavy`, `hands_full`, `fixed` |
-| `put` | item, amount, into or pos | Puts down or into a container | `not_carrying`, `too_far`, `full` |
-| `give` | item, to, amount | Hands over, ownership goes too | `too_far`, `not_carrying`, `too_heavy` |
+| `take` | item, amount, slot hands/bag | Picks up all or part. Taking what is someone else's works, and is a `theft` event | `no_such_item`, `too_far`, `too_heavy`, `hands_full`, `fixed` |
+| `put` | item, amount, into or pos | Puts down or into a container | `no_such_item`, `not_carrying`, `too_far`, `full` |
+| `give` | item, to, amount | Hands over, ownership goes too | `no_such_person`, `too_far`, `not_carrying`, `too_heavy` |
 | `buy` | item, amount | Pays the shown price, goes to the bag | `not_for_sale`, `closed`, `no_money`, `too_far`, `too_heavy` |
 | `sell` | item, shop, amount | The shop pays if it wants it and can | `not_wanted`, `closed`, `shop_has_no_money`, `not_yours`, `too_far` |
 | `use` | object, set, item | Works a fixture. Stove: heat 0 to 3, with `item` puts a vessel on it. Tap: with `item` fills it by `set` ml, without it washes hands and body (answered by needs). Field: farm work | `too_far`, `cannot`, `in_use`, `full` |
@@ -92,8 +98,9 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | `entered`, `arrived` | from, to / none |
 | `item_made`, `item_gone` | item, kind, amount, why |
 | `took`, `put`, `gave`, `bought`, `sold` | item, kind, amount, price, to |
-| `theft` | item, kind, owner, seen_by: [ids] |
-| `paid`, `unpaid`, `lost_job` | amount, why |
+| `theft` | item, kind, owner, seen_by: [ids]. Always sent; `seen_by` is empty when nobody saw. People may only react to what they saw. Not sent within one household |
+| `paid`, `unpaid` | amount, why (wage, rent, pension), from, to; unpaid rent has home, days_late |
+| `got_job`, `lost_job` | job, wage_per_hour / job, why (absent, ill, poor_work) |
 | `shop_opened`, `shop_closed` | shop |
 | `cooked` | vessel, name, taste |
 | `ate`, `drank` | the food facts, plus food (its name) and fed_by. The actor is the eater |
