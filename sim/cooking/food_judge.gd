@@ -3,6 +3,8 @@ class_name FoodJudge extends RefCounted
 
 static var _kinds: Dictionary = Ingredients.kinds
 static var _j: Dictionary = Ingredients.all.judge
+static var _s: Dictionary = Ingredients.all.status
+static var _sp: Dictionary = Ingredients.all.spoil
 
 const NOT_A_MEAL: Array[String] = ["Raw ", "Dry flour", "Dry lentils", "Dry tea", "Lumpy", "Under", "A spoon", "Hot oil", "A pile", "Tea leaves in", "Lentils soaking"]
 ## Names that already say the flour is not cooked.
@@ -10,14 +12,15 @@ const SAYS_RAW: Array[String] = ["Raw", "Dry", "Lumpy"]
 
 
 ## {name, known, taste, fill, gentle, safe, kcal, why, read}, or {} when the vessel is empty.
-static func judge(serving: Dictionary) -> Dictionary:
-	if KitchenRules.empty(serving):
+## A serving is scored for what it holds itself. Only its name comes from the whole batch.
+static func judge(v: Dictionary) -> Dictionary:
+	if KitchenRules.empty(v):
 		return {}
-	var v: Dictionary = KitchenRules.batch(serving)
-	var is_part: bool = not is_same(v, serving)
 	var r: Dictionary = DishNames.read(v)
+	var batch: Dictionary = KitchenRules.batch(v)
+	var of: Dictionary = r if is_same(batch, v) else DishNames.read(batch)
 	var ks: Array = r.ks
-	var known: String = DishNames.dish(v, r)
+	var known: String = DishNames.dish(batch, of)
 	var why: Array[String] = []
 	var b: float = r.brown
 	var salt: float = r.salt
@@ -30,7 +33,7 @@ static func judge(serving: Dictionary) -> Dictionary:
 	if savoury and not sweet:
 		if salt < _j.salt_low:
 			taste -= _j.salt_bad
-			why.append("It needs salt.")
+			why.append("It tastes flat.")
 		elif salt <= _j.salt_high:
 			taste += _j.salt_good
 			why.append("The salt is right.")
@@ -48,7 +51,7 @@ static func judge(serving: Dictionary) -> Dictionary:
 		else:
 			taste -= (r.spice - _j.spice_high) * _j.spice_over
 			why.append("Your mouth is on fire.")
-	if v.fry > 0.5 and b > _j.browned_from and b < _j.browned_to:
+	if v.fry > _j.fried_min and b > _j.browned_from and b < _j.browned_to:
 		taste += _j.browned
 		why.append("Nicely browned.")
 	if b > _j.dark:
@@ -65,20 +68,25 @@ static func judge(serving: Dictionary) -> Dictionary:
 			continue
 		told.append(i.k)
 		var c: float = KitchenRules.avg(v, i.k, "cook")
-		why.append(DishNames.cap(Ingredients.word(i.k)) + (" are" if _kinds[i.k].has("plural") else " is") + (" raw." if c < 0.12 else " mostly raw." if c < 0.5 else " not quite done."))
-		taste -= _j.raw if c < 0.5 else _j.nearly
+		why.append(DishNames.cap(Ingredients.word(i.k)) + (" are" if _kinds[i.k].has("plural") else " is") + (" raw." if c < _j.raw_c else " mostly raw." if c < _j.half_c else " not quite done."))
+		taste -= _j.raw if c < _j.half_c else _j.nearly
 	if r.oil > _j.greasy_from and not r.deep:
 		taste -= _j.greasy
 		why.append("Greasy.")
-	if KitchenRules.avg(v, "rice", "mush") > 0.4 and r.free > 1.0:
+	if KitchenRules.avg(v, "rice", "mush") > _j.mushy and r.free > _j.wet:
 		why.append("The grains have gone soft and broken.")
 	taste += _flavour(v, r, savoury, sweet, why)
 	if ks == ["tea"] and known.ends_with("ea"):
 		taste += _brew(v, known, why)
 
-	var risk: float = _risk(v, r)
+	var gone: Dictionary = _gone_off(v)
+	taste -= gone.taste
+	if gone.why != "":
+		why.push_front(gone.why)
+
+	var risk: float = _risk(v, r) + gone.safe
 	var safe: float = roundf(clampf(100.0 - risk, 0.0, 100.0))
-	var gentle: float = _j.gentle + (_j.gentle_wet if r.free > 1.0 else 0.0) - r.oil * _j.gentle_oil - r.spice * _j.gentle_spice - (_j.gentle_brown if b > _j.gentle_brown_from else 0.0)
+	var gentle: float = _j.gentle + (_j.gentle_wet if r.free > _j.wet else 0.0) - r.oil * _j.gentle_oil - r.spice * _j.gentle_spice - (_j.gentle_brown if b > _j.gentle_brown_from else 0.0)
 	gentle -= maxf(0.0, salt - _j.gentle_salt_from) * _j.gentle_salt + (100.0 - safe) * _j.gentle_unsafe
 	for k: String in _kinds:
 		if _kinds[k].has("gentle") and KitchenRules.has(v, k):
@@ -89,11 +97,11 @@ static func judge(serving: Dictionary) -> Dictionary:
 	if not raw.is_empty():
 		gentle -= _j.gentle_raw
 
-	var energy: float = kcal(v, r) * (serving.part if is_part else 1.0)
+	var energy: float = kcal(v, r)
 	if why.is_empty():
 		why.append("Nothing wrong with it, nothing special either.")
 	return {
-		"name": _full_name(v, r, known), "known": known != "",
+		"name": _full_name(batch, of, known), "known": known != "",
 		"taste": roundf(clampf(taste, 0.0, 100.0)), "fill": roundf(clampf(energy / _j.full_kcal * 100.0, 0.0, 100.0)),
 		"gentle": roundf(clampf(gentle, 0.0, 100.0)), "safe": safe,
 		"kcal": energy, "why": why.slice(0, 4), "read": r,
@@ -103,8 +111,9 @@ static func judge(serving: Dictionary) -> Dictionary:
 ## The dishes on a plate, for remembering them when another one is put beside them.
 ## Empty when it holds something without a name, or nothing to eat.
 static func dishes(v: Dictionary) -> Array:
-	if not v.served.is_empty():
-		return v.served.duplicate()
+	var plate: Array = DishNames.side_by_side(v)
+	if not plate.is_empty():
+		return plate.duplicate()
 	if KitchenRules.empty(v):
 		return []
 	var whole: Dictionary = KitchenRules.batch(v)
@@ -134,21 +143,21 @@ static func water_ml(v: Dictionary) -> float:
 ## A few words for someone looking at the vessel: "98°C, boiling, 200 ml liquid".
 static func status(v: Dictionary) -> String:
 	if KitchenRules.empty(v):
-		return "Empty and very hot" if v.T > 120.0 else "Empty, hot" if v.T > 45.0 else "Empty"
+		return "Empty and very hot" if v.T > _s.very_hot_c else "Empty, hot" if v.T > _s.hot_c else "Empty"
 	var a: Array[String] = []
 	if KitchenRules.heated(v):
 		var t: int = roundi(v.T)
 		a.append("%d°C" % t)
-		if v.id == "steam" and t > 90:
+		if v.id == "steam" and t > _s.steam_c:
 			a.append("steaming")
-		elif v.water > 3.0 and t > 96:
+		elif v.water > _s.wet_ml and t > _s.boil_c:
 			a.append("boiling")
-		elif v.water > 3.0 and t > 80:
+		elif v.water > _s.wet_ml and t > _s.simmer_c:
 			a.append("simmering")
-		elif v.heat > 0 and v.water <= 3.0 and v.fry > 0.2:
+		elif v.heat > 0 and v.water <= _s.wet_ml and v.fry > _s.fry_min:
 			a.append("frying")
-	if v.water >= 3.0:
-		a.append("%d ml liquid" % (roundi(v.water / 5.0) * 5))
+	if v.water >= _s.wet_ml:
+		a.append("%d ml liquid" % (roundi(v.water / _s.round_ml) * int(_s.round_ml)))
 	if not a.is_empty():
 		return ", ".join(a)
 	match KitchenRules.dough(v):
@@ -157,7 +166,29 @@ static func status(v: Dictionary) -> String:
 	return ""
 
 
+## What age takes off: {taste, safe, why}. `old` is 0 to 1, `off` the share that has spoiled.
+static func ageing(old: float, off: float) -> Dictionary:
+	var stale: float = clampf((old - _sp.old_from) / (1.0 - _sp.old_from), 0.0, 1.0)
+	var bad: float = clampf(off / _sp.off_all, 0.0, 1.0)
+	return {
+		"taste": maxf(stale * _sp.old_taste, bad * _sp.off_taste), "safe": maxf(stale * _sp.old_safe, bad * _sp.off_safe),
+		"why": "Something in it has gone off." if bad > 0.0 else "It is not very fresh." if stale > _sp.old_says else "",
+	}
+
+
 # --- Inside ---
+
+## Cooking kills no smell: spoiled food stays spoiled, and a little is enough to ruin a pot.
+static func _gone_off(v: Dictionary) -> Dictionary:
+	var total: float = v.milk
+	var old: float = v.milk_old
+	var off: float = v.milk_off
+	for i: Dictionary in v.items:
+		total += i.g
+		old += i.g * i.old
+		off += i.g * i.off
+	return ageing(old / total, off / total) if total > 0.0 else ageing(0.0, 0.0)
+
 
 static func _full_name(v: Dictionary, r: Dictionary, known: String) -> String:
 	var name: String = known if known != "" else DishNames.honest(v, r)
@@ -169,8 +200,8 @@ static func _full_name(v: Dictionary, r: Dictionary, known: String) -> String:
 		pre.append("burnt")
 	elif r.brown > _j.dark:
 		pre.append("very dark")
-	var raw_flour: bool = r.ks.has("flour") and KitchenRules.avg(v, "flour", "cook") < 0.7 and not SAYS_RAW.any(func(s: String) -> bool: return known.begins_with(s))
-	if (known == "" or raw_flour) and not r.raws.is_empty() and r.cooked > 0.12:
+	var raw_flour: bool = r.ks.has("flour") and KitchenRules.avg(v, "flour", "cook") < _j.flour_c and not SAYS_RAW.any(func(s: String) -> bool: return known.begins_with(s))
+	if (known == "" or raw_flour) and not r.raws.is_empty() and r.cooked > _j.raw_c:
 		pre.append("half raw")
 	if r.salt > _j.salt_name:
 		pre.append("very salty")
@@ -192,10 +223,10 @@ static func _clashes(v: Dictionary) -> Array:
 
 ## Uncooked egg, fish and above all chicken make people ill. So does ash.
 static func _risk(v: Dictionary, r: Dictionary) -> float:
-	var risk: float = _j.burnt_risk if r.brown > 1.0 else 0.0
+	var risk: float = _j.burnt_risk if r.brown > _j.burnt_risk_from else 0.0
 	var seen: Array[String] = []
 	for i: Dictionary in v.items:
-		if i.cook >= 0.8:
+		if i.cook >= _j.risk_until:
 			continue
 		risk += (1.0 - i.cook) * Ingredients.num(i.k, "risk")
 		if i.k not in seen:
@@ -214,7 +245,7 @@ static func _flavour(v: Dictionary, r: Dictionary, savoury: bool, sweet: bool, w
 		var over: float = KitchenRules.grams(v, k) / r.m * 100.0 - _kinds[k].best_pct
 		if over > 0.0:
 			bad += minf(over * _j.aroma_over, _j.aroma_over_most)
-			why.append("Too much %s." % Ingredients.word(k))
+			why.append("Too %s %s." % ["many" if _kinds[k].has("plural") else "much", Ingredients.word(k)])
 		elif sweet and _kinds[k].has("not_sweet"):
 			bad += _j.aroma_in_sweet
 		elif savoury or r.ks.has("coconut") or k in ["ginger", "turmeric"]:

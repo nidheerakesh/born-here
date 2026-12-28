@@ -20,6 +20,15 @@ func _recipes() -> Array:
 		["Chicken fry", "pan", 80, [["add", "board", {"chicken": 200}], ["cut", "board", 2], ["add", "pan", {"oil": 20}], ["heat", "pan", 2], ["wait", 2], ["pour", "board", "pan"], ["add", "pan", {"salt": 2, "chilli": 1, "turmeric": 1, "curry_leaves": 2}], ["fry", "pan", 12]]],
 		["Chicken soup", "pot", 70, [["add", "pot", {"chicken": 150, "water": 500, "salt": 4, "garlic": 5}], ["heat", "pot", 2], ["wait", 25]]],
 		["Raw chicken", "plate", 0, [["add", "plate", {"chicken": 200}]]],
+		["Water", "bowl", 0, [["add", "bowl", {"water": 200, "sugar": 3}]]],
+		["Hot water", "pot", 0, [["add", "pot", {"water": 200, "sugar": 3}], ["heat", "pot", 2], ["wait", 4]]],
+		["Spiced water", "bowl", 0, [["add", "bowl", {"water": 200, "turmeric": 1}]]],
+		["Ginger milk", "pot", 60, [["add", "pot", {"milk": 200, "ginger": 5, "sugar": 8}], ["heat", "pot", 2], ["wait", 5]]],
+		["Banana payasam", "pot", 70, [["add", "board", {"banana": 200}], ["cut", "board", 2], ["add", "pot", {"milk": 300, "sugar": 25, "coconut": 40}], ["pour", "board", "pot"], ["heat", "pot", 2], ["wait", 12]]],
+		["Dal with egg", "pot", 75, [["add", "pot", {"lentils": 100, "water": 450, "salt": 4, "turmeric": 1}], ["heat", "pot", 2], ["wait", 25], ["add", "bowl", {"egg": 100}], ["pour", "bowl", "pot"], ["wait", 7]]],
+		["Sambar", "pot", 80, onions + [["add", "board", {"potato": 100}], ["cut", "board", 2], ["pour", "board", "pot"], ["add", "pot", {"lentils": 80, "water": 550, "salt": 5, "turmeric": 1, "chilli": 2, "coriander": 5, "curry_leaves": 2}], ["wait", 30]]],
+		["Rasam", "pot", 75, [["add", "board", {"tomato": 140}], ["cut", "board", 2], ["add", "pot", {"water": 350, "salt": 3, "chilli": 1, "coriander": 2, "garlic": 6, "curry_leaves": 2}], ["pour", "board", "pot"], ["heat", "pot", 2], ["wait", 12]]],
+		["Tomato soup", "pot", 60, [["add", "board", {"tomato": 140}], ["cut", "board", 2], ["add", "pot", {"water": 350, "salt": 3, "garlic": 4}], ["pour", "board", "pot"], ["heat", "pot", 2], ["wait", 12]]],
 		["Ginger water", "pot", 0, [["add", "pot", {"ginger": 10, "water": 200}], ["heat", "pot", 2], ["wait", 5]]],
 		["Tea", "pot", 70, [["add", "pot", {"water": 200}], ["heat", "pot", 2], ["wait", 4], ["add", "pot", {"tea": 3}], ["wait", 4]]],
 		["Milk tea", "pot", 80, [["add", "pot", {"water": 150, "milk": 100, "tea": 4, "sugar": 10, "ginger": 5}], ["heat", "pot", 2], ["wait", 7]]],
@@ -99,6 +108,10 @@ func test_burnt_food_is_burnt() -> void:
 func test_too_much_spice_spoils_it() -> void:
 	var some: Dictionary = TestKitchen.new([["add", "pot", {"lentils": 100, "water": 450, "salt": 4, "turmeric": 1}], ["heat", "pot", 2], ["wait", 30]]).judge("pot")
 	var lots: Dictionary = TestKitchen.new([["add", "pot", {"lentils": 100, "water": 450, "salt": 4, "turmeric": 25}], ["heat", "pot", 2], ["wait", 30]]).judge("pot")
+	check("Too much turmeric." in lots.why, "says so: %s" % [lots.why])
+	var leaves: Dictionary = TestKitchen.new([["add", "bowl", {"lentils": 50, "curry_leaves": 10}]]).judge("bowl")
+	check("Too many curry leaves." in leaves.why, "leaves are counted: %s" % [leaves.why])
+	check("It tastes flat." in leaves.why, "says what is true, not what to do")
 	check(lots.taste < some.taste - 10.0 and lots.name == some.name, "%s %d, then %s %d" % [some.name, some.taste, lots.name, lots.taste])
 
 

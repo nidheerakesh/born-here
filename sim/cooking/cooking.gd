@@ -42,6 +42,8 @@ func step(sim: Sim, game_min: float) -> void:
 		var v: Dictionary = i.state.vessel
 		if KitchenRules.still(v):
 			v.T = float(Ingredients.all.heat.room_c)
+			if KitchenRules.empty(v):  # the last drops dry up
+				i.state.vessel = KitchenRules.vessel(i.kind).merged({"next": v.next}, true)
 			_awake.erase(id)
 		else:
 			KitchenRules.advance(v, game_min)
@@ -56,8 +58,9 @@ func on_event(sim: Sim, e: Dictionary) -> void:
 		&"item_gone":
 			_awake.erase(e.data.item)
 		&"took", &"put", &"gave":
-			for s: String in _stoves:
-				_mind(sim, s)
+			for s: String in sim.fixture_state:
+				if sim.fixture_state[s].get("vessel", 0) == e.data.get("item", -1):
+					_mind(sim, s)
 
 
 func from_dict(_d: Dictionary) -> void:
@@ -71,10 +74,14 @@ func from_dict(_d: Dictionary) -> void:
 func facts(_sim: Sim, i: Item) -> Dictionary:
 	if _is_vessel(i):
 		return _facts(i.state.vessel) if i.state.has("vessel") else {}
-	if not Ingredients.has(i.kind) or i.amount <= 0.0:
+	if i.amount <= 0.0:
+		return {}
+	if i.def().has("ready"):
+		return _ready_made(i)
+	if not Ingredients.has(i.kind):
 		return {}
 	var v: Dictionary = KitchenRules.vessel("raw")
-	KitchenRules.add(v, i.kind, i.grams())
+	KitchenRules.add(v, i.kind, i.grams(), 0, _age(i), _is_off(i))
 	var f: Dictionary = _facts(v)
 	if not f.is_empty():
 		f.name = Ingredients.kinds[i.kind].get("raw", Ingredients.kinds[i.kind].n)
@@ -88,14 +95,13 @@ func take_share(sim: Sim, i: Item, share: float) -> Dictionary:
 	var f: Dictionary = facts(sim, i)
 	if f.is_empty():
 		return {}
-	var all: bool = share >= KitchenRules.ALL
+	share = KitchenRules.fair_share(KitchenRules.mass(i.state.vessel) if _is_vessel(i) else i.grams(), share)
 	for k: String in ["grams", "kcal", "water_ml"]:
-		f[k] *= 1.0 if all else share
+		f[k] *= share
 	if _is_vessel(i):
 		_announce(sim, i)
 		KitchenRules.remove(_vessel(i), share)
-		_forget_if_empty(i)
-	elif all:
+	elif share == 1.0:
 		sim.destroy_item(i, "eaten")
 	else:
 		i.amount *= 1.0 - share
@@ -117,10 +123,12 @@ func _cook(sim: Sim, actor: Person, args: Dictionary) -> Dictionary:
 		return _add(sim, actor, i, args)
 	var v: Dictionary = _vessel(i)
 	var only: int = args.get("lot", 0)
-	if KitchenRules.empty(v) or (args.has("lot") and KitchenRules.lot(v, only).is_empty()):
+	if KitchenRules.mass(v) <= 0.0 or (args.has("lot") and KitchenRules.lot(v, only).is_empty()):
 		return fail("nothing_there")
 	if op in ["take", "pour"]:
 		return _move(sim, actor, i, args)
+	if KitchenRules.empty(v):
+		return fail("nothing_there")
 	var changed: bool = true
 	match op:
 		"stir": KitchenRules.stir(v)
@@ -133,7 +141,7 @@ func _cook(sim: Sim, actor: Person, args: Dictionary) -> Dictionary:
 
 func _add(sim: Sim, actor: Person, to: Item, args: Dictionary) -> Dictionary:
 	var from: Item = sim.item(args.get("item", -1))
-	if from == null or from.amount <= 0.0:
+	if from == null or from.grams() < KitchenRules.DUST:
 		return fail("nothing_there")
 	if not sim.can_reach(actor, from):
 		return fail("too_far")
@@ -142,12 +150,17 @@ func _add(sim: Sim, actor: Person, to: Item, args: Dictionary) -> Dictionary:
 	var amount: float = args.get("amount", from.amount)
 	if amount <= 0.0:
 		return fail("bad_args")
-	if amount > from.amount - 0.001:
+	var per: float = from.grams() / from.amount
+	var room: float = KitchenRules.room(_vessel(to))
+	if room < KitchenRules.DUST:
+		return fail("full")
+	amount = maxf(minf(minf(amount, from.amount), room / per), KitchenRules.DUST / per)
+	if from.amount - amount < KitchenRules.DUST / per:
 		amount = from.amount
-	var grams: float = from.grams() * amount / from.amount
-	var lot: int = KitchenRules.add(_vessel(to), from.kind, grams, sim.rng.randi_range(0, 999999))
+	var grams: float = per * amount
+	var lot: int = KitchenRules.add(_vessel(to), from.kind, grams, sim.rng.randi_range(0, 999999), _age(from), _is_off(from))
 	to.state.by = actor.id
-	_notice_theft(sim, actor, from)
+	_notice_theft(sim, actor, from, to)
 	if amount == from.amount:
 		sim.destroy_item(from, "cooked")
 	else:
@@ -171,25 +184,45 @@ func _move(sim: Sim, actor: Person, from: Item, args: Dictionary) -> Dictionary:
 		return fail("bad_args")
 	var a: Dictionary = _vessel(from)
 	var b: Dictionary = _vessel(to)
-	if not KitchenRules.heated(b):
-		_announce(sim, from)
-	if KitchenRules.empty(b):
-		to.state.told = from.state.get("told", "")
-	to.state.by = from.state.get("by", actor.id) if not KitchenRules.heated(b) else actor.id
-	var beside: Array = _side_by_side(a, b, args.op == "pour" or a.items.size() == 1)
+	var asked: float = KitchenRules.mass(a) * KitchenRules.fair_share(KitchenRules.mass(a), share)
+	if args.op == "take":
+		var l: Dictionary = KitchenRules.lot(a, args.lot)
+		asked = l.g * (1.0 + l.hyd) * share
+	var room: float = KitchenRules.room(b)
+	if room < KitchenRules.DUST:
+		return fail("full")
+	if asked > room:
+		share *= room / asked
+	_announce(sim, from)
+	_carry_told(from, to)
+	to.state.by = actor.id if KitchenRules.heated(b) else from.state.get("by", actor.id)
+	var names: Array = _side_by_side(a, b, args.op == "pour")
+	var only_liquid: bool = args.op == "pour" and a.items.all(func(i: Dictionary) -> bool: return Ingredients.yes(i.k, "seas"))
+	var served: Dictionary = b.served if only_liquid else a.served.duplicate(true) if KitchenRules.empty(b) and args.op == "pour" else {}
+	_notice_theft(sim, actor, from, to)
 	var lots: Dictionary = KitchenRules.pour(a, b, share) if args.op == "pour" else KitchenRules.give(a, b, [[args.lot, share]])
-	b.served = beside
-	_forget_if_empty(from)
-	return done({"lots": lots})
+	if not KitchenRules.heated(b):
+		b.served = DishNames.serve(b, names) if not names.is_empty() else served
+	return done({"lots": lots, "share": share})
 
 
-## What a plate or bowl will hold once `a` is put into `b`: "Plain rice" and "Fish curry" stay two
-## dishes until they are heated together. Empty when there are not two dishes with names.
-func _side_by_side(a: Dictionary, b: Dictionary, whole_dish: bool) -> Array:
-	if KitchenRules.heated(b) or not whole_dish:
+## Food that was announced stays announced when it moves, unless it goes into another dish.
+func _carry_told(from: Item, to: Item) -> void:
+	var name: String = from.state.get("told", "")
+	if KitchenRules.empty(to.state.vessel):
+		to.state.told = name
+	elif KitchenRules.heated(to.state.vessel) and name != to.state.get("told", ""):
+		for i: Dictionary in from.state.vessel.items:
+			i.told = 0.0
+
+
+## The names a plate or bowl deserves once `a` is put into `b`: "Plain rice" and "Fish curry" stay
+## two dishes until they are heated together. Empty when there are not two dishes with names.
+func _side_by_side(a: Dictionary, b: Dictionary, everything: bool) -> Array:
+	if KitchenRules.heated(b) or KitchenRules.empty(b):
 		return []
-	if KitchenRules.empty(b):
-		return a.served.duplicate()
+	if not everything and DishNames.read(a).ks.size() != 1:
+		return []  # one part of a dish is not the dish
 	var out: Array = FoodJudge.dishes(b)
 	var more: Array = FoodJudge.dishes(a)
 	if out.is_empty() or more.is_empty():
@@ -205,7 +238,7 @@ func _side_by_side(a: Dictionary, b: Dictionary, whole_dish: bool) -> Array:
 func _use_stove(sim: Sim, actor: Person, stove: String, args: Dictionary) -> Dictionary:
 	if not sim.can_reach_fixture(actor, stove):
 		return fail("too_far")
-	var on_it: Item = _mind(sim, stove)
+	var on_it: Item = _on(sim, stove)
 	var heat: int = sim.fixture_state.get(stove, {}).get("heat", 0)
 	if args.has("set") or not args.has("item"):
 		heat = clampi(roundi(args.get("set", 2)), 0, 3)
@@ -217,6 +250,7 @@ func _use_stove(sim: Sim, actor: Person, stove: String, args: Dictionary) -> Dic
 			return fail("too_far")
 		if on_it != null and on_it != i:
 			return fail("in_use")
+		_mind(sim, stove)
 		if on_it == null:
 			var f: Dictionary = sim.map.fixtures[stove]
 			sim.move_item(i, Sim.at_place(f.place, f.pos))
@@ -224,6 +258,7 @@ func _use_stove(sim: Sim, actor: Person, stove: String, args: Dictionary) -> Dic
 				_mind(sim, s)
 			on_it = i
 		i.state.by = actor.id
+	_mind(sim, stove)
 	var state: Dictionary = {"heat": heat}
 	if on_it != null:
 		state["vessel"] = on_it.id
@@ -243,27 +278,34 @@ func _fill(sim: Sim, actor: Person, args: Dictionary) -> Dictionary:
 		return fail("cannot")
 	if not sim.can_reach(actor, i):
 		return fail("too_far")
+	ml = minf(ml, KitchenRules.room(_vessel(i)))
+	if ml < KitchenRules.DUST:
+		return fail("full")
 	KitchenRules.add(_vessel(i), "water", ml)
 	i.state.by = actor.id
 	return done({"ml": ml})
 
 
-## Keeps a stove and the vessel on it in step. Returns that vessel, or null.
-## A vessel that somebody carried off stops being heated.
-func _mind(sim: Sim, stove: String) -> Item:
+## The vessel standing on a stove, or null.
+func _on(sim: Sim, stove: String) -> Item:
+	var i: Item = sim.item(sim.fixture_state.get(stove, {}).get("vessel", 0))
+	return i if i != null and i.where.in == "place" and i.where.pos == sim.map.fixtures[stove].pos else null
+
+
+## Keeps a stove and the vessel on it in step. A vessel that somebody carried off stops being heated.
+func _mind(sim: Sim, stove: String) -> void:
 	var state: Dictionary = sim.fixture_state.get(stove, {})
 	if not state.has("vessel"):
-		return null
-	var i: Item = sim.item(state.vessel)
+		return
+	var i: Item = _on(sim, stove)
 	if i != null:
-		if i.where.in == "place" and i.where.pos == sim.map.fixtures[stove].pos:
-			i.state.vessel.heat = state.heat
-			return i
-		state.erase("vessel")
+		i.state.vessel.heat = state.heat
+		return
+	i = sim.item(state.vessel)
+	state.erase("vessel")
+	if i != null:
 		_vessel(i).heat = 0
 		_announce(sim, i)
-	state.erase("vessel")
-	return null
 
 
 # --- Inside ---
@@ -291,35 +333,63 @@ func _find(sim: Sim) -> void:
 			_vessel(i)
 
 
-func _forget_if_empty(i: Item) -> void:
-	if KitchenRules.empty(i.state.vessel):
-		i.state.erase("told")
+## How far food from a shop has aged, 0 to 1. Economy keeps `fresh` and `spoiled` on the item.
+func _age(i: Item) -> float:
+	return clampf(1.0 - float(i.state.get("fresh", 1.0)), 0.0, 1.0)
 
 
-## Tells the town about a dish once, when it comes off the heat or is first served.
+func _is_off(i: Item) -> bool:
+	return i.state.get("spoiled", false)
+
+
+## Tells the town about a dish when it comes off the heat or is first served. It must have been over
+## a flame since the last time, and be mostly new food or a new dish: warming up is not cooking.
 func _announce(sim: Sim, i: Item) -> void:
 	var v: Dictionary = i.state.get("vessel", {})
-	if v.is_empty() or v.fry + v.boil + v.stm < 0.5:
+	var need: Dictionary = Ingredients.all.told
+	if v.is_empty() or not KitchenRules.heated(v) or v.lit < need.heat_min:
 		return
 	var j: Dictionary = FoodJudge.judge(v)
-	if j.is_empty() or j.read.cooked < 0.3 or j.name == i.state.get("told", ""):
+	if j.is_empty() or j.read.cooked < need.cooked:
+		return
+	var fresh: float = 0.0
+	for l: Dictionary in j.read.mains:
+		fresh += l.g * (1.0 - l.told)
+	if fresh < j.read.M * need.new_share and j.name == i.state.get("told", ""):
 		return
 	i.state.told = j.name
+	v.lit = 0.0
+	for l: Dictionary in v.items:
+		l.told = 1.0
 	sim.emit_event(&"cooked", i.state.get("by", -1), {"vessel": i.id, "name": j.name, "taste": j.taste})
 
 
-## Cooking with a stranger's food is taking it, just like the `take` verb.
-func _notice_theft(sim: Sim, actor: Person, i: Item) -> void:
-	if i.owner in ["", actor.key()]:
+## Helping yourself to a stranger's food or pots is taking it, just like the `take` verb.
+## Food that stays with its owner has not been taken.
+func _notice_theft(sim: Sim, actor: Person, from: Item, to: Item) -> void:
+	if from.owner in ["", actor.key(), to.owner]:
 		return
 	for p: Person in sim.people.values():
-		if p.key() == i.owner and p.home == actor.home:
+		if p.key() == from.owner and p.home == actor.home:
 			return
 	var seen: Array[int] = []
 	for p: Person in sim.witnesses(actor):
 		seen.append(p.id)
 	if not seen.is_empty():
-		sim.emit_event(&"theft", actor.id, {"item": i.id, "kind": i.kind, "owner": i.owner, "seen_by": seen})
+		sim.emit_event(&"theft", actor.id, {"item": from.id, "kind": from.kind, "owner": from.owner, "seen_by": seen})
+
+
+## Food bought ready to eat, described by its `ready` row in data/items.json.
+func _ready_made(i: Item) -> Dictionary:
+	var d: Dictionary = i.def().ready
+	var aged: Dictionary = FoodJudge.ageing(_age(i), 1.0 if _is_off(i) else 0.0)
+	var kinds: Array[String] = [i.kind]
+	return {
+		"name": i.def().name, "grams": i.grams(), "kcal": i.grams() * float(d.kcal_per_g), "water_ml": i.grams() * float(d.water_per_g),
+		"taste": clampf(d.taste - aged.taste, 0.0, 100.0), "gentle": clampf(d.gentle - aged.safe * float(Ingredients.all.judge.gentle_unsafe), 0.0, 100.0),
+		"safe": clampf(d.safe - aged.safe, 0.0, 100.0), "spice": float(d.spice), "salt": float(d.salt),
+		"temp_c": float(d.get("temp_c", Ingredients.all.heat.room_c)), "kinds": kinds, "raw": {},
+	}
 
 
 func _facts(v: Dictionary) -> Dictionary:

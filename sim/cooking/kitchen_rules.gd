@@ -10,11 +10,14 @@ class_name KitchenRules extends RefCounted
 ##   fry, boil, stm, df   minutes spent frying, boiling, steaming, deep frying
 ##   ol      1 once fried in oil. age, stir_at: minutes. next: next lot id. owed: time not stepped yet
 ##   part    how much of the batch that was cooked is here, so a serving keeps the name of the dish
-##   served  names of the dishes put side by side on a plate, when there is more than one
+##   served  dishes put side by side on a plate: {names, g: {kind: grams}, wet: ml}, else {}
+##   milk_old, milk_off   ml of the milk that has staled or gone off, as `old` and `off` of a lot
+##   lit     minutes over a flame since the dish was last announced
 ## A lot is one kind of food in one condition:
 ##   id, k (kind), g (raw grams), size (1 whole to 0.1 fine), cook (1 = done), brown (1 = burnt),
 ##   hyd (water soaked up per gram), out (water given off per gram), mush, scr (scrambled),
-##   beat (beaten), shell (still in it), s (a number for its looks)
+##   beat (beaten), shell (still in it), s (a number for its looks),
+##   old (0 fresh to 1), off (share of it that has spoiled), told (share already announced as a dish)
 
 static var _heated: Array = Ingredients.all.heated_vessels
 static var _cracks: Array = Ingredients.all.cracks_eggs
@@ -28,16 +31,23 @@ static var _co: Dictionary = Ingredients.all.cook
 static var _br: Dictionary = Ingredients.all.brown
 static var _kinds: Dictionary = Ingredients.kinds
 
-## How alike two lots of the same food must be to become one.
-const ALIKE: Dictionary = {"cook": 0.08, "brown": 0.08, "hyd": 0.12, "scr": 0.3, "beat": 0.1, "mush": 0.15}
-const BLEND: Array[String] = ["cook", "brown", "hyd", "mush", "scr", "beat", "out"]
+static var _ha: Dictionary = Ingredients.all.hands
+static var _alike_by: Dictionary = _ha.alike
+static var _do: Dictionary = Ingredients.all.dough
+static var _fr: Dictionary = Ingredients.all.fry
 ## A share this close to 1 means all of it.
-const ALL: float = 0.999
-const LEAST: float = 0.001
+static var ALL: float = _ha.all
+## Less than this many grams or ml in a vessel is finished.
+static var TRACE: float = Ingredients.all.trace
+## No lot is ever smaller than this.
+static var DUST: float = Ingredients.all.dust_g
+
+const BLEND: Array[String] = ["cook", "brown", "hyd", "mush", "scr", "beat", "out", "old", "off", "told"]
+const LIQUIDS: Array[String] = ["water", "milk", "oil", "milk_old", "milk_off"]
 
 
 static func vessel(kind: String) -> Dictionary:
-	return {"id": kind, "items": [], "water": 0.0, "milk": 0.0, "oil": 0.0, "T": float(_h.room_c), "heat": 0, "mixed": 0.0, "flat": 0, "fry": 0.0, "boil": 0.0, "stm": 0.0, "df": 0.0, "ol": 0, "age": 0.0, "stir_at": -99.0, "part": 1.0, "served": [], "next": 1, "owed": 0.0}
+	return {"id": kind, "items": [], "water": 0.0, "milk": 0.0, "oil": 0.0, "T": float(_h.room_c), "heat": 0, "mixed": 0.0, "flat": 0, "fry": 0.0, "boil": 0.0, "stm": 0.0, "df": 0.0, "ol": 0, "age": 0.0, "stir_at": -99.0, "part": 1.0, "served": {}, "milk_old": 0.0, "milk_off": 0.0, "lit": 0.0, "next": 1, "owed": 0.0}
 
 
 # --- Looking ---
@@ -92,8 +102,18 @@ static func weight(v: Dictionary) -> float:
 	return sum
 
 
+## How many ml more fit.
+static func room(v: Dictionary) -> float:
+	return maxf(0.0, float(Ingredients.all.capacity_ml.get(v.id, 0.0)) - mass(v))
+
+
+## The share that really goes when someone takes `share`: they never leave a trace.
+static func fair_share(whole: float, share: float) -> float:
+	return 1.0 if share >= ALL or whole * (1.0 - share) < TRACE else share
+
+
 static func empty(v: Dictionary) -> bool:
-	return v.items.is_empty() and v.water < 1.0 and v.oil < 1.0
+	return v.items.is_empty() and v.water < TRACE and v.oil < TRACE
 
 
 ## The batch this serving came from, for rules that ask "is there more than a spoon of sugar in it".
@@ -101,7 +121,7 @@ static func batch(v: Dictionary) -> Dictionary:
 	if v.part >= ALL:
 		return v
 	var all: Dictionary = v.duplicate(true)
-	for q: String in ["water", "milk", "oil"]:
+	for q: String in LIQUIDS:
 		all[q] /= v.part
 	for i: Dictionary in all.items:
 		i.g /= v.part
@@ -118,31 +138,34 @@ static func lot(v: Dictionary, id: int) -> Dictionary:
 ## 0 no dough, 1 a ball of dough, 2 batter.
 static func dough(v: Dictionary) -> int:
 	var f: float = grams(v, "flour")
-	if f < 10.0:
+	if f < _do.least_g:
 		return 0
 	var hyd: float = avg(v, "flour", "hyd")
-	if v.mixed == 0.0 or hyd < 0.33:
+	if v.mixed == 0.0 or hyd < _do.least_hyd:
 		return 0
 	var big: float = 0.0
 	for i: Dictionary in v.items:
 		if i.k != "flour" and not _kinds[i.k].has("seas"):
 			big += i.g
-	if big > f * 1.6:
+	if big > f * _do.filling:
 		return 0
 	var wet: float = v.water
-	if avg(v, "egg", "cook") < 0.3:
-		wet += grams(v, "egg") * 0.7
+	if avg(v, "egg", "cook") < _do.egg_wet_until:
+		wet += grams(v, "egg") * _do.egg_wet
 	wet /= f
-	if wet < 0.24 and hyd < 0.95:
+	if wet < _do.ball_wet and hyd < _do.ball_hyd:
 		return 1
-	return 2 if wet < 4.0 else 0
+	return 2 if wet < _do.batter_wet else 0
 
 
 # --- Hands ---
 
 ## Adds grams or ml of something raw. Returns the id of the lot it went to, 0 for a liquid.
 ## `looks` is any whole number, kept so each lot can look a little different.
-static func add(v: Dictionary, kind: String, q: float, looks: int = 0) -> int:
+## `old` runs from 0 (fresh) to 1, and `off` says it has spoiled.
+static func add(v: Dictionary, kind: String, q: float, looks: int = 0, old: float = 0.0, off: bool = false) -> int:
+	if not (q > 0.0 and is_finite(q)):
+		return 0
 	var d: Dictionary = _kinds[kind]
 	if v.part < 1.0:
 		var before: float = mass(v)
@@ -154,19 +177,25 @@ static func add(v: Dictionary, kind: String, q: float, looks: int = 0) -> int:
 		v.water += q * float(d.water)
 		if kind == "milk":
 			v.milk += q
+			v.milk_old += q * old
+			v.milk_off += q if off else 0.0
 		v.T -= (v.T - _h.room_c) * q / (mass(v) + _h.add_liquid_g)
 		return 0
 	var shell: int = 1 if kind == "egg" and v.id not in _cracks and v.milk == 0.0 else 0
 	v.T -= (v.T - _h.room_c) * minf(1.0, q / (mass(v) + _h.add_solid_g))
 	if not d.has("seas"):
-		v.served = []
+		v.served = {}
 		if v.items.size() > 1:
-			v.mixed *= 0.5
+			v.mixed *= _ha.add_unmixes
 	for o: Dictionary in v.items:
-		if o.k == kind and o.size == 1.0 and o.shell == shell and o.cook < 0.03 and o.brown < 0.03 and o.hyd < 0.05 and o.beat == 0.0:
-			o.g += q
+		if o.k == kind and o.size == 1.0 and o.shell == shell and o.cook < _ha.joins_cook and o.brown < _ha.joins_brown and o.hyd < _ha.joins_hyd and o.beat == 0.0:
+			var total: float = o.g + q
+			o.old = (o.old * o.g + old * q) / total
+			o.off = (o.off * o.g + (q if off else 0.0)) / total
+			o.told = o.told * o.g / total
+			o.g = total
 			return o.id
-	v.items.append({"id": _new_id(v), "k": kind, "g": q, "size": 1.0, "cook": 0.0, "brown": 0.0, "hyd": 0.0, "out": 0.0, "mush": 0.0, "scr": 0.0, "beat": 0.0, "shell": shell, "s": looks})
+	v.items.append({"id": _new_id(v), "k": kind, "g": q, "size": 1.0, "cook": 0.0, "brown": 0.0, "hyd": 0.0, "out": 0.0, "mush": 0.0, "scr": 0.0, "beat": 0.0, "shell": shell, "s": looks, "old": old, "off": 1.0 if off else 0.0, "told": 0.0})
 	return v.next - 1
 
 
@@ -179,9 +208,12 @@ static func cut(v: Dictionary, only: int = 0) -> bool:
 		if i.shell == 1:
 			i.shell = 0
 			changed = true
-		elif _kinds[i.k].has("cuts") and i.size > 0.1:
-			i.size = 0.5 if i.size > 0.9 else 0.25 if i.size > 0.4 else 0.1
-			changed = true
+		elif _kinds[i.k].has("cuts"):
+			for c: Array in _ha.cut_to:
+				if i.size > c[0]:
+					i.size = c[1]
+					changed = true
+					break
 	return changed
 
 
@@ -227,9 +259,9 @@ static func flatten(v: Dictionary) -> bool:
 ## Returns {lot id in a: lot id in b}.
 static func give(a: Dictionary, b: Dictionary, parts: Array, liquid: float = 0.0) -> Dictionary:
 	var map: Dictionary = {}
-	parts = parts.filter(func(part: Array) -> bool: return part[1] > 0.0)
+	parts = _whole_grains(a, parts)
 	var doughy: bool = dough(a) != 0 or dough(b) != 0
-	var was_empty: bool = b.items.is_empty() and b.water < 2.0
+	var was_empty: bool = b.items.is_empty() and b.water < _ha.empty_ml
 	var held: float = mass(b)
 	var metal: float = _h.vessel_g if heated(b) else 0.0
 	var moved: float = 0.0
@@ -240,17 +272,18 @@ static func give(a: Dictionary, b: Dictionary, parts: Array, liquid: float = 0.0
 	var all: float = coming + held + metal
 	b.T = (b.T * (held + metal) + a.T * coming) / (all if all != 0.0 else 1.0)
 	var share: float = clampf(coming / maxf(mass(a), 0.000001), 0.0, 1.0)
-	b.part = clampf(a.part * share + (b.part if held >= 1.0 else 0.0), LEAST, 1.0)
-	a.part = clampf(a.part * (1.0 - share), LEAST, 1.0)
+	b.part = clampf(a.part * share + (b.part if held >= TRACE else 0.0), _ha.least_part, 1.0)
+	a.part = clampf(a.part * (1.0 - share), _ha.least_part, 1.0)
+	b.served = {}
 	for part: Array in parts:
 		map[part[0]] = _give_lot(a, b, part[0], part[1])
 	if liquid > 0.0:
-		for q: String in ["water", "milk", "oil"]:
+		for q: String in LIQUIDS:
 			var w: float = a[q] if liquid >= ALL else a[q] * liquid
 			b[q] += w
 			a[q] -= w
-	elif a.oil > 1.0 and a.fry > 0.3:
-		var o: float = minf(a.oil, moved * 0.08)
+	elif a.oil > _ha.oil_clings_ml and a.fry > _ha.oil_clings_fry:
+		var o: float = minf(a.oil, moved * _ha.oil_clings)
 		a.oil -= o
 		b.oil += o
 	if was_empty:
@@ -268,22 +301,24 @@ static func give(a: Dictionary, b: Dictionary, parts: Array, liquid: float = 0.0
 
 ## Pours everything, or a share of everything, from `a` into `b`.
 static func pour(a: Dictionary, b: Dictionary, share: float = 1.0) -> Dictionary:
+	if share <= 0.0:
+		return {}
+	share = fair_share(mass(a), share)
 	var parts: Array = []
 	for i: Dictionary in a.items:
 		parts.append([i.id, share])
 	return give(a, b, parts, share)
 
 
-## Throws out, or eats, a share of everything.
+## Throws out, or eats, a share of everything. A trace left over goes with it.
 static func remove(v: Dictionary, share: float) -> void:
-	var keep: float = 0.0 if share >= ALL else 1.0 - share
-	v.part = maxf(LEAST, v.part * keep)
-	for q: String in ["water", "milk", "oil"]:
+	var keep: float = 1.0 - fair_share(mass(v), share)
+	v.part = maxf(_ha.least_part, v.part * keep)
+	for q: String in LIQUIDS:
 		v[q] *= keep
-	if keep == 0.0:
-		v.items = []
 	for i: Dictionary in v.items:
 		i.g *= keep
+	v.items = v.items.filter(func(i: Dictionary) -> bool: return i.g >= DUST)
 	_forget_if_empty(v)
 
 
@@ -302,7 +337,7 @@ static func advance(v: Dictionary, minutes: float) -> void:
 
 ## True when nothing in it can change until somebody touches it.
 static func still(v: Dictionary) -> bool:
-	if v.T > _h.room_c + 0.05 or (v.heat > 0 and heated(v)):
+	if v.T > _h.room_c + _h.still_c or (v.heat > 0 and heated(v)):
 		return false
 	for i: Dictionary in v.items:
 		var d: Dictionary = _kinds[i.k]
@@ -318,7 +353,7 @@ static func step(v: Dictionary, dt: float) -> void:
 	var solid: float = solids(v)
 	var heat: int = v.heat if heated(v) else 0
 	var steamer: bool = v.id == "steam"
-	var wet: bool = v.water > maxf(3.0, solid * 0.03)
+	var wet: bool = v.water > maxf(_h.wet_ml, solid * _h.wet_share)
 	if heat > 0:
 		var rate: float = _h.warm_rate / (1.0 + (solid + v.water + v.oil) / _h.warm_mass_g)
 		v.T += (_h.level_c[heat] - v.T) * (1.0 - exp(-rate * dt))
@@ -334,16 +369,18 @@ static func step(v: Dictionary, dt: float) -> void:
 	if not steamer and hot > _ev.from_c and v.water > 0.0:
 		var ml: float = _ev.boil[heat] if hot > _ev.boil_c else _ev.hot if hot > _ev.hot_c else _ev.warm
 		v.water = maxf(0.0, v.water - ml * (_ev.pan if v.id == "pan" else 1.0) * dt)
-	if heated(v) and hot > 80.0:
+	if heat > 0 and hot > _h.counts_c:
+		v.lit += dt
+	if heated(v) and hot > _h.counts_c:
 		if steamer:
 			v.stm += dt
 		elif wet:
 			v.boil += dt
-		elif hot > 115.0:
+		elif hot > _fr.from_c:
 			v.fry += dt
-			if v.oil > 4.0:
+			if v.oil > _fr.oil_ml:
 				v.ol = 1
-			if v.oil > 40.0 and v.oil > solid * 0.55:
+			if v.oil > _fr.deep_ml and v.oil > solid * _fr.deep_share:
 				v.df += dt
 	if v.items.is_empty():
 		return
@@ -360,13 +397,13 @@ static func step(v: Dictionary, dt: float) -> void:
 		if wet and i.cook > _co.boil_mush_from and d.has("boil_mush"):
 			i.mush = clampf(i.mush + dt * d.boil_mush, 0.0, 1.0)
 		if not steamer and not wet and hot > _br.from_c and i.shell == 0 and d.has("br"):
-			var by: float = dt * d.br * clampf((hot - _br.base_c) / _br.span_c, 0.0, _br.max) * (1.0 if v.oil > 2.0 else _br.no_oil) * (1.0 if left_alone else _br.stirred)
+			var by: float = dt * d.br * clampf((hot - _br.base_c) / _br.span_c, 0.0, _br.max) * (1.0 if v.oil > _br.oil_ml else _br.no_oil) * (1.0 if left_alone else _br.stirred)
 			if v.flat == 1 and i.k == "flour":
 				by *= _br.flat
-			if i.size < 0.2:
+			if i.size < _br.fine_size:
 				by *= _br.fine
 			i.brown += by
-			if i.k == "rice" and i.cook < 0.5:
+			if i.k == "rice" and i.cook < _br.dry_rice_until:
 				i.brown += dt * _br.dry_rice
 
 
@@ -384,12 +421,12 @@ static func _cook_rice(v: Dictionary, i: Dictionary, hot: float, wet: bool, stea
 			w *= _ri.steam_share
 		i.hyd += maxf(0.0, w) / i.g
 	i.cook = maxf(i.cook, clampf(i.hyd / _ri.hyd_done, 0.0, 1.0))
-	if i.cook >= 1.0 and wet and hot > _ri.mush_c:
+	if i.cook >= _ri.mush_from and wet and hot > _ri.mush_c:
 		i.mush = clampf(i.mush + dt / _ri.mush_min, 0.0, 1.0)
 
 
 static func _cook_flour(v: Dictionary, i: Dictionary, from_c: float, mins: float, hot: float, db: int, dt: float) -> void:
-	var damp: bool = i.hyd > 0.3 or v.water > 0.0
+	var damp: bool = i.hyd > _fl.damp or v.water > 0.0
 	if hot > _fl.hot_c and v.water > 0.0 and i.hyd < _fl.hot_hyd:
 		var w: float = minf(minf(v.water, _fl.hot_rate * dt * i.g), (_fl.hot_hyd - i.hyd) * i.g)
 		v.water -= w
@@ -409,15 +446,15 @@ static func _cook_lot(v: Dictionary, i: Dictionary, d: Dictionary, hot: float, w
 			slow = _eg.in_shell
 		else:
 			size = _eg.size
-		if i.beat > 0.0 and v.water > i.g * 0.8:
+		if i.beat > 0.0 and v.water > i.g * _eg.loose_ml:
 			slow *= _eg.thin
-	if d.has("dry_slow") and not wet and not steamer and v.oil < 3.0:
+	if d.has("dry_slow") and not wet and not steamer and v.oil < _co.dry_oil_ml:
 		slow *= d.dry_slow
 	var most: float = _co.max
 	if d.has("soak"):
 		most = _soak(v, i, d.soak, hot, dt)
 	if hot > d.t:
-		var done: float = i.cook + dt / d.mins * _by_size(size) * slow * clampf((hot - d.t) / (100.0 - d.t), 0.0, _co.speed_max)
+		var done: float = i.cook + dt / d.mins * _by_size(size) * slow * clampf((hot - d.t) / (_h.boil_c - d.t), 0.0, _co.speed_max)
 		i.cook = maxf(i.cook, clampf(done, 0.0, most))
 	if d.has("wet") and i.cook > _co.weep_from and i.out < d.wet:
 		var w: float = minf(d.wet - i.out, dt * _co.weep_rate) * i.g
@@ -437,6 +474,18 @@ static func _soak(v: Dictionary, i: Dictionary, s: Dictionary, hot: float, dt: f
 ## Small pieces cook faster.
 static func _by_size(size: float) -> float:
 	return 1.0 / (_co.size_min + _co.size_part * size)
+
+
+## Shares that leave no dust: nothing under a milligram is moved or left behind.
+static func _whole_grains(a: Dictionary, parts: Array) -> Array:
+	var out: Array = []
+	for part: Array in parts:
+		var g: float = lot(a, part[0]).g
+		if g * (1.0 - part[1]) < DUST:
+			out.append([part[0], 1.0])
+		elif g * part[1] >= DUST:
+			out.append(part)
+	return out
 
 
 static func _new_id(v: Dictionary) -> int:
@@ -472,8 +521,8 @@ static func _give_lot(a: Dictionary, b: Dictionary, id: int, share: float) -> in
 static func _alike(a: Dictionary, b: Dictionary) -> bool:
 	if a.k != b.k or a.size != b.size or a.shell != b.shell:
 		return false
-	for q: String in ALIKE:
-		if absf(a[q] - b[q]) >= ALIKE[q]:
+	for q: String in _alike_by:
+		if absf(a[q] - b[q]) >= _alike_by[q]:
 			return false
 	return true
 
@@ -482,10 +531,12 @@ static func _alike(a: Dictionary, b: Dictionary) -> bool:
 static func _forget_if_empty(v: Dictionary) -> void:
 	if not v.items.is_empty():
 		return
-	var keep: Dictionary = {"next": v.next, "owed": v.owed, "heat": v.heat, "water": v.water, "milk": v.milk, "oil": v.oil}
+	var keep: Dictionary = {"next": v.next, "owed": v.owed, "heat": v.heat}
+	for q: String in LIQUIDS:
+		keep[q] = v[q]
 	if not empty(v):
 		keep["part"] = v.part
-	if heated(v) or v.water > 1.0:
+	if heated(v) or v.water > TRACE:
 		keep["T"] = v.T
 	v.merge(vessel(v.id), true)
 	v.merge(keep, true)

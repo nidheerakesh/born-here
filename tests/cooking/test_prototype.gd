@@ -50,14 +50,36 @@ func _compare(v: Dictionary, want: Dictionary, what: String) -> void:
 			_near(v.items[l][LOT[n]], want.lots[l][n + 1], "%s %s %s" % [what, v.items[l].k, LOT[n]])
 	if want.s != null:  # left out where the millilitres sit exactly on a rounding edge
 		same(FoodJudge.status(v), want.s, what + " status")
-	v.part = 1.0  # the prototype did not know about servings
+	_compare_serving(v, want.p, what + ", a serving")
 	var j: Dictionary = FoodJudge.judge(v)
 	if want.j == null:
 		check(j.is_empty(), what + " is empty")
 		return
 	var got: Array = [j.name, j.known, j.taste, j.fill, j.gentle, j.safe, roundf(j.kcal), j.why]
 	for n: int in got.size():
-		same(got[n], want.j[n], "%s %s %s" % [what, want.j[0], ["name", "known", "taste", "fill", "gentle", "safe", "kcal", "why"][n]])
+		if n < 3 and v.part < 1.0 and j.name != want.j[0]:
+			continue  # part of a batch keeps the batch's name, which the prototype forgot
+		same(got[n], _told_plainly(want.j[n]), "%s %s %s" % [what, want.j[0], ["name", "known", "taste", "fill", "gentle", "safe", "kcal", "why"][n]])
+
+
+## 30% of the food. The scores are those of a prototype vessel holding just that,
+## and the name is the name of the whole dish.
+func _compare_serving(v: Dictionary, want: Variant, what: String) -> void:
+	var s: Dictionary = v.duplicate(true)
+	KitchenRules.remove(s, 0.7)
+	var j: Dictionary = FoodJudge.judge(s)
+	if want == null or j.is_empty():
+		check(j.is_empty() and KitchenRules.mass(v) * 0.3 < 2.1, what + " is only a trace")
+		return
+	same(j.name, FoodJudge.judge(v).name, what + " name")
+	var got: Array = [j.name, j.taste, j.fill, j.gentle, j.safe, roundf(j.kcal), j.why]
+	for n: int in range(1 if j.name == want[0] else 2, got.size()):
+		same(got[n], _told_plainly(want[n]), "%s %s %s" % [what, j.name, ["", "taste", "fill", "gentle", "safe", "kcal", "why"][n]])
+
+
+## "It needs salt." became "It tastes flat.": the game says what is true, not what to do.
+static func _told_plainly(x: Variant) -> Variant:
+	return x.map(func(w: String) -> String: return "It tastes flat." if w == "It needs salt." else w) if x is Array else x
 
 
 func _near(got: float, want: float, what: String) -> void:
