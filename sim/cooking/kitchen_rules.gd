@@ -316,10 +316,12 @@ static func remove(v: Dictionary, share: float) -> void:
 	v.part = maxf(_ha.least_part, v.part * keep)
 	for q: String in LIQUIDS:
 		v[q] *= keep
+	var had_food: bool = not v.items.is_empty()
 	for i: Dictionary in v.items:
 		i.g *= keep
 	v.items = v.items.filter(func(i: Dictionary) -> bool: return i.g >= DUST)
-	_forget_if_empty(v)
+	if had_food or keep == 0.0:
+		_forget_if_empty(v)
 
 
 # --- Time ---
