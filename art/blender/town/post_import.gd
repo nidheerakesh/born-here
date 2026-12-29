@@ -114,7 +114,8 @@ func _probe(scene: Node, p: Dictionary) -> void:
 	probe.box_projection = true
 	probe.max_distance = 20.0
 	probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
-	probe.ambient_color = Color(0.95, 0.90, 0.82)
+	var tone: Array = p.get("colour", [0.95, 0.90, 0.82])
+	probe.ambient_color = Color(tone[0], tone[1], tone[2])
 	probe.ambient_color_energy = float(p.get("energy", 1.0))
 	probe.blend_distance = 0.01
 	_add(scene, probe, p.at)

@@ -178,6 +178,32 @@ class Wall:
                 x = b
 
 
+def weatherboards(p, w, y0, y1, colour, step=.165):
+    """Shadow lines and lips of lapped boards on a wall, leaving out its openings."""
+    w.on(p)
+    for i in range(int((y1 - y0) / step) + 1):
+        y = y0 + i * step
+        if w.top is None and y > w.H - .05:
+            break
+        cuts = [(-9e9, -w.L / 2)] + sorted((a - .10, b + .10) for a, b, c, d in w.holes if c - .06 < y < d + .12) + [(w.L / 2, 9e9)]
+        for (_, a), (b, _) in zip(cuts, cuts[1:]):
+            if w.top is not None and w.top_max() > w.H < y:         # up in the gable the boards get shorter
+                on = [q for q in np.linspace(-w.L / 2, w.L / 2, 60) if w.top(q) > y + .02]
+                if not on:
+                    continue
+                a, b = max(a, on[0]), min(b, on[-1])
+            if b - a > .05:
+                p.box(((a + b) / 2, y, .006), (b - a, .016, .014), "paint", colour, 0, skip=("-z", "-x", "+x"))
+    p.pop()
+
+
+def gable_top(side, at, eave, half, mid, pitch):
+    """How high an end wall goes at each place along it, to meet a roof whose ridge is at `mid`."""
+    k = math.tan(math.radians(pitch))
+    s, c = {"+z": (1, at[0]), "-z": (-1, at[0]), "+x": (-1, at[2]), "-x": (1, at[2])}[side]
+    return lambda a: eave - .03 + (half - abs(s * a + c - mid)) * k
+
+
 def partition(m, p, x0, x1, z0, z1, h, colour, colour2=None, post=DARK, mat="plaster"):
     """A thin inner wall along X or Z, whichever is longer, with a timber post at each free end."""
     along_x = x1 - x0 > z1 - z0

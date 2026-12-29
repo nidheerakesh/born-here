@@ -91,7 +91,7 @@ class Part:
     def box(self, c, s, mat, colour=None, bevel=0.004, yaw=0.0, pitch=0.0, roll=0.0, vary=0.06, skip=(), tex=None, rot=None):
         """A box with softly broken edges. `skip` leaves out hidden sides: any of -x +x -y +y -z +z."""
         s, c = np.asarray(s, float), np.asarray(c, float)
-        h, b = s / 2, (0.0 if min(s) < 0.0285 else min(bevel, min(s) * 0.45))     # thin boards stay plain
+        h, b = s / 2, (0.0 if min(s) < 0.042 else min(bevel, min(s) * 0.45))     # thin boards stay plain
         size = SIZE.get(mat, 1.0) if tex is None else tex
         long = int(np.argmax(s))
         off = self.rng.random(2) * (0 if mat in FIXED else 7)
@@ -396,6 +396,30 @@ class Model:
         if tag:
             b["tag"] = tag
         self.boxes.append(b)
+
+    def mark(self):
+        """Remembers what exists now, for spin()."""
+        return set(self.parts), len(self.boxes), set(self.info.get("points", {})), len(self.info.get("lights", []))
+
+    def spin(self, mark, at, yaw):
+        """Turns every part, box, point and light made since `mark` about a point."""
+        r, at = turn(yaw), np.asarray(at, float)
+        go = lambda q: r @ (np.asarray(q, float) - at) + at
+        for k, p in self.parts.items():
+            if k not in mark[0]:
+                p.p, p.n, p.pivot = [(q - at) @ r.T + at for q in p.p], [q @ r.T for q in p.n], go(p.pivot)
+        for b in self.boxes[mark[1]:]:
+            b["at"] = [round(float(v), 4) for v in go(b["at"])]
+            if yaw % 180:
+                t = b.get("turn", [0, 0, 0])
+                b["turn"] = [t[0], t[1] + yaw, t[2]]
+            elif yaw % 360 and "turn" in b:
+                b["turn"] = [-b["turn"][0], b["turn"][1], -b["turn"][2]]
+        for k, q in self.info.get("points", {}).items():
+            if k not in mark[2]:
+                self.info["points"][k] = [round(float(v), 4) for v in go(q)]
+        for q in self.info.get("lights", [])[mark[3]:]:
+            q["at"] = [float(v) for v in go(q["at"])]
 
     def note(self, **k):
         self.info.update(k)

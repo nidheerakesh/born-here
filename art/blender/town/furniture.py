@@ -246,7 +246,7 @@ def cloth_over(p, at, w, d, drop, colour, mat="cloth", uv=None):
         else:
             y, z = .003 + .0012 * math.sin(u * 7 + s * 9), s - drop - d / 2
         return np.array([x + .004 * math.sin(s * 14), y, z]) + at
-    p.grid(fn, 16, 12, mat, colour, uv=uv, flip=True, two=False)
+    p.grid(fn, 12, 8, mat, colour, uv=uv, flip=True, two=False)
 
 
 def chair(m, name, at, yaw=0.0, colour=WOOD, seat="wood", back="slats", h=.45, solid=True, paint=False, fabric=(120, 130, 120)):
@@ -266,9 +266,9 @@ def chair(m, name, at, yaw=0.0, colour=WOOD, seat="wood", back="slats", h=.45, s
     for sx in (-1, 1):
         p.box((sx * (w / 2 - .024), h - .045, 0), (.018, .05, d - .07), mat, colour, .003)
     if seat == "wood":
-        p.pillow((0, h - .008, .0), (w + .01, .028, d + .01), mat, colour, power=7, nu=16, nv=4, sag=.008, uv=lambda u, v: (.2 + .4 * math.cos(u * 6.28) * math.sin(v * 3.14) * .5, .3 + .4 * math.sin(u * 6.28) * math.sin(v * 3.14) * .5))
+        p.pillow((0, h - .008, .0), (w + .01, .028, d + .01), mat, colour, power=7, nu=12, nv=3, sag=.008, uv=lambda u, v: (.2 + .4 * math.cos(u * 6.28) * math.sin(v * 3.14) * .5, .3 + .4 * math.sin(u * 6.28) * math.sin(v * 3.14) * .5))
     else:
-        p.pillow((0, h - .004, .0), (w - .01, .03 if seat == "weave" else .055, d - .01), seat, None if seat == "weave" else fabric, power=6, nu=16, nv=5, sag=.012)
+        p.pillow((0, h - .004, .0), (w - .01, .03 if seat == "weave" else .055, d - .01), seat, None if seat == "weave" else fabric, power=6, nu=12, nv=4, sag=.012)
     if back == "slats":
         for k, yy in enumerate((.20, .31, .42)):
             z = -d / 2 - .002 - .20 * (yy - .12)
@@ -328,10 +328,10 @@ def bed(m, name, at, w=.95, yaw=0.0, colour=WOOD, cover=(120, 140, 150), sheet=(
         p.box((0, h - .17, sz * (w / 2 - .02)), (L - .10, .13, .024), mat, colour, .004)
     for i in range(5):
         p.box((-L / 2 + .25 + i * (L - .5) / 4, h - .20, 0), (.08, .02, w - .06), "wood", WOOD, .003)
-    p.pillow((0, h - .055, 0), (L - .11, .19, w - .04), "cloth", sheet, power=7, nu=20, nv=5)
+    p.pillow((0, h - .055, 0), (L - .11, .19, w - .04), "cloth", sheet, power=7, nu=14, nv=4)
     for i in range(pillows):
         z = 0 if pillows == 1 else (i - .5) * w * .48
-        p.pillow((L / 2 - .30, h + .085, z), (.38, .13, w * (.62 if pillows == 1 else .46)), "cloth", (236, 232, 222), yaw=4 + 5 * i, power=2.7, nu=16, nv=6, sag=.03)
+        p.pillow((L / 2 - .30, h + .085, z), (.38, .13, w * (.62 if pillows == 1 else .46)), "cloth", (236, 232, 222), yaw=4 + 5 * i, power=2.7, nu=12, nv=5, sag=.03)
     # blanket with folds, turned back near the pillow and hanging over the sides
     c = cell(DECOR.index(pattern)) if pattern else None
     drop, a, b = .26, -L / 2 + .06, L / 2 - .60 - messy * .25
@@ -350,9 +350,9 @@ def bed(m, name, at, w=.95, yaw=0.0, colour=WOOD, cover=(120, 140, 150), sheet=(
         if u < .001:
             y -= .02
         return np.array([x, y, z])
-    p.grid(fn, 18, 16, "decor" if c else "cloth", None if c else cover, uv=(lambda u, v: c(u * .98, v)) if c else None, flip=True)
+    p.grid(fn, 13, 14, "decor" if c else "cloth", None if c else cover, uv=(lambda u, v: c(u * .98, v)) if c else None, flip=True)
     if not messy:       # the turned-back sheet
-        p.grid(lambda u, v: fn(1.0, v) + np.array([.17 * u - .10, .010 + .008 * math.sin(u * 3.14), 0]), 3, 16, "cloth", sheet, flip=True)
+        p.grid(lambda u, v: fn(1.0, v) + np.array([.17 * u - .10, .010 + .008 * math.sin(u * 3.14), 0]), 2, 12, "cloth", sheet, flip=True)
     if extra:           # a second folded blanket across the foot
         def g(u, v):
             q = fn(.05 + .26 * u, .12 + .76 * v)
@@ -406,7 +406,7 @@ def curtain(p, x0, x1, y0, y1, colour, folds=6, deep=.05, mat="cloth", two=True,
         a = (1 - v) * .5 + .5
         s = u * folds * 2 * math.pi + seed
         return np.array([x0 + (x1 - x0) * u + .012 * math.sin(s * 2) * a, y0 + (y1 - y0) * v + .006 * math.sin(s), deep * a * (.7 * math.sin(s) + .3 * math.sin(s * 1.7 + 1 + v * 1.5))])
-    p.grid(fn, folds * 4, 3, "decor" if c else mat, None if c else colour, uv=(lambda u, v: c(u, v)) if c else None, col=lambda u, v: .80 + .20 * math.sin(u * folds * 2 * math.pi + seed))
+    p.grid(fn, folds * 4, 2, "decor" if c else mat, None if c else colour, uv=(lambda u, v: c(u, v)) if c else None, col=lambda u, v: .80 + .20 * math.sin(u * folds * 2 * math.pi + seed))
 
 
 def rod(p, x0, x1, y, z=0.0, colour=(60, 50, 44)):

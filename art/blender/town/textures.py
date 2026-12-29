@@ -19,8 +19,8 @@ def plaster():
     h = wave * 0.0007 + trowel * 0.00025 + grain * 0.00010 - pit * 0.0003 - crack * 0.0016 - worn * 0.0008
     shade = 0.80 + 0.014 * wave + 0.007 * trowel + 0.010 * grain - 0.02 * pit - 0.09 * crack
     c = np.stack([shade * 1.005, shade, shade * 0.985], -1)
-    c = mix(c, rgb(190, 183, 171), worn * 0.16)
-    c = mix(c, c * rgb(232, 222, 204), smooth(0.3, 1.8, cloud(N, 10, 1, 14, 1.5)) * 0.30)
+    c = mix(c, rgb(190, 183, 171), worn * 0.08)
+    c = mix(c, c * rgb(232, 222, 204), smooth(0.3, 1.8, cloud(N, 10, 1, 14, 1.5)) * 0.14)
     return dict(colour=c, height=h, rough=0.88 + 0.04 * grain * 0.5 - 0.05 * wave * 0.3, size=2.4, deep=0.003)
 
 
