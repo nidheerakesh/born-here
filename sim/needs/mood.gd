@@ -32,6 +32,10 @@ static func feel(sim: Sim, needs: SimSystem, e: Dictionary) -> void:
 					_lift(sim, id, float(by.theft))
 		&"unpaid", &"lost_job", &"treated":
 			_lift(sim, int(e.actor), float(by[String(e.type)]))
+		&"played":
+			_enjoy(sim, int(e.actor), d)
+		&"remembered":
+			_lift(sim, int(e.actor), float(by.remembered) * float(d.feeling))
 		&"died":
 			var dead: Person = sim.person(e.actor)
 			for p: Person in sim.living():
@@ -39,6 +43,14 @@ static func feel(sim: Sim, needs: SimSystem, e: Dictionary) -> void:
 					_grieve(p, dead.id)
 				else:
 					needs.call("inner", p).news.append({"who": dead.id, "at": sim.clock.t + float(_m.news_after_min)})
+
+
+## Fun lifts people, more so in company, but only so far. A swim also gets them clean.
+static func _enjoy(sim: Sim, id: int, d: Dictionary) -> void:
+	var by: float = float(_m.events.played) * float(d.minutes) / 30.0 * (1.0 if d["with"].is_empty() else float(_m.company))
+	_lift(sim, id, clampf(float(_m.fun_most) - float(sim.person(id).needs.mood), 0.0, by))
+	if d.kind == "swim":
+		Body.add(sim.person(id), "hygiene", float(_m.swim_washes))
 
 
 ## Kindness from the same person means less each time in a row.
