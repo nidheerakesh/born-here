@@ -67,7 +67,7 @@ static func bring(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionar
 		return _not_there(sim, m, t, "bring_%d" % o.id)
 	if not o.is_awake():
 		_call_softly(n, sim, p, o)
-		return _not_there(sim, m, t, "bring_%d" % o.id)
+		return _not_there(sim, m, t, "bring_%d" % o.id, true)
 	var r: Dictionary = sim.submit(p.id, &"give", {"item": gift.id, "to": o.id})
 	if r.ok:
 		if not n.brought.has(o.id):
@@ -106,12 +106,14 @@ static func _get_gift(sim: Sim, p: Person, m: Dictionary, t: Dictionary) -> bool
 	return false
 
 
-static func _not_there(sim: Sim, m: Dictionary, t: Dictionary, what: String) -> bool:
-	t.waited = int(t.get("waited", 0)) + 1
+## Food in hand and nobody to take it: they sit a while by a sleeper, less long in
+## an empty room, and look in again later the same day.
+static func _not_there(sim: Sim, m: Dictionary, t: Dictionary, what: String, asleep: bool = false) -> bool:
+	t.waited = float(t.get("waited", 0.0)) + 5.0
 	NpcMind.wait(sim, m, 5.0)
-	if int(t.waited) < 5:
+	if float(t.waited) < float(_d.by_bed_min if asleep else _d.nobody_min):
 		return true
-	NpcMind.cool(sim, m, what, 400.0)
+	NpcMind.cool(sim, m, what, float(_d.again_min))
 	return false
 
 

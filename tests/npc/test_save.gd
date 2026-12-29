@@ -29,6 +29,10 @@ func test_save_and_load_anywhere_changes_nothing() -> void:
 	var playing: bool = false
 	for h: float in [5.3, 6.1, 9.7, 8.4]:
 		a.step(roundf(h * 60.0))
+		for n: int in 90:  # a moment when people are talking or playing
+			if not NpcKit.npc(a).chats.is_empty() and not NpcKit.npc(a).playing.is_empty():
+				break
+			a.step(1.0)
 		var b: Sim = NpcKit.copy(a)
 		_same(a, b, "at once")
 		chatting = chatting or not NpcKit.npc(a).chats.is_empty()

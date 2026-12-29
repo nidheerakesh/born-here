@@ -45,7 +45,7 @@
 
  "work": {"break_after_h": 3.0, "break_from": 11.2, "break_to": 14.2, "stretch_min": [70, 150], "refuse_m": 9, "refuse_min": 12, "refuse_feeling": -12},
 
- "care": {"ill_from": 25, "rest_from": 30, "weak_health": 40, "clinic_from": 24, "feed_below": 55, "water_every_min": 200, "water_ml": 400, "bring_kind": 0.65, "bring_from": 10, "bring_to": 18, "bring_most": 2, "bring_days": 10, "bring_g": {"bun": 140, "banana": 300, "samosa": 120}, "visit_every_h": 40, "escort_wait_min": 45},
+ "care": {"ill_from": 25, "rest_from": 30, "weak_health": 40, "clinic_from": 24, "feed_below": 55, "water_every_min": 200, "water_ml": 400, "bring_kind": 0.65, "bring_from": 10, "bring_to": 18, "bring_most": 2, "bring_days": 10, "by_bed_min": 60, "nobody_min": 25, "again_min": 150, "bring_g": {"bun": 140, "banana": 300, "samosa": 120}, "visit_every_h": 40, "escort_wait_min": 45},
 
  "relations": {"start": 5, "family": ["mother", "father", "son", "daughter", "child", "wife", "husband", "brother", "sister", "grandmother", "grandson", "granddaughter", "grandfather", "cousin"], "drift_per_day": 0.01, "rest": {"family": 55, "friend": 30, "workmate": 15, "neighbour": 8}, "warm": 30, "cold": -22, "friend_from": 35},
 
@@ -92,7 +92,7 @@
   "catch": {"chance": 0.3, "grams": [80, 220]}
  },
 
- "funeral": {"pull": 97, "hour": 16.5, "gather_min": 25, "stand_min": 40, "cared_from": 14, "ring_m": 2.4, "rows": 5, "apart_m": 2.4},
+ "funeral": {"pull": 97, "hour": 16.5, "gather_min": 75, "stand_min": 40, "cared_from": 14, "ring_m": 2.4, "rows": 5, "apart_m": 2.4},
 
  "newcomers": {
   "after_days": [3, 6], "money": [350, 650], "enter": [46, 0, 0],
