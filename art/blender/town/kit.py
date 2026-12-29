@@ -11,7 +11,7 @@ from paths import OUT
 
 SIZE = dict(plaster=2.4, brick=1.8, wood=1.0, paint=1.6, floor=2.0, tile=1.2, roof=2.0, stone=2.0, concrete=2.5,
             asphalt=3.0, gravel=2.0, soil=2.4, grass=3.0, cloth=0.25, metal=0.4, iron=0.8, glaze=0.3, weave=0.4, bark=1.0,
-            food=0.32, decor=1.0)
+            food=0.32, decor=1.0, pond=3.0)
 GRAIN = ("wood", "paint", "metal")          # the texture runs along the longest side
 FIXED = ("plaster", "brick", "floor", "tile", "roof", "stone", "concrete", "asphalt", "gravel", "grass", "soil")   # keep courses lined up
 _mean = None

@@ -15,7 +15,7 @@ import glb          # noqa: E402
 import materials    # noqa: E402
 from paths import OUT   # noqa: E402
 
-MODULES = ["home", "props", "food", "market", "houses"]      # each has NAMES and build(name)
+MODULES = ["home", "props", "food", "market", "houses", "places"]      # each has NAMES and build(name)
 
 
 def main(args):

@@ -9,7 +9,7 @@ from kit import tint
 from paths import OUT
 
 AXES = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)      # Godot to Blender
-SEE_THROUGH = ("glass", "jar", "flame", "leaves", "plants", "water")
+SEE_THROUGH = ("glass", "jar", "flame", "leaves", "plants", "water", "pond")
 
 
 def _rays(n):

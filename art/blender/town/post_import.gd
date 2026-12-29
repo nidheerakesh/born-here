@@ -56,7 +56,7 @@ func _mesh(m: MeshInstance3D, info: Dictionary) -> void:
 
 func _solids(scene: Node, info: Dictionary) -> void:
 	var boxes: Array = info.get("boxes", [])
-	if boxes.is_empty() and not info.has("sphere"):
+	if boxes.is_empty() and not info.has("sphere") and not info.has("walk_on"):
 		return
 	var body: Node = scene
 	if scene is RigidBody3D:
@@ -73,6 +73,12 @@ func _solids(scene: Node, info: Dictionary) -> void:
 		round_shape.shape = ball
 		round_shape.name = "Ball"
 		_add_under(body, round_shape, scene, info.sphere.at)
+	for n: String in info.get("walk_on", []):       # uneven ground: its own faces are solid
+		var land: CollisionShape3D = CollisionShape3D.new()
+		land.shape = (scene.find_child(n, true, false) as MeshInstance3D).mesh.create_trimesh_shape()
+		land.name = "Land"
+		body.add_child(land, true)
+		land.owner = scene
 	for b: Dictionary in boxes:
 		var shape: CollisionShape3D = CollisionShape3D.new()
 		var box: BoxShape3D = BoxShape3D.new()

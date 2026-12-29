@@ -128,6 +128,20 @@
   "parts": 1,
   "kb": 50
  },
+ "cemetery": {
+  "file": "cemetery.glb",
+  "triangles": 8340,
+  "far_triangles": 0,
+  "materials": [
+   "grass",
+   "gravel",
+   "iron",
+   "stone",
+   "wood"
+  ],
+  "parts": 6,
+  "kb": 259
+ },
  "chicken": {
   "file": "food/chicken.glb",
   "triangles": 1020,
@@ -201,6 +215,38 @@
   ],
   "parts": 1,
   "kb": 2
+ },
+ "clinic": {
+  "file": "clinic.glb",
+  "triangles": 32275,
+  "far_triangles": 312,
+  "materials": [
+   "brick",
+   "chrome",
+   "cloth",
+   "concrete",
+   "decor",
+   "glass",
+   "glaze",
+   "gloss",
+   "glow",
+   "iron",
+   "jar",
+   "metal",
+   "paint",
+   "plain",
+   "plants",
+   "plaster",
+   "roof",
+   "soil",
+   "stone",
+   "tile",
+   "water",
+   "weave",
+   "wood"
+  ],
+  "parts": 32,
+  "kb": 1492
  },
  "clipboard": {
   "file": "props/clipboard.glb",
@@ -346,6 +392,32 @@
   "parts": 1,
   "kb": 12
  },
+ "farm": {
+  "file": "farm.glb",
+  "triangles": 40630,
+  "far_triangles": 0,
+  "materials": [
+   "cloth",
+   "glaze",
+   "gloss",
+   "glow",
+   "gravel",
+   "iron",
+   "metal",
+   "paint",
+   "plain",
+   "plants",
+   "plaster",
+   "roof",
+   "soil",
+   "stone",
+   "water",
+   "weave",
+   "wood"
+  ],
+  "parts": 15,
+  "kb": 1861
+ },
  "fish": {
   "file": "food/fish.glb",
   "triangles": 810,
@@ -463,6 +535,20 @@
   ],
   "parts": 1,
   "kb": 4
+ },
+ "green": {
+  "file": "green.glb",
+  "triangles": 4108,
+  "far_triangles": 0,
+  "materials": [
+   "grass",
+   "iron",
+   "paint",
+   "plain",
+   "wood"
+  ],
+  "parts": 7,
+  "kb": 156
  },
  "green_chilli": {
   "file": "food/green_chilli.glb",
@@ -824,6 +910,25 @@
   ],
   "parts": 1,
   "kb": 42
+ },
+ "pond": {
+  "file": "pond.glb",
+  "triangles": 10254,
+  "far_triangles": 0,
+  "materials": [
+   "cloth",
+   "grass",
+   "iron",
+   "plain",
+   "plants",
+   "pond",
+   "soil",
+   "stone",
+   "weave",
+   "wood"
+  ],
+  "parts": 6,
+  "kb": 464
  },
  "pot": {
   "file": "props/pot.glb",

@@ -27,6 +27,16 @@ RAW = {"glass": (.72, .8, .8), "jar": (.8, .88, .85), "water": (.3, .38, .36), "
 CUT = ("leaves", "plants")
 
 
+def pond_water():
+    """Dark still water with small ripples; the normal map can be slid along to make it move."""
+    from noise import cloud
+    h = cloud(512, 901, 3, 26, 1.1) * .004 + cloud(512, 902, 12, 60, .8, (1, .5)) * .0015
+    save(f"{TEX}/ripple_n.jpg", normal(h, 512 / 3.0), 92)
+    _import(f"{TEX}/ripple_n.jpg", True)
+    _tres("pond", ['normal_enabled = true', 'normal_texture = ExtResource("1")', "normal_scale = 0.5", "transparency = 1", "albedo_color = Color(0.075, 0.105, 0.085, 0.86)",
+                   "roughness = 0.06", "metallic_specular = 0.55"], ["ripple_n.jpg"])
+
+
 def lin(c):
     c = np.asarray(c, float)
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
@@ -92,6 +102,9 @@ def build(only=None):
         if not only or name in only:
             kind(name, make, mean)
             print("texture", name, flush=True)
+    if not only or "pond" in only:
+        pond_water()
+    mean["pond"] = [.075, .105, .085]
     for name, keys in EXTRA.items():
         _tres(name, [f"{k} = {v}" for k, v in keys.items()], [])
         mean[name] = list(RAW[name]) if name not in ("plain", "gloss") else [1, 1, 1]
