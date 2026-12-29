@@ -53,7 +53,7 @@ static func cook(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary
 		"tend": go_on = _tend(n, sim, p, m, t)
 		"tidy": go_on = _tidy(sim, p, m, t)
 	if not go_on and t.get("stage", "") != "tidy":
-		NpcMind.cool(sim, m, "cook", 45.0)
+		NpcMind.cool(sim, m, "cook", 240.0 if t.has("nothing") else 45.0)
 		var h: Dictionary = n.home_of(p.home)
 		if h.cook.get("by", 0) == p.id:
 			h.cook = {}
@@ -96,6 +96,7 @@ static func _decide(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Diction
 			best = name
 			t.serves = can
 	if best == "":
+		t.nothing = true
 		return false
 	var row: Dictionary = _all.recipes[best]
 	t.dish = best

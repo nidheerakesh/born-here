@@ -21,6 +21,7 @@ var ticks: int = 0
 
 var _still: Dictionary = {}
 var _want: Dictionary = {}
+var _passed: float = 1.0
 
 
 func _init(seed_value: int, player_lives: bool = true) -> void:
@@ -45,11 +46,12 @@ func minutes(count: float, tick: float = 1.0) -> void:
 	sim.tick_min = tick
 	var end: float = sim.clock.t + count
 	while sim.clock.t < end - 0.001:
-		sim.step(1.0)
-		look()
+		sim.step(maxf(tick, 1.0))
+		look(maxf(tick, 1.0))
 
 
-func look() -> void:
+func look(passed: float = 1.0) -> void:
+	_passed = passed
 	var all: Array[Person] = sim.living()
 	for p: Person in all:
 		if npc.minded(p):
@@ -58,17 +60,20 @@ func look() -> void:
 		if p.place != "street" and not NpcWalk.inside(sim, p.place, p.pos) and p.path.is_empty() and p.is_awake():
 			_note(walls, "%s %s %s" % [p.name, p.place, p.pos])
 	for a: int in all.size():
+		var p: Person = all[a]
+		if not p.path.is_empty() or not p.is_awake():
+			continue
 		for b: int in range(a + 1, all.size()):
-			var p: Person = all[a]
 			var o: Person = all[b]
-			var k: String = "%s %s" % [p.name, o.name]
-			if p.path.is_empty() and o.path.is_empty() and p.is_awake() and o.is_awake() and p.place == o.place and absf(p.pos.x - o.pos.x) < 0.3 and absf(p.pos.z - o.pos.z) < 0.3:
-				overlap[k] = float(overlap.get(k, 0.0)) + 1.0
-				if overlap[k] > overlap_most:
-					overlap_most = overlap[k]
-					overlap_who = "%s in %s day %d %s: %s | %s" % [k, p.place, sim.clock.day(), NpcDiary.at(sim), npc.mind(p).task, npc.mind(o).task]
-			else:
-				overlap.erase(k)
+			if absf(p.pos.x - o.pos.x) > 0.3 or absf(p.pos.z - o.pos.z) > 0.3 or not o.path.is_empty() or not o.is_awake():
+				if overlap.has(p.id * 1000 + o.id):
+					overlap.erase(p.id * 1000 + o.id)
+				continue
+			var k: int = p.id * 1000 + o.id
+			overlap[k] = float(overlap.get(k, 0.0)) + passed
+			if overlap[k] > overlap_most:
+				overlap_most = overlap[k]
+				overlap_who = "%s and %s in %s day %d %s: %s | %s" % [p.name, o.name, p.place, sim.clock.day(), NpcDiary.at(sim), npc.mind(p).task, npc.mind(o).task]
 	if int(sim.clock.t) % 10 == 0:
 		_look_shops()
 
@@ -97,8 +102,8 @@ func _look_needs(p: Person) -> void:
 	if bad == "":
 		_want.erase(p.id)
 		return
-	_want[p.id] = float(_want.get(p.id, 0.0)) + 1.0
-	if _want[p.id] == 240.0:
+	_want[p.id] = float(_want.get(p.id, 0.0)) + _passed
+	if _want[p.id] >= 240.0 and _want[p.id] < 240.0 + _passed:
 		_note(starved, "%s day %d %s %s %d coins %s ill %d" % [p.name, sim.clock.day(), NpcDiary.at(sim), bad, p.money, npc.mind(p).task, NpcMind.illness(p)])
 
 

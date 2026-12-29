@@ -90,9 +90,8 @@ static func shop(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary
 		t.stalls = _stalls_for(sim, t.list)
 	if t.stalls.is_empty():
 		n.home_of(p.home).shop = {"by": p.id, "until": sim.clock.t + 60.0}  # until it is on the shelf
-		NpcMind.cool(sim, m, "shop", 200.0)
-		if t.get("hungry", false):
-			NpcMind.cool(sim, m, "eat", 0.0)
+		NpcMind.cool(sim, m, "shop", 75.0 if t.get("hungry", false) else 200.0)
+		m.cool.erase("cook")
 		return false
 	var stall: int = t.stalls[0]
 	if not NpcWalk.reach(sim, p, sim.map.fixtures["market/stall_%d" % (stall + 1)].pos):
@@ -109,10 +108,13 @@ static func shop(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary
 		if not t.list.has(s.kind) or int(goods[s.kind].box) != stall:
 			continue
 		var amount: float = t.list[s.kind]
-		var must: bool = s.kind in _d.home.must or _d.home.tools.has(s.kind)
+		var must: bool = s.kind in _d.home.must or _d.home.tools.has(s.kind) or t.get("hungry", false)
 		var price: int = economy.call("price_of", sim, sim.item(s.item), amount)
 		t.list.erase(s.kind)
-		if price > p.money - (0 if must else int(reserve(sim, p) * float(_d.money.hold_share))):
+		var hold: float = reserve(sim, p) * float(_d.money.hold_share)
+		if _d.home.keep.has(s.kind):
+			hold = minf(hold, p.money * float(_d.money.food_hold))  # food comes before saving
+		if price > p.money - (0 if must else int(hold)):
 			continue
 		var r: Dictionary = sim.submit(p.id, &"buy", {"item": s.item, "amount": amount})
 		if r.why == "too_heavy":
