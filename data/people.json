@@ -19,7 +19,7 @@
  },
  {
   "id": 2,
-  "name": "Amma",
+  "name": "Rosa",
   "age": 51,
   "sex": "f",
   "home": "home",
@@ -47,7 +47,7 @@
  },
  {
   "id": 3,
-  "name": "Arun",
+  "name": "Omar",
   "age": 38,
   "sex": "m",
   "home": "house_1",
@@ -60,7 +60,7 @@
  },
  {
   "id": 4,
-  "name": "Maya",
+  "name": "Lena",
   "age": 35,
   "sex": "f",
   "home": "house_1",
@@ -73,7 +73,7 @@
  },
  {
   "id": 5,
-  "name": "Ravi",
+  "name": "Kofi",
   "age": 44,
   "sex": "m",
   "home": "house_2",
@@ -86,7 +86,7 @@
  },
  {
   "id": 6,
-  "name": "Leela",
+  "name": "Grace",
   "age": 41,
   "sex": "f",
   "home": "house_2",
@@ -99,7 +99,7 @@
  },
  {
   "id": 7,
-  "name": "Dev",
+  "name": "Jonah",
   "age": 19,
   "sex": "m",
   "home": "house_2",
@@ -112,7 +112,7 @@
  },
  {
   "id": 8,
-  "name": "Asha",
+  "name": "Yuki",
   "age": 67,
   "sex": "f",
   "home": "house_3",
@@ -125,7 +125,7 @@
  },
  {
   "id": 9,
-  "name": "Kiran",
+  "name": "Kenji",
   "age": 29,
   "sex": "m",
   "home": "house_3",
@@ -138,7 +138,7 @@
  },
  {
   "id": 10,
-  "name": "Tara",
+  "name": "Ines",
   "age": 33,
   "sex": "f",
   "home": "house_4",
