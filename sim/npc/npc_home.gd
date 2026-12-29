@@ -1,0 +1,181 @@
+class_name NpcHome extends RefCounted
+## What people know about their own home: who lives there, what is on the shelf,
+## and what is ready to eat. Reading only.
+
+
+static func members(sim: Sim, home: String) -> Array[Person]:
+	var out: Array[Person] = []
+	for p: Person in sim.people.values():
+		if p.alive and p.home == home:
+			out.append(p)
+	return out
+
+
+static func is_home(place: String) -> bool:
+	return place != "street" and Data.dict("places").places.get(place, {}).get("kind", "") in ["home", "house"]
+
+
+static func homes() -> Array[String]:
+	var out: Array[String] = []
+	for place: String in Data.dict("places").places:
+		if is_home(place):
+			out.append(place)
+	return out
+
+
+static func shelf(sim: Sim, home: String) -> Item:
+	for i: Item in sim.lying_in(home):
+		if i.kind == "shelf":
+			return i
+	return null
+
+
+## True for things of one's own household and for what belongs to nobody.
+static func ours(sim: Sim, p: Person, owner: String) -> bool:
+	if owner == "" or owner == p.key():
+		return true
+	if not owner.begins_with("p:"):
+		return false
+	var o: Person = sim.person(int(owner.substr(2)))
+	return o != null and o.home == p.home
+
+
+## Everything of the household that lies at home, on the shelf, or is with this person.
+static func things(sim: Sim, p: Person) -> Array[Item]:
+	var out: Array[Item] = []
+	for i: Item in sim.carried(p.id):
+		out.append(i)
+	for i: Item in sim.lying_in(p.home):
+		if i.kind == "shelf" or i.def().has("holds_g"):
+			for o: Item in sim.contents(i.id):
+				if ours(sim, p, o.owner):
+					out.append(o)
+		elif ours(sim, p, i.owner):
+			out.append(i)
+	return out
+
+
+## {kind: how much} of what is still good.
+static func stock(sim: Sim, p: Person) -> Dictionary:
+	var out: Dictionary = {}
+	for i: Item in things(sim, p):
+		if not i.state.get("spoiled", false):
+			out[i.kind] = float(out.get(i.kind, 0.0)) + i.amount
+	return out
+
+
+static func find(sim: Sim, p: Person, kind: String) -> Item:
+	for i: Item in things(sim, p):
+		if i.kind == kind and not i.state.get("spoiled", false):
+			return i
+	return null
+
+
+static func has_food(i: Item) -> bool:
+	if not i.state.has("vessel"):
+		return false
+	var v: Dictionary = i.state.vessel
+	return not v.items.is_empty() or v.milk > 1.0 or v.oil > 1.0
+
+
+## An empty pot, bowl or board of the household.
+static func empty_vessel(sim: Sim, p: Person, kinds: Array) -> Item:
+	for kind: String in kinds:
+		for i: Item in things(sim, p):
+			if i.kind == kind and not has_food(i):
+				return i
+	return null
+
+
+## The best cooked food at home, or null. `gentle` first when they are ill.
+static func meal(n: NpcSystem, sim: Sim, p: Person, gentle: bool = false) -> Item:
+	var cooking: Dictionary = n.homes.get(p.home, {}).get("cook", {})
+	var busy: int = int(cooking.get("vessel", 0)) if float(cooking.get("until", 0.0)) > sim.clock.t else 0
+	var best: Item = null
+	var most: float = 0.0
+	for i: Item in things(sim, p):
+		if i.id == busy or not has_food(i) or i.where.in == "person" and i.where.id != p.id:
+			continue
+		var worth: float = worth_eating(sim, i, float(p.needs.hunger) < 25.0)
+		if gentle and worth > 0.0:
+			worth += float(sim.system(&"cooking").call("facts", sim, i).gentle)
+		if worth > most:
+			most = worth
+			best = i
+	return best
+
+
+## 0 when it is no meal: raw, spoiled, burnt or only a spoonful.
+static func worth_eating(sim: Sim, i: Item, starving: bool) -> float:
+	var d: Dictionary = Data.dict("npc").home
+	var f: Dictionary = sim.system(&"cooking").call("facts", sim, i)
+	if f.is_empty() or f.kcal < 60.0 or f.safe < float(d.clean_safe) or f.taste < float(d.taste_least) and not starving:
+		return 0.0
+	for k: String in f.raw:
+		if f.raw[k] < 0.8:
+			return 0.0
+	return f.taste + minf(f.kcal / 20.0, 40.0)
+
+
+## Something that can be eaten as it is: {item, grams}.
+static func snack(sim: Sim, p: Person) -> Dictionary:
+	var kinds: Dictionary = Data.dict("npc").home.snacks
+	for i: Item in things(sim, p):
+		if kinds.has(i.kind) and not i.state.get("spoiled", false) and i.amount >= 40.0:
+			return {"item": i.id, "grams": minf(float(kinds[i.kind]), i.amount)}
+	return {}
+
+
+static func beds(sim: Sim, home: String) -> Array[String]:
+	var out: Array[String] = []
+	for f: String in sim.map.fixtures:
+		if sim.map.fixtures[f].place == home and sim.map.fixtures[f].kind == "bed":
+			out.append(f)
+	return out
+
+
+## The bed that is usually theirs, else a free one, else "".
+static func bed_of(sim: Sim, p: Person) -> String:
+	var all: Array[String] = beds(sim, p.home)
+	var mine: int = 0
+	var taken: Array[String] = []
+	for o: Person in members(sim, p.home):
+		if o.id < p.id:
+			mine += 1
+		if o != p and o.activity.has("bed"):
+			taken.append(o.activity.bed)
+	if mine < all.size() and all[mine] not in taken:
+		return all[mine]
+	for b: String in all:
+		if b not in taken:
+			return b
+	return ""
+
+
+## What a home of this size likes to have and does not: {kind: amount}.
+static func wants(sim: Sim, p: Person) -> Dictionary:
+	var d: Dictionary = Data.dict("npc").home
+	var heads: int = members(sim, p.home).size()
+	var have: Dictionary = stock(sim, p)
+	var out: Dictionary = {}
+	for kind: String in d.keep:
+		var full: float = float(d.keep[kind]) * heads
+		var lack: float = full - float(have.get(kind, 0.0))
+		if lack > full * 0.3:
+			out[kind] = maxf(lack, float(Data.dict("items")[kind].get("piece_g", 1.0)))
+	for kind: String in d.tools:
+		var lack: float = float(d.tools[kind]) - float(have.get(kind, 0.0))
+		if lack > 0.0:
+			out[kind] = lack
+	return out
+
+
+## True when something the kitchen cannot do without is running out.
+static func is_low(sim: Sim, p: Person) -> bool:
+	var d: Dictionary = Data.dict("npc").home
+	var heads: int = members(sim, p.home).size()
+	var have: Dictionary = stock(sim, p)
+	for kind: String in d.must:
+		if float(have.get(kind, 0.0)) < float(d.keep[kind]) * heads * float(d.low):
+			return true
+	return not have.has("pot") or not have.has("bowl")

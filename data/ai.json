@@ -1,0 +1,23 @@
+{
+ "on": false,
+ "kind": "openai",
+ "url": "http://127.0.0.1:11434/v1/chat/completions",
+ "model": "",
+ "key_env": "BORN_HERE_AI_KEY",
+ "calls_per_day": 100,
+ "most_for": {"line": 60, "react": 25, "life": 10, "plan": 20},
+ "keep_for_lines": 20,
+ "at_once": 2,
+ "waiting_most": 12,
+ "stale_min": {"line": 2.5, "react": 60, "life": 240, "plan": 120},
+ "answer_most_chars": 4000,
+ "timeout_s": 20,
+ "plan_most": 6,
+ "plan_push": 14,
+ "react_from": 45,
+ "life_every_days": 5,
+ "feeling_most": 12,
+ "words_most": 200,
+ "temperature": 0.8,
+ "reply_tokens": 300
+}
