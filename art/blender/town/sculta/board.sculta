@@ -1,0 +1,6 @@
+units("m")
+# Chopping board with a grip hole and a juice groove
+_r = rect2d(0.36, 0.24, r=0.022, segs=5) | cut2d(slot2d(0.085, 0.026, at=(0,0)) )
+_p = rect2d(0.36, 0.24, r=0.022, segs=5) | extrude2d(0, 0.020) | cut(slot2d(0.085, 0.026, segs=8) | extrude2d(-0.01, 0.03) | rot(0,0,90) | move(0.150,0,0))
+_g = (rect2d(0.27, 0.205, r=0.012, segs=4) | extrude2d(0.0175, 0.03)) | cut(rect2d(0.258, 0.193, r=0.009, segs=4) | extrude2d(0.01, 0.04)) | move(-0.028,0,0)
+board = _p | bevel(top_rim, 0.002, segs=2) | bevel(bottom_rim, 0.002) | cut(_g) | smooth(angle=35)
