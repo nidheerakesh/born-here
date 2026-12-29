@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { makeRenderer } from "./gl";
 import { opener, textures } from "./load";
 import { random } from "./build";
 import { Sky } from "./sky";
@@ -56,7 +57,7 @@ export class World {
 
   constructor(canvas: HTMLCanvasElement, private opts: { low?: boolean; film?: boolean } = {}) {
     this.low = !!opts.low;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: !!opts.film });
+    this.renderer = makeRenderer(canvas, { preserveDrawingBuffer: !!opts.film });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.NeutralToneMapping;

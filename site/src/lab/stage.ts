@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { makeRenderer } from "../world/gl";
 import { opener, textures } from "../world/load";
 import { Actor } from "../world/people";
 import { join, restyle, STYLES, type Styled } from "./styles";
@@ -35,7 +36,7 @@ export class Stage {
   private aim = new THREE.Vector3(); private tall = 1.6; private ground = 0; private owed = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.renderer = makeRenderer(canvas);
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.setScissorTest(true);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.normalBias = 0.02; this.sun.shadow.radius = 5;
@@ -84,6 +85,9 @@ export class Stage {
     this.seat.visible = sits; const top = Math.max(0.1, h.y + this.ground - 0.09); this.seat.scale.y = top; this.seat.position.set(h.x, top / 2, h.z - 0.02);
     this.tall = y("head").y + this.ground + 0.3; this.aim.set(h.x, 0, h.z);
   }
+
+  /** Length of the loop on show, in seconds. */
+  get loop() { return this.people.get(this.who)!.styled.get(`real:${this.move}`)!.clip.duration; }
 
   /** Draws each style into the box on the page that belongs to it. */
   frame(dt: number, boxes: (DOMRect | null)[]) {
