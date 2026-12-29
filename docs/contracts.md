@@ -59,7 +59,7 @@ Raw food goes off: `item.state.fresh` runs from 1 to 0 (missing means 1) and `it
 
 ## Shops and work
 
-On `sim.system(&"economy")`: `price_of(sim, item, amount)`, `stock(sim, shop)`, `offer_for(sim, shop, item, amount)`, `is_open(sim, shop)`, `staffed(sim, place)`, `vacancies(sim, place)`, `rent_owed(home)`, `weight_of(sim, item)`. Stacks merge, so go on with the `item` id a verb returns in `data`. Moving clears `work`, so a worker who walks calls it again.
+On `sim.system(&"economy")`: `price_of(sim, item, amount)`, `stock(sim, shop)`, `offer_for(sim, shop, item, amount)`, `is_open(sim, shop)`, `staffed(sim, place)`, `vacancies(sim, place)`, `rent_owed(home)`, `weight_of(sim, item)`. Stacks merge, so go on with the `item` id a verb returns in `data`. When someone dies, economy pays the wages still owed, then their money and things go to the living adults of their home, or out of town if there are none. Moving clears `work`, so a worker who walks calls it again.
 
 ## Fixtures
 
@@ -82,7 +82,7 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | `eat` | item, share, eater | Eats, or feeds `eater` when close. An awake person who feels well may refuse | `no_such_item`, `not_food`, `too_far`, `full`, `refused` |
 | `drink` | item or object, ml, drinker | From a vessel or a tap | `nothing_there`, `too_far`, `refused` |
 | `sleep` | object, wake | Lies down, or gets up with `wake` | `in_use`, `too_far` |
-| `work` | stop | Works the actor's job, or stops | `no_job`, `not_here`, `closed`, `too_ill` |
+| `work` | stop | Works the actor's job, or stops. Working at another place with a vacancy leaves the old job, which pays what it owes, and takes that one | `no_job`, `not_here`, `closed`, `too_ill` |
 | `say` | text, to | Speech, at most 200 characters, never a command | `too_far` |
 | `gesture` | kind, to | wave, nod, shake_head, point, hug, bow, laugh, cry | `bad_kind`, `too_far` |
 | `visit_clinic` | none | Sees the clinic: pays the fee. The sickest of the actor and those of the same home standing close is treated | `not_here`, `closed`, `no_money`, `not_needed` |
