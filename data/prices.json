@@ -1,14 +1,40 @@
 {
- "rice": {
-  "per_g": 0.06
- },
- "salt": {
-  "per_g": 0.02
- },
- "onion": {
-  "per_g": 0.05
- },
- "egg": {
-  "per_g": 0.14
- }
+  "rice": {"per_g": 0.06},
+  "flour": {"per_g": 0.05},
+  "lentils": {"per_g": 0.12},
+  "sugar": {"per_g": 0.05},
+  "salt": {"per_g": 0.02},
+  "oil": {"per_g": 0.18},
+  "milk": {"per_g": 0.06},
+  "egg": {"per_g": 0.14},
+  "potato": {"per_g": 0.035},
+  "onion": {"per_g": 0.05},
+  "tomato": {"per_g": 0.05},
+  "garlic": {"per_g": 0.2},
+  "ginger": {"per_g": 0.18},
+  "green_chilli": {"per_g": 0.12},
+  "coriander": {"per_g": 0.1},
+  "curry_leaves": {"per_g": 0.2},
+  "chilli": {"per_g": 0.4},
+  "turmeric": {"per_g": 0.35},
+  "tea": {"per_g": 0.5},
+  "choc": {"per_g": 0.6},
+  "coconut": {"per_g": 0.06},
+  "banana": {"per_g": 0.06},
+  "fish": {"per_g": 0.4},
+  "chicken": {"per_g": 0.28},
+  "samosa": {"per_g": 0.2},
+  "bun": {"per_g": 0.143},
+  "banana_chips": {"per_g": 0.3},
+  "sweet": {"per_g": 0.25},
+  "tea_cup": {"per_g": 0.0534},
+  "pot": {"each": 260},
+  "pan": {"each": 220},
+  "steam": {"each": 300},
+  "bowl": {"each": 40},
+  "plate": {"each": 45},
+  "board": {"each": 90},
+  "spoon": {"each": 15},
+  "knife": {"each": 60},
+  "basket": {"each": 70}
 }

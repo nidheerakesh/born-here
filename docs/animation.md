@@ -1,6 +1,28 @@
 # Animation standard
 
-People must move like people. Motion that is keyed from code alone, with even timing, mirrored arms and poses that start and stop together, is not accepted as finished work.
+The people look and move like characters in a big-studio animated film, in the way Pixar's do: simple shapes, big readable feelings, weight you can feel. They are our own characters. Nobody from an existing film is copied, by face, body or clothes.
+
+Motion that is keyed from code alone, with even timing, mirrored arms and poses that start and stop together, is not accepted. Neither is plain motion capture: real people move too little to read from a game camera.
+
+## How people look
+
+- **Shapes first.** Each person is one clear shape you know from a black outline: Rosa is round and short, Omar is a barrel on thin legs, Kofi is long and loose, Yuki is a small bent comma. No two adults share a body.
+- **Heads and hands are bigger.** An adult is about 5.5 heads tall, a child about 4. Hands are a fifth larger. Necks and ankles are slim.
+- **Eyes carry the acting.** Close to twice real size, large iris, wet highlight, thick lids that change shape. Brows are bold forms of their own and can be seen from across a room.
+- **Simple surfaces.** Smooth warm skin with soft red at nose, cheeks, ears and fingertips. No pores or photo detail. Hair is a few sculpted locks, not strands. Clothes have thick edges and few big folds.
+
+## How people move
+
+1. **Pose to pose.** Every clip is built from strong key poses with one clear line through the whole body. Recordings give timing and weight, then the poses are pushed well past real, about half as much again.
+2. **Anticipation, action, settle.** A move winds up the other way first, goes past its end, and comes back.
+3. **Overlap.** Eyes go first, then head, chest, arms, hands. Nothing arrives together. Hair, skirts, aprons, bellies and cheeks drag behind and settle last.
+4. **Squash and stretch.** The spine and face stretch in fast parts and squash on contacts, up to a tenth, and volume stays the same.
+5. **Timing has contrast.** Quick changes between held poses. A held pose still breathes and drifts.
+6. **Arcs, never straight lines.** Never the same on the left and right.
+7. **Thought before action.** The eyes change and the brows move before the body does. Every clip has face acting of its own.
+8. **Everyone has their own way.** Rosa's cough folds her up and she waves it off. Omar talks with his whole chest. Kofi's arms are always a beat late.
+
+Children are treated with the same care and never made to look adult. Sad things are played softly, not for laughs.
 
 ## Sources
 
