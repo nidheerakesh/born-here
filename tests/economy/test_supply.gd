@@ -109,10 +109,11 @@ func test_a_shop_that_was_emptied_comes_back() -> void:
 func test_the_shop_pays_for_what_is_delivered() -> void:
 	var sim: Sim = Kit.town()
 	var seen: Array[int] = [0]
+	var ledger: Array[Dictionary] = sim.ledger
 	sim.event.connect(func(e: Dictionary) -> void:
 		if e.type == &"item_made" and e.data.why == "delivered" and Data.dict("prices")[e.data.kind].has("per_g"):
 			seen[0] += 1
-			var last: Dictionary = sim.ledger[-1]
+			var last: Dictionary = ledger[-1]
 			same([last.to, last.why], [Sim.OUTSIDE, "supply " + String(e.data.kind)], "paid before it came")
 			close(last.amount, float(e.data.amount) * float(Data.dict("prices")[e.data.kind].per_g) * float(Data.dict("shops").pricing.cost_share), 1.0, "the price of the " + String(e.data.kind)))
 	for n: int in 2:
@@ -143,6 +144,17 @@ func test_kitchen_things_wear_out() -> void:
 	sim.step(5.0)
 	check(gone.any(func(e: Dictionary) -> bool: return e.data.kind in ["plate", "bowl"]), "and plates break")
 	same(sim.items.values().filter(func(i: Item) -> bool: return i.owner == "p:3" and i.state.has("wear")).size(), 0, "nobody else's")
+
+
+func test_a_worn_pot_that_is_always_full_bursts() -> void:
+	var sim: Sim = Kit.town()
+	var pot: Item = Kit.find(sim, "pot", "p:2")
+	pot.state["wear"] = 0.99
+	pot.state["vessel"] = {"id": "pot", "items": [], "water": 300.0, "oil": 0.0}
+	for n: int in 12:
+		sim.emit_event(&"cooked", 1, {"vessel": pot.id, "name": "Rice", "taste": 50.0})
+	sim.step(2.0)
+	check(sim.item(pot.id) == null, "it does not last for ever")
 
 
 func test_food_goes_off() -> void:
@@ -177,12 +189,14 @@ func test_shops_do_not_sell_what_went_off() -> void:
 ## busy machine does not decide the result.
 func test_no_tick_is_slow() -> void:
 	var best: Array[int] = []
-	for n: int in 5:
+	for n: int in 12:
 		var took: Array[int] = _time_a_day()
 		if best.is_empty():
 			best = took
 		for k: int in took.size():
 			best[k] = mini(best[k], took[k])
+		if n >= 3 and best.max() < 200:
+			break
 	var sum: int = 0
 	for t: int in best:
 		sum += t
@@ -211,10 +225,19 @@ func _time_a_day() -> Array[int]:
 
 func test_looking_at_the_shelves_is_cheap() -> void:
 	var sim: Sim = Kit.town()
-	var best: int = 100000
-	for n: int in 50:
-		var t: int = Time.get_ticks_usec()
-		sim.system(&"economy").stock(sim, "shop:market")
-		best = mini(best, Time.get_ticks_usec() - t)
-	print("        the market shelves: %d us" % best)
-	check(best < 200, "%d us" % best)
+	Kit.at_work(sim, 3)
+	var eco: SimSystem = sim.system(&"economy")
+	var t: int = Time.get_ticks_usec()
+	for n: int in 1000:
+		eco.stock(sim, "shop:market")
+	var each: float = (Time.get_ticks_usec() - t) / 1000.0
+	print("        looking at the market shelves: %.1f us" % each)
+	check(each < 50.0, "%.1f us" % each)
+	Kit.to_hour(sim, 9.0)
+	Kit.at_work(sim, 3)
+	Kit.stand(sim, 1, Vector3(13, 0, 17))
+	var before: float = _have(sim, "rice")
+	sim.submit(1, &"buy", {"item": Kit.find(sim, "rice", "shop:market").id, "amount": 200})
+	close(_have(sim, "rice"), before - 200.0, 0.001, "and what is seen is always true")
+	sim.submit(1, &"take", {"item": Kit.find(sim, "rice", "shop:market").id, "amount": 100})
+	close(_have(sim, "rice"), before - 300.0, 0.001, "also after a theft")

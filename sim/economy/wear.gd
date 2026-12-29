@@ -1,6 +1,6 @@
 extends RefCounted
-## Kitchen things wear out with use. `state.wear` runs from 0 to 1, and at 1 the
-## thing breaks, as soon as there is no food left in it.
+## Kitchen things wear out with use. `state.wear` runs up from 0. At 1 the thing
+## breaks once it is empty, and a pot that is still used past that bursts, food and all.
 
 const Stacks: GDScript = preload("res://sim/economy/stacks.gd")
 
@@ -46,7 +46,7 @@ func _use(sim: Sim, i: Item) -> void:
 	if i == null or not i.def().has("lasts"):
 		return
 	var by: float = sim.rng.randf_range(1.0 - float(rules().luck), 1.0 + float(rules().luck)) / float(i.def().lasts)
-	i.state["wear"] = minf(1.0, float(i.state.get("wear", 0.0)) + by)
+	i.state["wear"] = float(i.state.get("wear", 0.0)) + by
 	if i.state.wear >= 1.0 and i.id not in breaking:
 		breaking.append(i.id)
 
@@ -56,6 +56,6 @@ func minute(sim: Sim) -> void:
 		var i: Item = sim.item(id)
 		if i == null:
 			breaking.erase(id)
-		elif not Stacks.has_food(i):
+		elif not Stacks.has_food(i) or i.state.wear >= float(rules().bursts_at):
 			breaking.erase(id)
 			sim.destroy_item(i, "broke")

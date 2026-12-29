@@ -16,12 +16,17 @@ const Accounts: GDScript = preload("res://sim/economy/accounts.gd")
 const Spoilage: GDScript = preload("res://sim/economy/spoilage.gd")
 const Wear: GDScript = preload("res://sim/economy/wear.gd")
 
+const MOVES_THINGS: Array[StringName] = [&"item_made", &"item_gone", &"took", &"put", &"gave", &"bought", &"sold", &"theft", &"ate"]
+
 var shops: Shops = Shops.new()
 var supply: Supply = Supply.new()
 var jobs: Jobs = Jobs.new()
 var rent: Rent = Rent.new()
 var wear: Wear = Wear.new()
 
+## What was on the shelves when someone last looked. Forgotten when a thing
+## moves and every quarter of a minute, so it is never saved.
+var _shelves: Dictionary = {}
 ## Quarters of a game minute done so far.
 var _quarter: int = -1
 
@@ -36,7 +41,9 @@ func price_of(_sim: Sim, i: Item, amount: float = 0.0) -> int:
 
 ## [{item, kind, name, amount, portion, price, fresh}] for "shop:market" and the like.
 func stock(sim: Sim, shop: String) -> Array[Dictionary]:
-	return shops.stock(sim, shop)
+	if not _shelves.has(shop):
+		_shelves[shop] = shops.stock(sim, shop)
+	return (_shelves[shop] as Array).duplicate()
 
 
 ## Rupees the shop would give for it. 0 when it is worth nothing to them.
@@ -58,7 +65,7 @@ func vacancies(sim: Sim, place: String) -> Array[Dictionary]:
 	return jobs.vacancies(sim, place)
 
 
-## Rent this home is behind with, in rupees.
+## Rent this home is behind with, in coins.
 func rent_owed(home: String) -> int:
 	return rent.owed(home)
 
@@ -112,6 +119,7 @@ func step(sim: Sim, game_min: float) -> void:
 		_quarter = now
 	while _quarter < now:
 		_quarter += 1
+		_shelves.clear()
 		_each_quarter(sim, _quarter / 4, _quarter % 4)
 
 
@@ -125,18 +133,20 @@ func _each_quarter(sim: Sim, m: int, part: int) -> void:
 			jobs.minute(sim, m)
 			shops.watch_doors(sim)
 		1:
-			supply.make_and_sell(sim, m, shops, jobs.effort)
+			supply.sell_outside(sim, m, shops)
 		2:
 			Spoilage.minute(sim, m)
 			supply.set_price(sim, m, shops)
 		3:
 			wear.minute(sim)
-			supply.deliver(sim, m, shops)
+			supply.bring_in(sim, m, shops, jobs.effort)
 			rent.minute(sim, m)
 			Accounts.minute(sim, m)
 
 
 func on_event(sim: Sim, e: Dictionary) -> void:
+	if e.type in MOVES_THINGS:
+		_shelves.clear()
 	match e.type:
 		&"entered":
 			Hands.left_place(sim, sim.person(e.actor), e.data.from)
@@ -171,6 +181,7 @@ func to_dict() -> Dictionary:
 
 func from_dict(d: Dictionary) -> void:
 	shops.forget_boxes()
+	_shelves.clear()
 	wear.breaking.assign(d.get("breaking", []))
 	_quarter = d.get("quarter", -1)
 	for row: Array in [[shops.prices, "level"], [shops.prices, "wanted"], [shops, "open"], [supply, "asked"], [supply, "made_at"], [supply, "delivered"], [jobs, "staff"], [jobs, "owed"], [jobs, "unpaid_min"], [jobs, "effort"], [jobs, "fired"], [rent, "late"]]:

@@ -54,15 +54,15 @@ func _month(player_works: bool, savings: int) -> void:
 	var food: float = 0.0
 	for p: Person in sim.living():
 		poor += 1 if p.money < 100 else 0
-		check(p.money < 4000, "%s has Rs %d" % [p.name, p.money])
-		# Amma, and a player who does not work, earn nothing. The driver does not share food.
+		check(p.money < 4000, "%s has %d coins" % [p.name, p.money])
+		# Rosa, and a player who does not work, earn nothing. The driver does not share food.
 		if p.id > 2:
 			check(int(driver.full_days.get(p.id, 0)) >= DAYS * 0.85, "%s ate well on %d days" % [p.name, driver.full_days.get(p.id, 0)])
 			food += float(driver.spent_on_food.get(p.id, 0)) / DAYS / 9.0
-	print("        a day of food costs about Rs %.0f" % food)
+	print("        a day of food costs about %.0f coins, kitchen things %d coins a home" % [food, driver.spent_on_tools / 5])
 	check(poor <= 2, "%d people are broke" % poor)
 	for key: String in ["shop:market", "shop:tea_stall", "org:farm", "org:clinic"]:
-		check(sim.balance(key) > 500, "%s has Rs %d" % [key, sim.balance(key)])
+		check(sim.balance(key) > 500, "%s has %d coins" % [key, sim.balance(key)])
 	check(sim.items.size() < 600, "the world does not fill up: %d things" % sim.items.size())
 
 

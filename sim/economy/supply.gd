@@ -30,11 +30,10 @@ func _turn(m: int) -> Array:
 	return _turns[m % 60] if m % 60 < _turns.size() else []
 
 
-## First part: throw out what is spoiled, make, and sell to people from outside.
-## `effort` is the good work done so far in minutes, by job.
-func make_and_sell(sim: Sim, m: int, shops: Shops, effort: Dictionary) -> void:
+## First part: throw out what is spoiled and sell to people from outside.
+func sell_outside(sim: Sim, m: int, shops: Shops) -> void:
 	var turn: Array = _turn(m)
-	if turn.is_empty():
+	if turn.is_empty() or not shops.open.get(turn[0], false):
 		return
 	var key: String = turn[0]
 	var kind: String = turn[1]
@@ -42,18 +41,13 @@ func make_and_sell(sim: Sim, m: int, shops: Shops, effort: Dictionary) -> void:
 	var box: Item = shops.box_for(sim, key, kind)
 	if box == null:
 		return
-	var is_open: bool = shops.open.get(key, false)
 	var have: Array[Item] = []
 	for i: Item in sim.contents(box.id):
 		if i.kind == kind and i.owner == key:
 			if not i.state.has("spoiled"):
 				have.append(i)
-			elif is_open:
+			else:
 				sim.destroy_item(i, "thrown_out")
-	if g.has("per_hour"):
-		_make(sim, shops, key, kind, g, box, have, float(effort.get(g.made_by, 0.0)))
-	if not is_open:
-		return
 	if Shops.stores()[key].get("trades_surplus", false):
 		_trade(sim, key, kind, float(g.keep), have)
 	else:
@@ -70,16 +64,21 @@ func set_price(sim: Sim, m: int, shops: Shops) -> void:
 		shops.prices.ease_level(turn[0], turn[1], shops.amount_of(sim, turn[0], turn[1]), g, 1.0 / _open_hours(turn[0]))
 
 
-## Third part: fills the shelf up again on delivery days. The shop pays for it.
-func deliver(sim: Sim, m: int, shops: Shops) -> void:
+## Third part: what staff made, or what was delivered. No kind is both.
+## `effort` is the good work done so far in minutes, by job.
+func bring_in(sim: Sim, m: int, shops: Shops, effort: Dictionary) -> void:
 	var turn: Array = _turn(m)
-	if turn.is_empty() or not shops.open.get(turn[0], false):
+	if turn.is_empty():
 		return
-	var key: String = turn[0]
-	var kind: String = turn[1]
-	var g: Dictionary = Shops.stores()[key].goods[kind]
-	if not g.has("from"):
-		return
+	var g: Dictionary = Shops.stores()[turn[0]].goods[turn[1]]
+	if g.has("per_hour"):
+		_make(sim, shops, turn[0], turn[1], g, float(effort.get(g.made_by, 0.0)))
+	elif shops.open.get(turn[0], false):
+		_deliver(sim, m, shops, turn[0], turn[1], g)
+
+
+## Fills the shelf up again on delivery days. The shop pays for it.
+func _deliver(sim: Sim, m: int, shops: Shops, key: String, kind: String, g: Dictionary) -> void:
 	var day: int = m / int(Clock.per_day())
 	var every: int = int(g.every_days)
 	var k: String = key + "/" + kind
@@ -122,13 +121,14 @@ static func _whole(kind: String, amount: float) -> float:
 	return floorf(amount / piece + Stacks.EPS) * piece if piece > 0.0 else amount
 
 
-func _make(sim: Sim, shops: Shops, key: String, kind: String, g: Dictionary, box: Item, have: Array[Item], effort: float) -> void:
+func _make(sim: Sim, shops: Shops, key: String, kind: String, g: Dictionary, effort: float) -> void:
 	var k: String = key + "/" + kind
 	var since: float = effort - float(made_at.get(k, 0.0))
-	if since <= 0.0:
+	var box: Item = shops.box_for(sim, key, kind)
+	if since <= 0.0 or box == null:
 		return
 	var could: float = since / 60.0 * float(g.per_hour)
-	var amount: float = minf(could, float(g.keep) * float(Data.dict("shops").pricing.overstock) - Shops.total(have))
+	var amount: float = minf(could, float(g.keep) * float(Data.dict("shops").pricing.overstock) - shops.amount_of(sim, key, kind))
 	var uses: Dictionary = g.get("uses", {})
 	var from: Dictionary = shops.read(sim, key, uses.keys()) if not uses.is_empty() else {}
 	for need: String in uses:
@@ -141,9 +141,7 @@ func _make(sim: Sim, shops: Shops, key: String, kind: String, g: Dictionary, box
 	made_at[k] = effort - fmod(could, _step_of(kind)) / float(g.per_hour) * 60.0 if _step_of(kind) > 0.0 else effort
 	for need: String in uses:
 		use_up(sim, from[need], amount * float(uses[need]), "used")
-	var made: Item = Stacks.settle(sim, sim.make_item(kind, amount, Sim.in_item(box), key, "made"), Sim.in_item(box))
-	if made not in have:
-		have.append(made)
+	Stacks.settle(sim, sim.make_item(kind, amount, Sim.in_item(box), key, "made"), Sim.in_item(box))
 
 
 ## Things really leave the world here, oldest first. No crumbs are left over.

@@ -1,5 +1,5 @@
 extends TestCase
-## Buying, selling, opening hours and the story's Rs 140.
+## Buying, selling, opening hours and the story's 140 coins.
 
 const Kit: GDScript = preload("res://tests/economy/kit.gd")
 
@@ -30,7 +30,7 @@ func test_an_onion_and_two_eggs() -> void:
 	same(sim.balance("shop:market") - before, shown, "the shop got it")
 	same(sim.item(r.data.item).where.slot, "bag", "into the bag")
 	same(sim.item(r.data.item).owner, "p:1", "hers now")
-	check(sim.person(1).money >= 110, "plenty left: Rs %d" % sim.person(1).money)
+	check(sim.person(1).money >= 110, "plenty left: %d coins" % sim.person(1).money)
 
 
 func test_140_on_snacks_leaves_too_little_for_the_clinic() -> void:
@@ -40,12 +40,12 @@ func test_140_on_snacks_leaves_too_little_for_the_clinic() -> void:
 	var eco: SimSystem = sim.system(&"economy")
 	var kinds: Array = (eco.call("stock", sim, "shop:tea_stall") as Array).map(func(s: Dictionary) -> String: return s.kind)
 	kinds.sort()
-	same(kinds, ["banana_chips", "bun", "samosa", "sweet", "tea_cup"], "what the tea stall sells, not its flour")
+	same(kinds, ["banana_chips", "bun", "samosa", "sweet", "tea_cup"], "what the cafe sells, not its flour")
 	for round_no: int in 3:
 		for s: Dictionary in eco.call("stock", sim, "shop:tea_stall"):
 			if sim.person(1).money >= 100:
 				check(sim.submit(1, &"buy", {"item": s.item}).ok, "buys " + s.kind)
-	check(sim.person(1).money < 100, "less than the clinic asks: Rs %d" % sim.person(1).money)
+	check(sim.person(1).money < 100, "less than the clinic asks: %d coins" % sim.person(1).money)
 	check(sim.carried(1).size() >= 3, "a few snacks were enough")
 
 
@@ -96,7 +96,7 @@ func test_sell() -> void:
 	var r: Dictionary = sim.submit(1, &"sell", {"item": eggs.id, "shop": "shop:market", "amount": 100})
 	check(r.ok, "sells two eggs: " + r.why)
 	same(r.data.price, shown, "for what the shop said")
-	check(shown >= 5 and shown <= 7, "about half of the Rs 14 they cost: %d" % shown)
+	check(shown >= 5 and shown <= 7, "about half of the 14 coins they cost: %d" % shown)
 	same(sim.item(r.data.item).owner, "shop:market", "on the shelf")
 	close(Kit.amounts(sim).egg, before, 0.001, "no egg appeared")
 	same(sim.submit(1, &"sell", {"item": eggs.id, "shop": "shop:nowhere"}).why, "not_wanted", "no such shop")

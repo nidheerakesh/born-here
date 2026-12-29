@@ -150,7 +150,7 @@ func test_working_elsewhere_changes_the_job() -> void:
 	same(heard[0].data, {"job": "farm_hand", "wage_per_hour": Data.dict("jobs").farm_hand.wage_per_hour}, "the world hears she was hired")
 	sim.step(60.0)
 	Kit.stand(sim, 1, sim.map.centre("tea_stall"))
-	check(sim.submit(1, &"work", {}).data.hired, "taken on at the tea stall")
+	check(sim.submit(1, &"work", {}).data.hired, "taken on at the cafe")
 	same(p.job, "tea_stall_cook", "one job at a time")
 	same(p.money, 140 + int(Data.dict("jobs").farm_hand.wage_per_hour), "the farm paid its hour first")
 	same(heard.map(func(e: Dictionary) -> String: return e.type), ["got_job", "paid", "got_job"], "and nobody was fired")

@@ -5,7 +5,7 @@ extends RefCounted
 ## same weighed by how well it went, and minutes of the shift too ill to work are
 ## for today. `pace` is how well they work right now.
 var staff: Dictionary = {}
-## Wages earned but not paid yet: {person_id: {payer: rupees}}.
+## Wages earned but not paid yet: {person_id: {payer: coins}}.
 var owed: Dictionary = {}
 ## Minutes of work not yet turned into wages: {person_id: minutes}.
 var unpaid_min: Dictionary = {}
@@ -161,7 +161,7 @@ func _close(sim: Sim, job: String, day: int) -> void:
 		_judge(sim, p, j, day)
 
 
-## Pays whole rupees for the minutes worked, and any wages still owed.
+## Pays whole coins for the minutes worked, and any wages still owed.
 func _pay(sim: Sim, p: Person, j: Dictionary) -> int:
 	var due: int = 0
 	var earned: int = 0

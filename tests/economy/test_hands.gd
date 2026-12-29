@@ -120,7 +120,7 @@ func test_theft_and_who_saw_it() -> void:
 	var sim: Sim = Kit.town()
 	var heard: Array[Dictionary] = Kit.listen(sim, ["theft"])
 	Kit.stand(sim, 1, SHELF)
-	check(sim.submit(1, &"take", {"item": Kit.find(sim, "bowl", "p:2").id}).ok, "Amma's bowl")
+	check(sim.submit(1, &"take", {"item": Kit.find(sim, "bowl", "p:2").id}).ok, "Rosa's bowl")
 	same(heard.size(), 0, "a family shares its things")
 	Kit.stand(sim, 1, Vector3(7, 0, 17))
 	Kit.stand(sim, 3, Vector3(14, 0, 14))
@@ -170,7 +170,7 @@ func test_giving_a_basket_gives_what_is_in_it() -> void:
 	var rice: Item = sim.make_item("rice", 500.0, Sim.in_item(inner), "p:2")
 	var stolen: Item = sim.make_item("egg", 100.0, Sim.in_item(inner), "shop:market")
 	check(sim.submit(1, &"give", {"item": basket.id, "to": 5}).ok, "a basket of food")
-	same([basket.owner, inner.owner, rice.owner], ["p:5", "p:5", "p:5"], "all of it is his, also what was Amma's")
+	same([basket.owner, inner.owner, rice.owner], ["p:5", "p:5", "p:5"], "all of it is his, also what was Rosa's")
 	same(stolen.owner, "shop:market", "but stolen eggs stay stolen")
 
 

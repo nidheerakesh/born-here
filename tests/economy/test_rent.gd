@@ -60,7 +60,7 @@ func test_a_small_debt_costs_a_small_thing_and_gives_change() -> void:
 	sim.step(180.0)
 	same(eco.rent_owed("home"), 0, "paid")
 	check(Kit.find(sim, "steam", "p:2") != null and Kit.find(sim, "pan", "p:2") != null, "not with the pan")
-	same(sim.person(2).money, 20 - 5, "a bowl is worth 20 and Rs 5 were owed")
+	same(sim.person(2).money, 20 - 5, "a bowl is worth 20 and 5 coins were owed")
 
 
 func test_things_taken_count_against_the_debt() -> void:
@@ -84,7 +84,7 @@ func test_rent_cannot_be_dodged_by_spending_every_evening() -> void:
 	var rent: int = 0
 	for e: Dictionary in paid:
 		rent += e.data.amount if e.actor == 1 and e.data.why == "rent" else 0
-	check(rent >= 10 * 80, "part of each wage went to the rent: Rs %d" % rent)
+	check(rent >= 10 * 80, "part of each wage went to the rent: %d coins" % rent)
 	var wages: Array = paid.filter(func(e: Dictionary) -> bool: return e.actor == 1 and e.data.why == "wage")
 	check(rent <= wages.size() * int(wages[0].data.amount) / 2, "but never more than half")
 
@@ -92,9 +92,9 @@ func test_rent_cannot_be_dodged_by_spending_every_evening() -> void:
 func test_pension_and_owners() -> void:
 	var sim: Sim = Kit.town()
 	sim.pay(Sim.OUTSIDE, "shop:market", 20000, "test")
-	var asha: int = sim.person(8).money
+	var yuki: int = sim.person(8).money
 	sim.step(1440.0)
-	same(sim.person(8).money, asha + int(Data.dict("shops").daily.pension.amount), "Asha has her pension")
+	same(sim.person(8).money, yuki + int(Data.dict("shops").daily.pension.amount), "Yuki has her pension")
 	same(sim.balance("shop:market"), int(Data.dict("shops").daily.money_cap["shop:market"]), "the owner took the rest")
 	sim.pay("shop:tea_stall", Sim.OUTSIDE, sim.balance("shop:tea_stall"), "test")
 	sim.step(1440.0)

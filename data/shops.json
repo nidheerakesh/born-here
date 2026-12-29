@@ -3,7 +3,7 @@
   "spoil": {"merge_within": 0.15, "rots_away_days": 3},
   "pricing": {"lowest": 0.7, "highest": 1.8, "enough": 0.3, "short_pull": 0.9, "demand_pull": 0.25, "ease_per_hour": 0.15, "cost_share": 0.6, "buy_share": 0.5, "overstock": 1.3},
   "trade": {"keep_money_share": 0.1, "close_enough": 0.1, "visitors_put_off_at": 2.0, "visitors_least": 0.2, "visitors_most": 1.2},
-  "wear": {"luck": 0.5, "cook_with": ["knife", "board", "spoon"], "eat_from": ["plate", "bowl"]},
+  "wear": {"luck": 0.5, "bursts_at": 1.1, "cook_with": ["knife", "board", "spoon"], "eat_from": ["plate", "bowl"]},
   "stores": {
     "shop:market": {
       "name": "Market",
@@ -36,19 +36,19 @@
         "milk": {"box": 2, "day": 2000, "usual": 4800, "keep": 5760, "from": "org:farm", "every_days": 1, "hour": 9},
         "fish": {"box": 2, "day": 500, "usual": 1400, "keep": 2100, "from": "outside", "every_days": 1, "hour": 8.5},
         "chicken": {"box": 2, "day": 700, "usual": 1600, "keep": 2400, "from": "outside", "every_days": 1, "hour": 8.5},
-        "pot": {"box": 2, "day": 0.25, "usual": 0.25, "keep": 2, "from": "outside", "every_days": 1, "hour": 8.5},
-        "pan": {"box": 2, "day": 0.25, "usual": 0.25, "keep": 2, "from": "outside", "every_days": 1, "hour": 8.5},
+        "pot": {"box": 2, "day": 0.5, "usual": 0.5, "keep": 4, "from": "outside", "every_days": 1, "hour": 8.5},
+        "pan": {"box": 2, "day": 0.375, "usual": 0.375, "keep": 3, "from": "outside", "every_days": 1, "hour": 8.5},
         "steam": {"box": 2, "day": 0.25, "usual": 0.25, "keep": 2, "from": "outside", "every_days": 1, "hour": 8.5},
         "bowl": {"box": 2, "day": 0.5, "usual": 0.5, "keep": 4, "from": "outside", "every_days": 1, "hour": 8.5},
-        "plate": {"box": 2, "day": 0.5, "usual": 0.5, "keep": 4, "from": "outside", "every_days": 1, "hour": 8.5},
-        "board": {"box": 2, "day": 0.25, "usual": 0.25, "keep": 2, "from": "outside", "every_days": 1, "hour": 8.5},
-        "spoon": {"box": 2, "day": 0.5, "usual": 0.5, "keep": 4, "from": "outside", "every_days": 1, "hour": 8.5},
-        "knife": {"box": 2, "day": 0.25, "usual": 0.25, "keep": 2, "from": "outside", "every_days": 1, "hour": 8.5},
+        "plate": {"box": 2, "day": 0.625, "usual": 0.625, "keep": 5, "from": "outside", "every_days": 1, "hour": 8.5},
+        "board": {"box": 2, "day": 0.375, "usual": 0.375, "keep": 3, "from": "outside", "every_days": 1, "hour": 8.5},
+        "spoon": {"box": 2, "day": 0.625, "usual": 0.625, "keep": 5, "from": "outside", "every_days": 1, "hour": 8.5},
+        "knife": {"box": 2, "day": 0.375, "usual": 0.375, "keep": 3, "from": "outside", "every_days": 1, "hour": 8.5},
         "basket": {"box": 2, "day": 0.25, "usual": 0.25, "keep": 2, "from": "outside", "every_days": 1, "hour": 8.5}
       }
     },
     "shop:tea_stall": {
-      "name": "Tea stall",
+      "name": "Cafe",
       "place": "tea_stall",
       "from": 6,
       "to": 14,
@@ -133,7 +133,7 @@
   "rent": {
     "every_days": 6,
     "minute_of_day": 535,
-    "homes": {"home": 540, "house_1": 1440, "house_2": 1800, "house_3": 720, "house_4": 1440},
+    "homes": {"home": 540, "house_1": 1200, "house_2": 1620, "house_3": 600, "house_4": 1200},
     "to": "outside",
     "late_fee": 0.05,
     "patience_days": 3,

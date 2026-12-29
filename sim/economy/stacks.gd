@@ -60,10 +60,11 @@ static func with_contents(sim: Sim, i: Item) -> Array[Item]:
 
 ## Everything counts: the thing, the food cooked in it and all it holds.
 static func weight(sim: Sim, i: Item) -> float:
-	var sum: float = i.grams()
+	var d: Dictionary = i.def()
+	var sum: float = i.amount if d.unit != "count" else i.amount * float(d.get("weight_g", 0.0))
 	if i.state.has("vessel"):
 		sum += food_in(i)
-	if i.def().has("holds_g"):
+	if d.has("holds_g"):
 		sum += load_in(sim, i)
 	return sum
 
