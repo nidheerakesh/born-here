@@ -1,0 +1,117 @@
+@tool
+extends EditorScenePostImport
+## Finishes a town model: shared materials, solid boxes, lamps, marks and how far each part is drawn.
+## The notes come from the model's "info" node, written by glb.py.
+
+const MATERIALS: String = "res://art/export/town/mat/%s.tres"
+
+
+func _post_import(scene: Node) -> Object:
+	var note: Node = scene.get_node_or_null("info")
+	var info: Dictionary = {}
+	if note != null:
+		var extras: Dictionary = note.get_meta("extras", {})
+		info = JSON.parse_string(String(extras.get("town", "{}")))
+		scene.remove_child(note)
+		note.free()
+	for m: Node in scene.find_children("*", "MeshInstance3D", true, false):
+		_mesh(m as MeshInstance3D, info)
+	_solids(scene, info)
+	for l: Dictionary in info.get("lights", []):
+		_light(scene, l)
+	for k: String in info.get("points", {}):
+		var mark: Marker3D = Marker3D.new()
+		mark.name = k
+		_add(scene, mark, info.points[k])
+	if info.has("probe"):
+		_probe(scene, info.probe)
+	scene.set_meta("town", info.get("meta", {}))
+	return scene
+
+
+func _mesh(m: MeshInstance3D, info: Dictionary) -> void:
+	for i: int in m.mesh.get_surface_count():
+		var had: Material = m.mesh.surface_get_material(i)
+		var path: String = MATERIALS % had.resource_name if had != null else ""
+		if ResourceLoader.exists(path):
+			m.mesh.surface_set_material(i, load(path) as Material)
+	var n: String = m.name
+	var ends: Dictionary = info.get("ends", {})
+	if n.ends_with("_far"):
+		m.visibility_range_begin = float(info.get("far_from", 60.0))
+		m.visibility_range_begin_margin = 2.0
+		m.visibility_range_end = float(info.get("far_to", 0.0))
+	elif info.has("far_from"):
+		m.visibility_range_end = float(info.far_from)
+		m.visibility_range_end_margin = 2.0
+	for k: String in ends:
+		if n.begins_with(k):
+			m.visibility_range_end = float(ends[k])
+			m.visibility_range_end_margin = 1.0
+	if n in info.get("no_shadow", []) or n.contains("flame") or n.contains("glass") or n.contains("knob") or n.contains("tap") or (n.begins_with("in_") and n != "in_walls"):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if n in info.get("hidden", []):
+		m.visible = false
+
+
+func _solids(scene: Node, info: Dictionary) -> void:
+	var boxes: Array = info.get("boxes", [])
+	if boxes.is_empty():
+		return
+	var body: Node = scene
+	if scene is RigidBody3D:
+		(scene as RigidBody3D).mass = float(info.get("mass", 1.0))
+		(scene as RigidBody3D).freeze = true
+	else:
+		body = StaticBody3D.new()
+		body.name = "Solid"
+		_add(scene, body as Node3D, [0, 0, 0])
+	for b: Dictionary in boxes:
+		var shape: CollisionShape3D = CollisionShape3D.new()
+		var box: BoxShape3D = BoxShape3D.new()
+		box.size = _vec(b.size)
+		shape.shape = box
+		shape.name = String(b.get("tag", "Box"))
+		body.add_child(shape, true)
+		shape.owner = scene
+		shape.position = _vec(b.at)
+		if b.has("turn"):
+			shape.rotation_degrees = _vec(b.turn)
+
+
+func _light(scene: Node, l: Dictionary) -> void:
+	var lamp: OmniLight3D = OmniLight3D.new()
+	lamp.name = l.name
+	lamp.light_color = Color(1.0, 0.78, 0.52)
+	lamp.light_energy = float(l.get("energy", 1.5))
+	lamp.omni_range = float(l.get("range", 7.0))
+	lamp.omni_attenuation = 1.2
+	lamp.light_size = 0.08
+	lamp.visible = false
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = 35.0
+	_add(scene, lamp, l.at)
+
+
+func _probe(scene: Node, p: Dictionary) -> void:
+	var probe: ReflectionProbe = ReflectionProbe.new()
+	probe.name = "RoomProbe"
+	probe.size = _vec(p.size) + Vector3(0.28, 0.1, 0.28)
+	probe.interior = false
+	probe.box_projection = true
+	probe.max_distance = 20.0
+	probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	probe.ambient_color = Color(0.95, 0.90, 0.82)
+	probe.ambient_color_energy = float(p.get("energy", 1.0))
+	probe.blend_distance = 0.01
+	_add(scene, probe, p.at)
+
+
+func _add(scene: Node, node: Node3D, at: Array) -> void:
+	scene.add_child(node, true)
+	node.owner = scene
+	node.position = _vec(at)
+
+
+func _vec(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])

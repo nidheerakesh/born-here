@@ -1,0 +1,103 @@
+"""The shared materials: writes the texture files, one Godot material for each, and their mean colours."""
+import json
+import os
+import numpy as np
+import atlases
+import textures
+from image_out import save
+from noise import normal
+from paths import MAT, OUT, TEX
+
+# Textures that models tint are brightened so that a pale tint stays pale.
+PALE = {"plaster": 1.10, "paint": 1.11, "tile": 1.09, "glaze": 1.09, "cloth": 1.15, "metal": 1.05, "iron": 1.08, "roof": 1.18, "brick": 1.0}
+BUMP = {"brick": 0.8, "stone": 0.7, "roof": 0.55, "gravel": 0.6, "soil": 0.7, "bark": 0.8, "weave": 0.6, "food": 0.9, "grass": 0.5, "asphalt": 0.8}
+
+# Materials without their own textures, or that reuse some. Values are Godot StandardMaterial3D settings.
+EXTRA = {
+    "glass": {"transparency": 1, "albedo_color": "Color(0.72, 0.8, 0.8, 0.16)", "roughness": 0.04, "metallic_specular": 0.8, "cull_mode": 2},
+    "jar": {"transparency": 1, "albedo_color": "Color(0.8, 0.88, 0.85, 0.2)", "roughness": 0.05, "metallic_specular": 0.7},
+    "water": {"transparency": 1, "albedo_color": "Color(0.3, 0.38, 0.36, 0.72)", "roughness": 0.03, "metallic_specular": 0.6},
+    "flame": {"transparency": 1, "blend_mode": 1, "shading_mode": 0, "cull_mode": 2, "albedo_color": "Color(0.25, 0.5, 1, 0.55)"},
+    "glow": {"albedo_color": "Color(1, 0.93, 0.8, 1)", "emission_enabled": "true", "emission": "Color(1, 0.82, 0.55, 1)", "emission_energy_multiplier": 1.0, "roughness": 0.4},
+    "plain": {"roughness": 0.62},
+    "gloss": {"roughness": 0.14},
+    "chrome": {"roughness": 0.13, "metallic": 1.0, "albedo_color": "Color(0.86, 0.87, 0.88, 1)"},
+}
+RAW = {"glass": (.72, .8, .8), "jar": (.8, .88, .85), "water": (.3, .38, .36), "flame": (.4, .6, 1), "glow": (1, .9, .7), "plain": (1, 1, 1), "gloss": (1, 1, 1), "chrome": (.86, .87, .88)}
+CUT = ("leaves", "plants")
+
+
+def lin(c):
+    c = np.asarray(c, float)
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _import(path, normal_map=False):
+    """How Godot should read a texture: compressed for the graphics card, with mipmaps."""
+    p = path + ".import"
+    if os.path.exists(p):
+        return
+    with open(p, "w") as f:
+        f.write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\n'
+                f'compress/normal_map={1 if normal_map else 2}\nmipmaps/generate=true\ndetect_3d/compress_to=0\n')
+
+
+def _tres(name, lines, tex):
+    os.makedirs(MAT, exist_ok=True)
+    out = [f'[gd_resource type="StandardMaterial3D" load_steps={len(tex) + 1} format=3]\n']
+    out += [f'[ext_resource type="Texture2D" path="res://art/export/town/tex/{f}" id="{i}"]' for i, f in enumerate(tex, 1)]
+    out += ["\n[resource]", f'resource_name = "{name}"', "vertex_color_use_as_albedo = true"] + lines
+    with open(os.path.join(MAT, name + ".tres"), "w") as f:
+        f.write("\n".join(out) + "\n")
+
+
+def surface(name, make, mean):
+    colour, orm, ppm = textures.finish(make())
+    colour = np.clip(colour * PALE.get(name, 1.0), 0, 1)
+    mean[name] = [round(float(v), 4) for v in lin(colour).mean((0, 1))]
+    t = make()
+    save(f"{TEX}/{name}.jpg", colour, 90)
+    save(f"{TEX}/{name}_n.jpg", normal(t["height"], ppm * BUMP.get(name, 1.0)), 92)
+    save(f"{TEX}/{name}_r.jpg", orm, 86)
+    for s, n in (("", 0), ("_n", 1), ("_r", 0)):
+        _import(f"{TEX}/{name}{s}.jpg", n)
+    lines = ['albedo_texture = ExtResource("1")', "normal_enabled = true", 'normal_texture = ExtResource("2")',
+             'roughness_texture = ExtResource("3")', "roughness_texture_channel = 1",
+             "ao_enabled = true", "ao_light_affect = 0.35", 'ao_texture = ExtResource("3")', "ao_texture_channel = 0"]
+    if "metal" in t:
+        lines += ["metallic = 1.0", 'metallic_texture = ExtResource("3")', "metallic_texture_channel = 2"]
+    if name == "cloth":
+        lines += ["cull_mode = 2"]
+    _tres(name, lines, [f"{name}.jpg", f"{name}_n.jpg", f"{name}_r.jpg"])
+
+
+def cutout(name, make, mean):
+    a = make()
+    k = a[..., 3] > 0.5
+    mean[name] = [round(float(v), 4) for v in lin(a[..., :3])[k].mean(0)]
+    save(f"{TEX}/{name}.png", a)
+    _import(f"{TEX}/{name}.png")
+    _tres(name, ['albedo_texture = ExtResource("1")', "transparency = 2", "alpha_scissor_threshold = 0.42", "cull_mode = 2",
+                 "roughness = 0.72", "metallic_specular = 0.3", "backlight_enabled = true", "backlight = Color(0.22, 0.27, 0.10, 1)"], [f"{name}.png"])
+
+
+JOBS = {**{k: (surface, f) for k, f in textures.ALL.items()}, "food": (surface, atlases.food), "decor": (surface, atlases.decor),
+        "leaves": (cutout, atlases.leaves), "plants": (cutout, atlases.plants)}
+
+
+def build(only=None):
+    path = os.path.join(OUT, "mat", "means.json")
+    mean = json.load(open(path)) if os.path.exists(path) else {}
+    for name, (kind, make) in JOBS.items():
+        if not only or name in only:
+            kind(name, make, mean)
+            print("texture", name, flush=True)
+    for name, keys in EXTRA.items():
+        _tres(name, [f"{k} = {v}" for k, v in keys.items()], [])
+        mean[name] = list(RAW[name]) if name not in ("plain", "gloss") else [1, 1, 1]
+    json.dump(dict(sorted(mean.items())), open(path, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    import sys
+    build(sys.argv[1:])

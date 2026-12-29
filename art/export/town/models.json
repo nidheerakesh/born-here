@@ -1,0 +1,37 @@
+{
+ "home": {
+  "file": "home.glb",
+  "triangles": 45948,
+  "far_triangles": 316,
+  "materials": [
+   "bark",
+   "brick",
+   "chrome",
+   "cloth",
+   "concrete",
+   "decor",
+   "flame",
+   "floor",
+   "glass",
+   "glaze",
+   "gloss",
+   "glow",
+   "iron",
+   "jar",
+   "metal",
+   "paint",
+   "plain",
+   "plants",
+   "plaster",
+   "roof",
+   "soil",
+   "stone",
+   "tile",
+   "water",
+   "weave",
+   "wood"
+  ],
+  "parts": 43,
+  "kb": 2140
+ }
+}
