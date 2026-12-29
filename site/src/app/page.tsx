@@ -12,9 +12,9 @@ import { Film } from "./film";
 const REPO = "https://github.com/nidheerakesh/born-here";
 
 const NOW: [string, string][] = [
-  ["Working and tested", "Cooking from raw food to burnt food. Hunger, sleep, illness and care. People who fall over get found and nursed."],
-  ["Being built now", "Money, shops, jobs and rent. The people and how they move. The town's houses, tools and food."],
-  ["Next", "Neighbours who remember. Rain, funerals, fishing, music and swimming. Saving the town. Playing it on your own computer."],
+  ["Working and tested", "Cooking from raw food to burnt food. Hunger, sleep, illness and care. People who fall over get found and nursed. Money, shops, jobs and rent."],
+  ["Being built now", "The people and how they move. Neighbours who remember what you did. The town's houses, tools and food."],
+  ["Next", "Rain, fishing, music and swimming. Saving the town. Playing it on your own computer."],
   ["Later", "Up to 20 friends in one town. A list of things to build and own, from a shop to a petrol pump. School, farming, cars."],
 ];
 
@@ -152,7 +152,7 @@ export default function Page() {
           <div className="night bg-background text-foreground">
             <section id="film" className="mx-auto max-w-6xl scroll-mt-6 px-4 pt-20 sm:px-10 sm:pt-28">
               <h2>One day, in a minute</h2>
-              <video controls playsInline preload="none" poster="film.webp" src="film.mp4" className="mt-6 aspect-video w-full rounded border border-border bg-card" aria-label="A one minute film of the first day, with captions on screen and music" />
+              <video onPlay={() => { song.current?.pause(); setSound(false); }} controls playsInline preload="none" poster="film.webp" src="film.mp4" className="mt-6 aspect-video w-full rounded border border-border bg-card" aria-label="A one minute film of the first day, with captions on screen and music" />
               <p className="mt-3 text-muted-foreground">Captions are on screen, so it works without sound.</p>
             </section>
 

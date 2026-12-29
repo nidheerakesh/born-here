@@ -24,7 +24,7 @@ export function Film({ canvas, ready }: { canvas: React.RefObject<HTMLCanvasElem
   }, []);
   let i = CHAPTERS.length - 1; while (i > 0 && t < starts[i]) i--;
   const c = CHAPTERS[i], into = t - starts[i], left = c.sec - into;
-  const cut = i === CHAPTERS.length - 1 ? 0 : Math.max(0, 1 - into / 0.25, 1 - left / 0.25);
+  const cut = i === CHAPTERS.length - 1 ? 0.85 * Math.min(1, Math.max(0, (into - 1.8) / 1.4)) : Math.max(0, 1 - into / 0.25, 1 - left / 0.25);
   const show = Math.min(1, Math.max(0, (into - 0.45) / 0.35), Math.max(0, (left - 0.3) / 0.35));
   const last = i === CHAPTERS.length - 1, title = Math.min(1, Math.max(0, (into - 2.6) / 0.9));
   const first = i === 0;
