@@ -1,7 +1,9 @@
 extends RefCounted
 ## Taking a job, the hours really worked, wages, and losing the job.
 
-## {person_id: {job, standing, min, good, ill, pace, hired}}. Minutes at work, the
+const Practice: GDScript = preload("res://sim/economy/practice.gd")
+
+## {person_id: {job, standing, min, good, ill, nursed, pace, hired}}. Minutes at work, the
 ## same weighed by how well it went, and minutes of the shift too ill to work are
 ## for today. `pace` is how well they work right now.
 var staff: Dictionary = {}
@@ -13,6 +15,8 @@ var unpaid_min: Dictionary = {}
 var effort: Dictionary = {}
 ## The day someone lost a job: {person_id: {job: day}}.
 var fired: Dictionary = {}
+## The jobs each person did today: {person_id: {job: true}}. They do not fade.
+var practised: Dictionary = {}
 
 
 static func rules() -> Dictionary:
@@ -47,12 +51,12 @@ func work(sim: Sim, p: Person, stop: bool) -> Dictionary:
 			leave(p)
 		p.job = job
 		staff[p.id] = _new_record(job, sim.clock.day())
-		sim.emit_event(&"got_job", p.id, {"job": job, "wage_per_hour": j.wage_per_hour})
+		sim.emit_event(&"got_job", p.id, {"job": job, "wage_per_hour": Practice.wage(p, job)})
 	p.path.clear()  # nobody is paid while walking away
 	if p.activity.get("verb", "") != "work":
 		p.activity = {"verb": "work", "since": sim.clock.t, "job": job}
-	_record(p).pace = quality(p)
-	return SimSystem.done({"job": job, "hired": hired, "wage_per_hour": j.wage_per_hour})
+	_record(p).pace = quality(p) * Practice.pace(p, job)
+	return SimSystem.done({"job": job, "hired": hired, "wage_per_hour": Practice.wage(p, job)})
 
 
 ## Free places to work here: [{job, name, wage_per_hour, from, to, free}].
@@ -81,6 +85,8 @@ func _opening_for(sim: Sim, p: Person) -> String:
 
 
 static func too_ill(p: Person) -> bool:
+	if p.activity.get("verb", "") == "nursed":
+		return true
 	if p.health < float(rules().too_ill_health):
 		return true
 	for c: Dictionary in p.conditions:
@@ -114,6 +120,10 @@ func tick(sim: Sim, game_min: float) -> void:
 		s.good += good
 		unpaid_min[p.id] = float(unpaid_min.get(p.id, 0.0)) + t
 		effort[p.job] = float(effort.get(p.job, 0.0)) + good
+		Practice.learn(p, p.job, t)
+		if not practised.has(p.id):
+			practised[p.id] = {}
+		practised[p.id][p.job] = true
 
 
 ## Looks at how everyone at work is doing, then ends the shifts that end now.
@@ -127,18 +137,23 @@ func minute(sim: Sim, m: int) -> void:
 		var ill: bool = on_shift and too_ill(p)
 		if ill:
 			_record(p).ill += 1.0
+			_record(p).nursed = _record(p).nursed or p.activity.get("verb", "") == "nursed"
 		if p.activity.get("verb", "") == "work":
 			if on_shift and not ill and p.place == j.place:
-				_record(p).pace = quality(p)
+				_record(p).pace = quality(p) * Practice.pace(p, p.job)
 			else:
 				p.activity = {}
+	if now == 0:
+		for p: Person in sim.living():
+			Practice.fade(p, practised.get(p.id, {}))
+		practised.clear()
 	for job: String in all():
 		if now == roundi(float(all()[job].to) * 60.0):
 			_close(sim, job, m / int(Clock.per_day()))
 
 
 func _new_record(job: String, day: int) -> Dictionary:
-	return {"job": job, "standing": float(rules().standing_start), "min": 0.0, "good": 0.0, "ill": 0.0, "pace": 1.0, "hired": day}
+	return {"job": job, "standing": float(rules().standing_start), "min": 0.0, "good": 0.0, "ill": 0.0, "nursed": false, "pace": 1.0, "hired": day}
 
 
 func _record(p: Person) -> Dictionary:
@@ -166,7 +181,7 @@ func _pay(sim: Sim, p: Person, j: Dictionary) -> int:
 	var due: int = 0
 	var earned: int = 0
 	if p.job != "" and all()[p.job] == j:
-		var rate: float = float(j.wage_per_hour) / 60.0
+		var rate: float = Practice.wage(p, p.job) / 60.0
 		earned = floori(float(unpaid_min.get(p.id, 0.0)) * rate + 0.0001)
 		unpaid_min[p.id] = maxf(0.0, float(unpaid_min.get(p.id, 0.0)) - earned / rate)
 	due = earned + int(owed.get(p.id, {}).get(j.payer, 0))
@@ -195,10 +210,12 @@ func _judge(sim: Sim, p: Person, j: Dictionary, day: int) -> void:
 	var part: float = float(s.min) / full
 	var good: float = float(s.good) / maxf(float(s.min), 1.0)
 	var was_ill: bool = float(s.ill) > 0.0
-	var excused: bool = was_ill and part + float(s.ill) / full >= float(r.enough_of_shift)
+	# Waking up at the clinic excuses the whole day, however short the rest of the shift.
+	var excused: bool = s.nursed or (was_ill and part + float(s.ill) / full >= float(r.enough_of_shift))
 	s.min = 0.0
 	s.good = 0.0
 	s.ill = 0.0
+	s.nursed = false
 	var why: String = ""
 	if part < float(r.came_at_all):
 		why = "absent"

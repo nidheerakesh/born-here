@@ -74,6 +74,16 @@ static func left_place(sim: Sim, p: Person, from: String) -> void:
 				_tell_theft(sim, p, i, i.amount, i.owner, [from, p.place])
 
 
+## Someone who is carried away to be nursed leaves the tools of the place there.
+static func leave_tools(sim: Sim, p: Person) -> void:
+	for held: Item in sim.carried(p.id):
+		for i: Item in Stacks.with_contents(sim, held):
+			var from: String = i.state.get("lent", "")
+			if from != "":
+				i.state.erase("lent")
+				sim.move_item(i, Sim.at_place(from, sim.map.centre(from)))
+
+
 static func put(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
 	var i: Item = sim.item(args.item)
 	if float(args.get("amount", 1.0)) <= 0.0:

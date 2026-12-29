@@ -33,7 +33,7 @@ var _quarter: int = -1
 
 # --- For screens and minds: reading only ---
 
-## Rupees for this much of a thing at the shop that has it, or at the market.
+## Coins for this much of a thing at the shop that has it, or at the market.
 func price_of(_sim: Sim, i: Item, amount: float = 0.0) -> int:
 	var shop: String = i.owner if Shops.stores().has(i.owner) else "shop:market"
 	return shops.prices.cost_of(shop, i, Stacks.portion(i, amount if amount > 0.0 else Stacks.usual(i)))
@@ -46,7 +46,7 @@ func stock(sim: Sim, shop: String) -> Array[Dictionary]:
 	return (_shelves[shop] as Array).duplicate()
 
 
-## Rupees the shop would give for it. 0 when it is worth nothing to them.
+## Coins the shop would give for it. 0 when it is worth nothing to them.
 func offer_for(_sim: Sim, shop: String, i: Item, amount: float = 0.0) -> int:
 	return shops.prices.offer_of(shop, i, Stacks.portion(i, amount if amount > 0.0 else i.amount))
 
@@ -150,6 +150,8 @@ func on_event(sim: Sim, e: Dictionary) -> void:
 	match e.type:
 		&"entered":
 			Hands.left_place(sim, sim.person(e.actor), e.data.from)
+		&"rescued":
+			Hands.leave_tools(sim, sim.person(e.actor))
 		&"cooked":
 			wear.cooked(sim, e)
 		&"ate":
@@ -174,7 +176,7 @@ func to_dict() -> Dictionary:
 		"level": shops.prices.level.duplicate(), "wanted": shops.prices.wanted.duplicate(), "open": shops.open.duplicate(),
 		"asked": supply.asked.duplicate(), "made_at": supply.made_at.duplicate(), "delivered": supply.delivered.duplicate(),
 		"staff": jobs.staff.duplicate(true), "owed": jobs.owed.duplicate(true), "unpaid_min": jobs.unpaid_min.duplicate(),
-		"effort": jobs.effort.duplicate(), "fired": jobs.fired.duplicate(true),
+		"effort": jobs.effort.duplicate(), "practised": jobs.practised.duplicate(true), "fired": jobs.fired.duplicate(true),
 		"late": rent.late.duplicate(true), "breaking": wear.breaking.duplicate(),
 	}
 
@@ -184,5 +186,5 @@ func from_dict(d: Dictionary) -> void:
 	_shelves.clear()
 	wear.breaking.assign(d.get("breaking", []))
 	_quarter = d.get("quarter", -1)
-	for row: Array in [[shops.prices, "level"], [shops.prices, "wanted"], [shops, "open"], [supply, "asked"], [supply, "made_at"], [supply, "delivered"], [jobs, "staff"], [jobs, "owed"], [jobs, "unpaid_min"], [jobs, "effort"], [jobs, "fired"], [rent, "late"]]:
+	for row: Array in [[shops.prices, "level"], [shops.prices, "wanted"], [shops, "open"], [supply, "asked"], [supply, "made_at"], [supply, "delivered"], [jobs, "staff"], [jobs, "owed"], [jobs, "unpaid_min"], [jobs, "effort"], [jobs, "practised"], [jobs, "fired"], [rent, "late"]]:
 		(row[0] as RefCounted).set(row[1], (d.get(row[1], {}) as Dictionary).duplicate(true))

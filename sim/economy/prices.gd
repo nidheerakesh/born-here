@@ -19,12 +19,12 @@ func level_of(shop: String, kind: String) -> float:
 	return level.get(shop + "/" + kind, 1.0)
 
 
-## Rupees to buy this much from a shop now.
+## Coins to buy this much from a shop now.
 func cost(shop: String, kind: String, amount: float) -> int:
 	return maxi(1, ceili(base(kind) * level_of(shop, kind) * amount - 0.01))
 
 
-## Rupees the shop gives for it. Never more than it could ever be bought back for.
+## Coins the shop gives for it. Never more than it could ever be bought back for.
 func offer(shop: String, kind: String, amount: float) -> int:
 	return floori(base(kind) * minf(level_of(shop, kind), 1.0) * float(Data.dict("shops").pricing.buy_share) * amount + 0.01)
 
