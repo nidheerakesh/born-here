@@ -24,3 +24,12 @@ Small things decided along the way. Newest last. Any of these can change.
 | 18 | The town is a place where people from everywhere live together, not one country. Mixed faces and names, everyday modern clothes, plain houses, food from many cuisines | You asked for global, not Kerala |
 | 19 | Money is called coins. All amounts are as in your brief (start with 140) | Belongs to no country |
 | 20 | Dishes have plain English names: kanji is now rice porridge, payasam is rice pudding | Same request |
+| 21 | Players never die. What would have killed them ends with being nursed at the clinic: a day lost, weak, 240 coins to pay, the rest taken from wages | You chose NPC-only death. This is the one difference between players and NPCs in the rules |
+| 22 | Players stay adult for good. Children, players or NPCs, grow up in about a week. Adult NPCs do not age, and die only of illness, hunger or accidents | Your answers. Replaces ageing and old age |
+| 23 | Every player is born to NPC parents. Players can have children, who are NPCs | Your answer. Replaces being born to other players and rebirth in the family line |
+| 24 | Friends create a town. Its creator decides its rules, up to 20 players | Your answers |
+| 25 | The town's time stands still while nobody is playing. Friends who are away are safe at home, and nothing happens to them | My choice: without old age nobody needs time to run on. Replaces the clock that never stops |
+| 26 | Players may steal from and fight each other. Nobody can die of it, and children are always protected | Your answer |
+| 27 | Adults may love and marry NPCs or other players of any sex. Between players both must agree by what they do, and either may leave at any time. Nothing sexual is shown | Your answer |
+| 28 | Milestone 1 also gets: name and look, neighbours' built-in replies, rain that matters, funerals, practice at jobs, and sitting together, ball, music, swimming and fishing | You chose all eight missing pieces. Your own death and ageing became the rows above |
+| 29 | The build list at the town hall shows what can be built and what it costs, never what you should build | You asked for a list of things to build. It is a catalogue, so the no choice menus rule holds |

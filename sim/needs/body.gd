@@ -12,6 +12,7 @@ static func fresh() -> Dictionary:
 		"tired_hours": 0.0, "wet_until": 0.0,
 		"stomach_g": 0.0, "scald_until": 0.0, "cold_until": 0.0,
 		"grave_since": -1.0, "grave_low": 0.0, "fainted_at": -1.0, "sinking": false,
+		"bill": 0.0,  # still owed to the clinic for being nursed
 		"givers": {},  # who cheered them lately: {id: {times, t}}
 		"news": [],  # deaths they have not heard of yet: {who, at}
 		"coming": [],  # illnesses caught but not felt yet: {id, severity, why, at}
@@ -35,7 +36,7 @@ static func is_ill(p: Person) -> bool:
 static func pass_time(sim: Sim, p: Person, s: Dictionary, now: float, hours: float) -> void:
 	var n: Dictionary = _n
 	var doing: String = p.activity.get("verb", "")
-	var down: bool = doing == "sleep" or doing == "faint"
+	var down: bool = doing in ["sleep", "faint", "nursed"]
 	var effort: float = 1.0
 	if doing == "work":
 		effort = float(n.effort.work)

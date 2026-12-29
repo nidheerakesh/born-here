@@ -1,5 +1,7 @@
 # One life, start to end
 
+> Written before the decisions of 29 December. Since then: players do not die or grow old, everyone is born to NPC parents, and a friends' town only moves while somebody is playing. See decisions 21 to 29. The story stays here because its list of gaps became the plan.
+
 A test of the plan. It is one whole life as a player should be able to live it. After each chapter comes what the plan covers.
 
 **M1** is being built now. **M2** and **M3** are in the brief for later. **Missing** means no milestone mentions it, or it is named without saying how it works.

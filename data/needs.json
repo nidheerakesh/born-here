@@ -21,6 +21,7 @@
   "water": {"falls_below": 10.0, "falls_per_day": 52.0, "fills_above": 20.0, "fills_per_day": 220.0}
  },
  "health": {"heal_per_day": 9.0, "food_enough": 40.0, "water_enough": 35.0, "energy_enough": 40.0},
+ "rescue": {"bed": "clinic/bed_1", "minutes": 1440, "bill": 240, "wage_share": 0.5, "health": 25.0, "severity_left": 12.0, "store": 50.0, "needs": {"hunger": 50.0, "thirst": 65.0, "energy": 50.0}},
  "grave": {"below": 30.0, "over": 36.0, "risen": 5.0, "hanging_on": 1.0, "warning_min": 720, "after_faint_min": 60},
  "faint": {"health_below": 18.0, "minutes": 45, "again_after_min": 360, "energy_after": 8.0, "dying_below": 5.0, "dying_loses_per_day": 10.0, "dying_minutes": 180, "dying_again_min": 90, "sip_ml": 60.0, "sooner_per_ml": 0.25},
  "frail": {"child_under": 12, "elder_from": 60, "by": 1.25},

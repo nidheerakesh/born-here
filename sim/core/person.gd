@@ -1,5 +1,6 @@
 class_name Person extends RefCounted
-## One human, player or NPC. There is no difference between them in the rules.
+## One human, player or NPC. The rules are the same for both, but for one thing:
+## a player who would have died is nursed instead (sim/needs/rescue.gd).
 
 var id: int
 var name: String
@@ -42,7 +43,7 @@ func is_child() -> bool:
 
 
 func is_awake() -> bool:
-	return alive and activity.get("verb", "") not in ["sleep", "faint"]
+	return alive and activity.get("verb", "") not in ["sleep", "faint", "nursed"]
 
 
 func to_dict() -> Dictionary:
