@@ -87,8 +87,53 @@ def cutout(name, make, mean):
     mean[name] = [round(float(v), 4) for v in lin(a[..., :3])[k].mean(0)]
     save(f"{TEX}/{name}.png", a)
     _import(f"{TEX}/{name}.png")
-    _tres(name, ['albedo_texture = ExtResource("1")', "transparency = 2", "alpha_scissor_threshold = 0.42", "cull_mode = 2",
-                 "roughness = 0.72", "metallic_specular = 0.3", "backlight_enabled = true", "backlight = Color(0.22, 0.27, 0.10, 1)"], [f"{name}.png"])
+    os.makedirs(MAT, exist_ok=True)
+    with open(os.path.join(MAT, "leaf.gdshader"), "w") as f:
+        f.write(LEAF)
+    with open(os.path.join(MAT, name + ".tres"), "w") as f:
+        f.write(f'''[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://art/export/town/mat/leaf.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/export/town/tex/{name}.png" id="2"]
+
+[resource]
+resource_name = "{name}"
+shader = ExtResource("1")
+shader_parameter/sheet = ExtResource("2")
+shader_parameter/sway = 0.03
+''')
+
+
+LEAF = """shader_type spatial;
+// Leaves and grass: both sides are lit the same way, light shines through, and the wind moves them a little.
+render_mode cull_disabled;
+
+uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic;
+uniform float sway = 0.03;
+uniform float cut = 0.42;
+
+void vertex() {
+	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float high = smoothstep(0.05, 1.5, VERTEX.y);
+	float gust = 0.6 + 0.4 * sin(TIME * 0.5 + at.x * 0.05);
+	VERTEX.x += sin(TIME * 1.7 + at.x * 1.3 + at.y * 2.1) * sway * high * gust;
+	VERTEX.z += cos(TIME * 1.3 + at.z * 1.5 + at.y * 1.7) * sway * high * gust;
+}
+
+void fragment() {
+	vec4 leaf = texture(sheet, UV);
+	if (leaf.a < cut) {
+		discard;
+	}
+	ALBEDO = leaf.rgb * COLOR.rgb;
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
+	ROUGHNESS = 0.75;
+	SPECULAR = 0.25;
+	BACKLIGHT = leaf.rgb * COLOR.rgb * 0.55;
+}
+"""
 
 
 JOBS = {**{k: (surface, f) for k, f in textures.ALL.items()}, "food": (surface, atlases.food), "decor": (surface, atlases.decor),

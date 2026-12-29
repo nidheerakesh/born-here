@@ -35,7 +35,7 @@ def build(_name="home"):
     sleeping(m, ix1, iz0)
     wash(m, ix1, iz1)
     outside(m, out)
-    ends = {k: 34.0 for k in ("in_", "stove", "tap", "bed", "chair", "table", "wardrobe", "counter", "shelf", "lamp")}
+    ends = {**{k: 24.0 for k in ("in_", "stove", "tap", "bed", "chair", "table", "wardrobe", "counter", "shelf", "lamp")}, "in_walls": 36.0}
     m.note(far_from=70.0, ends=ends, probe={"at": [0, 1.25, -.1], "size": [ix1 - ix0 + .1, H + .1, iz1 - iz0 + .1]})
     return m
 

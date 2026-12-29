@@ -287,12 +287,12 @@ def grass():
     r = rng(240)
     soil_c = rgb(96, 82, 58) * (1 + 0.12 * cloud(N, 241, 20, 300, 0.5))[..., None]
     c, h = soil_c.copy(), cloud(N, 242, 3, 40, 1) * 0.002
-    patch = cloud(N, 243, 1, 12, 1.2)
+    patch = cloud(N, 243, 5, 22, .8)
     greens = [rgb(66, 88, 36), rgb(84, 106, 46), rgb(104, 122, 58), rgb(72, 96, 46), rgb(132, 134, 78), rgb(150, 142, 92)]
     for layer in range(3):
         for _ in range(15000):
             x, y = r.random() * N, r.random() * N
-            if patch[int(y), int(x)] < -2.3 + r.random() * 0.8:
+            if patch[int(y), int(x)] < -2.9 + r.random() * 0.6:
                 continue
             k = greens[min(int(r.random() ** 1.5 * 6), 5)] * (0.56 + 0.22 * layer + r.random() * 0.22)
             a = r.random() * np.pi
@@ -301,7 +301,9 @@ def grass():
         x, y, s = r.random() * N, r.random() * N, 2.6 + r.random() * 2
         for q in range(3):
             stamp(c, rgb(88, 116, 56) * (0.8 + r.random() * 0.35), x + np.cos(q * 2.1) * s, y + np.sin(q * 2.1) * s, s, s * 0.85, 0)
-    c = c * (1 + 0.05 * patch)[..., None]
+    c = c * (1 + 0.03 * patch)[..., None]
+    low = np.stack([blur(c[..., k], 60) for k in range(3)], -1)        # evens out the slow changes, or they would show as a grid from afar
+    c = c * (low.mean((0, 1)) / low) ** .85
     return dict(colour=c, height=blur(h, 0.7), rough=0.93 * np.ones((N, N)), size=3.0, deep=0.01)
 
 

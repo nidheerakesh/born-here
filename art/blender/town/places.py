@@ -109,7 +109,7 @@ def clinic(m):
     m.solid((-1.45, .2, zf + .22), (.32, .4, .32), tag="pot"); m.solid((1.55, .2, zf + .22), (.32, .4, .32), tag="pot")
     bench(m, out, (-3.3, 0, zf + .24), 0, 1.5, feet="stone")
     out.box((5.7, .55, zb - .22), (.8, .8, .34), "metal", (190, 192, 188), .012); m.solid((5.7, .5, zb - .20), (.8, 1.0, .36), tag="box")
-    m.note(far_from=70.0, ends={k: 34.0 for k in ("in_", "tap", "bed", "chair", "desk", "cabinet", "counter", "screen", "lamp")},
+    m.note(far_from=70.0, ends={**{k: 24.0 for k in ("in_", "tap", "bed", "chair", "desk", "cabinet", "counter", "screen", "lamp")}, "in_walls": 36.0},
            probe={"at": [0, 1.38, (za + zc) / 2], "size": [ib - ia + .1, H + .1, zc - za + .1], "colour": [.94, .93, .87]})
 
 
@@ -434,6 +434,7 @@ def path_patch(p, pts, w, mat, colour=None, y=.0, seed=0.0):
     def fn(u, v):
         c, d = ctr(v), ctr(min(v + .01, 1)) - ctr(max(v - .01, 0))
         d = d / max(np.linalg.norm(d), 1e-6)
+        c = c + d * .35 * _soft((u * 5 + seed, 3, v * 9)) * (v < .01 or v > .99)          # ragged ends
         s = (u - .5) * w * (1 + .14 * _soft((v * seg.sum() * 1.4 + seed, u, 0)))
         return (c[0] - d[1] * s, y + .012 * (1 - (2 * u - 1) ** 2) - .012, c[1] + d[0] * s)
     p.grid(fn, 6, n, mat, colour, uv=lambda u, v: (fn(u, v)[0] / SIZE[mat], fn(u, v)[2] / SIZE[mat]), flip=True)
@@ -466,7 +467,7 @@ def farm(m):
     m.info["points"].update({"well_front": [-11, 0, 1.3], "crop_store": [-12, 0, -3]})
 
 
-def well(m, at, name="well"):
+def well(m, at, name="well", hood=(128, 104, 84)):
     """Stone ring, two posts, a shingled hood, a windlass with rope and bucket."""
     w = m.part(name, at)
     w.push(at)
@@ -488,8 +489,8 @@ def well(m, at, name="well"):
         w.tube([(s * .70, 1.78, 0), (s * .70, 2.12, .34)], .025, "wood", (134, 108, 82), n=5); w.tube([(s * .70, 1.78, 0), (s * .70, 2.12, -.34)], .025, "wood", (134, 108, 82), n=5)
         w.box((s * .70, 2.13, 0), (.08, .09, 1.0), "wood", (134, 108, 82), .006)
     from shell import roof_side, ridge
-    roof_side(w, (-1.0, 2.10, .62), (1.0, 2.10, .62), (1.0, 2.55, 0), (-1.0, 2.55, 0), "roof", (128, 104, 84), thick=.04, sag=.01, nu=4)
-    roof_side(w, (1.0, 2.10, -.62), (-1.0, 2.10, -.62), (-1.0, 2.55, 0), (1.0, 2.55, 0), "roof", (128, 104, 84), thick=.04, sag=.01, nu=4)
+    roof_side(w, (-1.0, 2.10, .62), (1.0, 2.10, .62), (1.0, 2.55, 0), (-1.0, 2.55, 0), "roof", hood, thick=.04, sag=.01, nu=4)
+    roof_side(w, (1.0, 2.10, -.62), (-1.0, 2.10, -.62), (-1.0, 2.55, 0), (1.0, 2.55, 0), "roof", hood, thick=.04, sag=.01, nu=4)
     ridge(w, (-1.02, 2.58, 0), (1.02, 2.58, 0), (116, 92, 74), .07, .5, "wood")
     w.pop()
     x, y, z = at
@@ -767,7 +768,7 @@ def pads(m, q, edge):
 
 def green(m):
     """A patch of common ground: worn grass, two plain goals, two benches. Its big tree is placed with the others."""
-    from ground_paint import turf
+    from ground import turf
     turf(m.part("turf", shade=False), -12, 12, -10, 10)
     for n, s in ((1, -1), (2, 1)):
         goal(m, n, (s * 9.6, 0, 2.2), 90 * -s)
@@ -812,7 +813,7 @@ def goal(m, n, at, yaw):
 
 def cemetery(m):
     """A quiet walled lawn. Headstones and mounds are separate props, set out by scatter.json."""
-    from ground_paint import turf
+    from ground import turf
     x1, zf, zb, h = 7.7, 6.75, -6.75, .85
     s = m.part("wall")
     q = s.rng

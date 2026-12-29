@@ -1,15 +1,10 @@
-[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
 
-[ext_resource type="Texture2D" path="res://art/export/town/tex/plants.png" id="1"]
+[ext_resource type="Shader" path="res://art/export/town/mat/leaf.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/export/town/tex/plants.png" id="2"]
 
 [resource]
 resource_name = "plants"
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("1")
-transparency = 2
-alpha_scissor_threshold = 0.42
-cull_mode = 2
-roughness = 0.72
-metallic_specular = 0.3
-backlight_enabled = true
-backlight = Color(0.22, 0.27, 0.10, 1)
+shader = ExtResource("1")
+shader_parameter/sheet = ExtResource("2")
+shader_parameter/sway = 0.03

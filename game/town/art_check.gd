@@ -95,9 +95,11 @@ func _place(n: String, at: Vector3) -> Node3D:
 func _many(n: String, spots: Array) -> void:
 	var src: Node = (load(DIR + _book[n].file) as PackedScene).instantiate()
 	var mesh: MeshInstance3D = src.find_children("*", "MeshInstance3D", true, false)[0]
+	var wood: bool = n.begins_with("wood_")       # trees on the hills: seen from afar, so big groups
+	var step: float = 120.0 if wood else 16.0
 	var cells: Dictionary = {}
 	for t: Array in spots:
-		var key: Vector2i = Vector2i(floori(t[0] / 16.0), floori(t[2] / 16.0))
+		var key: Vector2i = Vector2i(floori(t[0] / step), floori(t[2] / step))
 		if not cells.has(key):
 			cells[key] = []
 		cells[key].append(t)
@@ -112,7 +114,7 @@ func _many(n: String, spots: Array) -> void:
 		var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		node.multimesh = mm
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.visibility_range_end = 38.0
+		node.visibility_range_end = 0.0 if wood else 38.0
 		add_child(node)
 	src.free()
 

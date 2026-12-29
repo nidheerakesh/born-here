@@ -15,7 +15,7 @@ import glb          # noqa: E402
 import materials    # noqa: E402
 from paths import OUT   # noqa: E402
 
-MODULES = ["home", "props", "food", "market", "houses", "places"]      # each has NAMES and build(name)
+MODULES = ["home", "props", "food", "market", "houses", "places", "trees", "street", "ground"]      # each has NAMES and build(name)
 
 
 def main(args):
@@ -40,6 +40,9 @@ def main(args):
                 p = os.path.join(OUT, "vessels.json")
                 old = json.load(open(p)) if os.path.exists(p) else {}
                 json.dump(dict(sorted({**old, **sizes}.items())), open(p, "w"), indent=1)
+
+    if not args or "layout" in args:
+        importlib.import_module("layout").write()
 
 
 if __name__ == "__main__":

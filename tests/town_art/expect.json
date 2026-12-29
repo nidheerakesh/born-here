@@ -1,0 +1,31 @@
+{
+ "budget": {
+  "home": 46000, "house": 38000, "clinic": 34000, "market": 38000, "tea_stall": 30000, "farm": 42000, "pond": 12000, "green": 6000, "cemetery": 10000, "ground": 26000,
+  "tree": 10000, "tree_far": 800, "far": 800, "prop": 3100, "food": 2100, "street": 3000, "total_mb": 80, "materials": 28
+ },
+ "bigger": {"public_well": 4300},
+ "place_parts": {
+  "home": ["stove", "stove_knob_1", "stove_knob_2", "stove_knob_3", "stove_knob_4", "stove_flame_1", "stove_flame_2", "stove_flame_3", "stove_flame_4", "tap", "door", "table", "bed_1", "bed_2", "home_far"],
+  "house_1": ["stove", "tap", "door", "bed_1", "bed_2", "bed_3", "house_1_far"],
+  "house_2": ["stove", "tap", "door", "bed_1", "bed_2", "bed_3", "house_2_far"],
+  "house_3": ["stove", "tap", "door", "bed_1", "bed_2", "bed_3", "house_3_far"],
+  "house_4": ["stove", "tap", "door", "bed_1", "bed_2", "bed_3", "house_4_far"],
+  "clinic": ["door", "desk", "bed_1", "tap", "cabinet", "waiting_bench_1", "clinic_far"],
+  "market": ["stall_1", "stall_2", "stall_3", "market_far"],
+  "tea_stall": ["stove", "counter", "tap", "tea_stall_far"],
+  "farm": ["field_1", "field_1_young", "field_1_grown", "field_2", "field_2_young", "field_2_grown", "well", "well_crank", "well_bucket", "gate", "shed_door"],
+  "pond": ["pond_water", "jetty", "bench_1", "plants", "pads"],
+  "green": ["goal_1", "goal_2", "bench_1", "bench_2"],
+  "cemetery": ["gate_1", "gate_2", "bench_1"]
+ },
+ "prop_parts": {"lamp": ["lamp_light", "lamp_glass", "lamp_omni"], "pot": ["lid"], "steam": ["lid", "tray"], "public_well": ["well_crank", "well_bucket"], "bin": ["bin_lid"], "ground": ["grass", "road", "puddles"]},
+ "above_place": 1.9,
+ "open_front": {"market": 0.62},
+ "fixture_words": {"stove": ["stove"], "counter": ["counter"], "tap": ["tap", "well"], "bed": ["bed"], "desk": ["desk"], "stall": ["stall"], "field": ["field"], "seat": ["bench"], "water": ["jetty", "bed"]},
+ "longest_side": {
+  "pot": [0.2, 0.4], "pan": [0.3, 0.6], "bowl": [0.12, 0.24], "plate": [0.2, 0.3], "board": [0.28, 0.5], "knife": [0.2, 0.4], "ladle": [0.24, 0.42], "spoon": [0.14, 0.24], "cup": [0.08, 0.15], "kettle": [0.18, 0.36],
+  "basket": [0.3, 0.6], "bottle": [0.2, 0.36], "crate": [0.4, 0.7], "hoe": [1.2, 1.8], "broom": [1.1, 1.7], "bucket": [0.24, 0.5], "clipboard": [0.28, 0.4], "ball": [0.2, 0.24], "stool": [0.35, 0.6], "guitar": [0.9, 1.1],
+  "fishing_rod": [1.5, 3.2], "lamp": [3.2, 4.2], "bench": [1.4, 2.0], "headstone_1": [0.5, 1.2], "headstone_2": [0.5, 1.2], "headstone_3": [0.5, 1.2], "grave_mound": [1.7, 2.4],
+  "tree_oak": [6, 13], "tree_birch": [6, 13], "tree_pine": [6, 13], "tree_willow": [6, 13], "tree_apple": [3, 7], "tree_poplar": [8, 14]
+ }
+}

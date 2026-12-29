@@ -46,7 +46,7 @@ def build(name):
     {"house_1": one, "house_2": two, "house_3": three, "house_4": four}[name](m, m.part("in_living"), out, za, zc)
     far = far_shell(m, [(w, s["out"][0], s["out"][1]) for w in ends], slopes)
     chimney(out, far, s, name)
-    m.note(far_from=65.0, ends={k: 30.0 for k in ("in_", "stove", "tap", "bed", "chair", "table", "wardrobe", "counter", "shelf", "lamp")},
+    m.note(far_from=65.0, ends={**{k: 22.0 for k in ("in_", "stove", "tap", "bed", "chair", "table", "wardrobe", "counter", "shelf", "lamp")}, "in_walls": 34.0},
            probe={"at": [0, 1.25, (za + zc) / 2], "size": [X1 - X0 - 2 * T + .1, H + .1, zc - za + .1]})
     return m
 

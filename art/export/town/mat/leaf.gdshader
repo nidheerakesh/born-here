@@ -1,0 +1,29 @@
+shader_type spatial;
+// Leaves and grass: both sides are lit the same way, light shines through, and the wind moves them a little.
+render_mode cull_disabled;
+
+uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic;
+uniform float sway = 0.03;
+uniform float cut = 0.42;
+
+void vertex() {
+	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float high = smoothstep(0.05, 1.5, VERTEX.y);
+	float gust = 0.6 + 0.4 * sin(TIME * 0.5 + at.x * 0.05);
+	VERTEX.x += sin(TIME * 1.7 + at.x * 1.3 + at.y * 2.1) * sway * high * gust;
+	VERTEX.z += cos(TIME * 1.3 + at.z * 1.5 + at.y * 1.7) * sway * high * gust;
+}
+
+void fragment() {
+	vec4 leaf = texture(sheet, UV);
+	if (leaf.a < cut) {
+		discard;
+	}
+	ALBEDO = leaf.rgb * COLOR.rgb;
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
+	ROUGHNESS = 0.75;
+	SPECULAR = 0.25;
+	BACKLIGHT = leaf.rgb * COLOR.rgb * 0.55;
+}
