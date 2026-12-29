@@ -79,12 +79,14 @@ export class Actor {
   private faces: THREE.Mesh[] = [];
   private t = Math.random() * 3;
   smile = 0.15;
+  /** How strongly the face shows what it feels. */
+  faceGain = 1;
   talking = false;
   /** Turn the head towards this point. */
   look: THREE.Vector3 | null = null;
   private lookAmount = 0;
 
-  constructor(public id: string, gltf: GLTF, private clips: Map<string, THREE.AnimationClip>, tex: Tex, clipHips: number, seed: number) {
+  constructor(public id: string, gltf: GLTF, public clips: Map<string, THREE.AnimationClip>, tex: Tex, clipHips: number, seed: number) {
     const l = LOOKS[id], root = gltf.scene;
     this.t = seed * 1.37;
     const skin = skinMat(l, tex);
@@ -175,9 +177,9 @@ export class Actor {
     for (const f of this.faces) {
       const d = f.morphTargetDictionary!, w = f.morphTargetInfluences!;
       if (d.blink !== undefined) w[d.blink] = this.now === "sleep" ? 1 : blink;
-      if (d.smile !== undefined) w[d.smile] = Math.max(0, this.smile);
-      if (d.sad !== undefined) w[d.sad] = Math.max(0, -this.smile);
-      if (d.open !== undefined) w[d.open] = this.talking ? 0.12 + 0.16 * Math.abs(Math.sin(this.t * 8.3) * Math.sin(this.t * 3.1)) : 0;
+      if (d.smile !== undefined) w[d.smile] = Math.max(0, this.smile * this.faceGain);
+      if (d.sad !== undefined) w[d.sad] = Math.max(0, -this.smile * this.faceGain);
+      if (d.open !== undefined) w[d.open] = this.talking ? this.faceGain * 0.12 + this.faceGain * 0.16 * Math.abs(Math.sin(this.t * 8.3) * Math.sin(this.t * 3.1)) : 0;
     }
     const head = this.bones.head;
     this.lookAmount = THREE.MathUtils.damp(this.lookAmount, this.look ? 1 : 0, 4, dt);
