@@ -23,7 +23,7 @@ static func options(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, all: Array
 			continue
 		if o.needs.thirst < (60.0 if weak else 35.0) and NpcHome.empty_vessel(sim, p, ["bowl", "plate"]) != null and NpcMind.ready(sim, m, "water_%d" % o.id):
 			all.append({"do": "water", "who": o.id, "score": (88.0 if weak else 62.0) - (25.0 if working else 0.0)})
-		if o.needs.hunger < float(_d.feed_below) and o.activity.get("verb", "") != "faint" and NpcMind.ready(sim, m, "feed_%d" % o.id) and NpcHome.meal(n, sim, p, true) != null:
+		if o.needs.hunger < float(_d.feed_below) and o.activity.get("verb", "") != "faint" and NpcMind.ready(sim, m, "feed_%d" % o.id) and NpcHome.meal_seen(n, sim, p, true) != null:
 			all.append({"do": "feed", "who": o.id, "score": (86.0 if weak else 68.0) - (20.0 if working else 0.0)})
 
 

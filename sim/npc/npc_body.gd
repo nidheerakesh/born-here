@@ -10,7 +10,7 @@ static func options(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, all: Array
 	var energy: float = p.needs.energy
 	var ill: float = NpcMind.illness(p)
 	# Bed
-	if now >= float(m.bed_at):
+	if now >= float(m.bed_at) and energy < float(_d.day.wide_awake):
 		all.append({"do": "sleep", "score": 72.0 + minf((now - float(m.bed_at)) / 6.0, 22.0)})
 	elif energy < float(_d.day.nap_below):
 		all.append({"do": "sleep", "score": 96.0 - energy})

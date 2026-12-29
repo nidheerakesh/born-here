@@ -7,16 +7,19 @@ static var _d: Dictionary = Data.dict("npc").needs.eat
 static func options(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, all: Array[Dictionary]) -> void:
 	var hunger: float = p.needs.hunger
 	var ill: bool = NpcMind.illness(p) >= float(Data.dict("npc").care.rest_from)
+	if p.place == p.home and hunger < 92.0 and p.activity.is_empty() and NpcMind.ready(sim, m, "scraps"):
+		if NpcHome.scraps(sim, p) != null:
+			all.append({"do": "scraps", "score": 46.0})
+		else:
+			NpcMind.cool(sim, m, "scraps", 60.0)
 	var limit: float = float(_d.ill) if ill else float(_d.meal) if meal_time(sim) else float(_d.soon)
-	if hunger >= limit:
+	if hunger >= limit or p.activity.get("verb", "") == "work" and hunger > 35.0 and not NpcWork.on_break(sim, p):
 		return
 	var score: float = 57.0 + (limit - hunger) * 0.35
 	if hunger < float(_d.must):
 		score = 96.0 - hunger * 0.2
-	if p.activity.get("verb", "") == "work" and hunger > 35.0 and not NpcWork.on_break(sim, p):
-		score = 40.0
 	# At home, or on the way there anyway.
-	var pot: Item = NpcHome.meal(n, sim, p, ill)
+	var pot: Item = NpcHome.meal_seen(n, sim, p, ill)
 	if pot != null:
 		all.append({"do": "eat", "from": "pot", "score": score + 6.0})
 		return
@@ -63,7 +66,10 @@ static func eat(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary)
 		return true
 	var f: Dictionary = sim.system(&"cooking").call("facts", sim, pot)
 	var want: float = minf(float(_d.want_kcal), maxf((100.0 - float(p.needs.hunger)) * 14.0, 150.0))
-	var r: Dictionary = sim.submit(p.id, &"cook", {"op": "pour", "vessel": pot.id, "into": bowl.id, "share": clampf(want / f.kcal, 0.05, 1.0)})
+	var share: float = clampf(want / f.kcal, 0.05, 1.0)
+	if f.kcal * (1.0 - share) < float(Data.dict("npc").home.scraps_kcal):
+		share = 1.0  # not worth leaving
+	var r: Dictionary = sim.submit(p.id, &"cook", {"op": "pour", "vessel": pot.id, "into": bowl.id, "share": share})
 	if not r.ok:
 		NpcMind.cool(sim, m, "eat", 20.0)
 		return false
@@ -134,6 +140,23 @@ static func put_back(sim: Sim, p: Person, m: Dictionary) -> bool:
 static func drop_things(sim: Sim, p: Person, _m: Dictionary) -> void:
 	for i: Item in sim.carried(p.id, "hands"):
 		sim.submit(p.id, &"put", {"item": i.id})
+
+
+## Finishing what is left in a pot or a bowl, so it can be used again.
+static func scraps(sim: Sim, p: Person, m: Dictionary) -> bool:
+	var i: Item = NpcHome.scraps(sim, p)
+	if i == null:
+		return put_back(sim, p, m)
+	if i.where.in != "person" and not NpcWalk.reach(sim, p, sim.item_pos(i)):
+		return true
+	if sim.system(&"cooking").call("facts", sim, i).temp_c > float(_d.cool_c):
+		NpcMind.wait(sim, m, 2.0)
+		return true
+	if not sim.submit(p.id, &"eat", {"item": i.id, "share": 1.0}).ok:
+		NpcMind.cool(sim, m, "scraps", 200.0)
+		return false
+	NpcMind.wait(sim, m, 1.0)
+	return true
 
 
 static func _bite(sim: Sim, p: Person, m: Dictionary, t: Dictionary) -> bool:

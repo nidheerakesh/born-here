@@ -26,6 +26,8 @@ var driven: Dictionary = {}
 var playing: Dictionary = {}
 ## Visits with food to somebody ill: {id: [times]}.
 var brought: Dictionary = {}
+## Scratch for one moment of choosing. Never saved.
+var seen: Dictionary = {}
 var ai: NpcAi = NpcAi.new()
 
 var _slots: Array[Array] = []

@@ -371,7 +371,7 @@ static func invite(n: NpcSystem, sim: Sim, p: Person, kind: String, place: Strin
 	for o: Person in sim.living():
 		if o != p and o.is_awake() and o.place == p.place and sim.near(p, o.pos, float(_d.meet_m) + 2.0) and NpcMemory.warmth(p, o.id) > 5.0:
 			near.append(o)
-	if near.is_empty() or place == p.place:
+	if near.is_empty() or place == p.place or place == p.home:
 		return
 	speak(sim, p, NpcWords.pick(n, sim, p, "invite", {"you": near[0].name, "place": NpcWords.place_name(place), "thing": Data.dict("lines").doing[kind]}), near[0].id)
 	for o: Person in near:

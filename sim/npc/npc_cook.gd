@@ -23,7 +23,7 @@ static func options(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, all: Array
 	var time: bool = evening or sim.clock.between(6.0, 8.5) or sim.clock.between(11.0, 13.5)
 	if hungry < 0.4 or not (time or ill or float(p.needs.hunger) < 35.0) or sim.clock.t > float(m.bed_at) - 45.0 and float(p.needs.hunger) > 25.0:
 		return
-	if NpcHome.meal(n, sim, p) != null:
+	if NpcHome.meal_seen(n, sim, p) != null:
 		return
 	var score: float = 54.0 + minf(hungry * 5.0, 14.0) + (6.0 if evening else 0.0) + (12.0 if ill else 0.0)
 	all.append({"do": "cook", "score": score + NpcMind.noise(sim) * 0.5})
@@ -73,13 +73,14 @@ static func _decide(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Diction
 		ill = ill or NpcMind.illness(o) >= float(_all.care.ill_from)
 	var hurry: bool = sim.clock.hour() < 10.0
 	var serves: int = clampi(heads if hurry and not ill else heads * 2, 2, int(_all.home.serves_most))
+	serves = maxi(serves, heads)
 	var best: String = ""
 	var most: float = 0.0
 	for name: String in _all.recipes:
 		var r: Dictionary = _all.recipes[name]
 		if have.get(r["in"], 0.0) < 1.0 or NpcHome.empty_vessel(sim, p, [r["in"]]) == null:
 			continue
-		var can: int = _serves(r, have, serves)
+		var can: int = _serves(r, have, mini(serves, int(r.get("serves_most", serves))))
 		if can < 1:
 			continue
 		var worth: float = 10.0 + sim.rng.randf_range(0.0, 6.0) + float(r.get("treat", 0)) * 2.0 - (serves - can) * 2.5

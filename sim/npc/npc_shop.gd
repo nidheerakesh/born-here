@@ -82,14 +82,13 @@ static func _loose_load(sim: Sim, p: Person) -> float:
 static func shop(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary) -> bool:
 	if not t.has("list"):
 		t.list = NpcHome.wants(sim, p)
-		if p.place != "market":
-			n.home_of(p.home).shop = {"by": p.id, "until": sim.clock.t + 100.0}
+		n.home_of(p.home).shop = {"by": p.id, "until": sim.clock.t + 100.0}
 		_add_treats(sim, p, t.list)
 		if t.get("hungry", false):
 			t.list = {"banana": 300.0}.merged(t.list)
 		t.stalls = _stalls_for(sim, t.list)
 	if t.stalls.is_empty():
-		n.home_of(p.home).shop = {}
+		n.home_of(p.home).shop = {"by": p.id, "until": sim.clock.t + 60.0}  # until it is on the shelf
 		NpcMind.cool(sim, m, "shop", 200.0)
 		if t.get("hungry", false):
 			NpcMind.cool(sim, m, "eat", 0.0)

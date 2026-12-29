@@ -1,12 +1,12 @@
 {
- "recheck_min": 10,
+ "recheck_min": 12,
  "switch_by": 18,
  "noise": 7,
  "stand_m": 1.1,
  "elbow_m": 0.8,
  "public_taps": ["tea_stall/tap", "clinic/tap", "farm/well"],
 
- "day": {"bed": 22.0, "late_bed_h": 1.7, "wake": 6.6, "late_wake_h": 1.8, "jitter_h": 0.6, "sleep_h": 8.0, "morning_h": 1.0, "late_slack_h": 0.45, "off_every": 7, "work_early_h": 0.25, "late_work_h": 0.7, "nap_below": 22, "up_from": 55},
+ "day": {"bed": 22.0, "late_bed_h": 1.7, "wake": 6.6, "late_wake_h": 1.8, "jitter_h": 0.6, "sleep_h": 8.0, "morning_h": 1.0, "late_slack_h": 0.45, "off_every": 7, "work_early_h": 0.25, "late_work_h": 0.7, "nap_below": 22, "up_from": 55, "wide_awake": 88, "early_most_min": 150},
 
  "needs": {
   "drink": {"must": 22, "soon": 45, "handy": 78, "until": 88},
@@ -15,7 +15,7 @@
  },
 
  "home": {
-  "days": 3, "low": 0.4, "claim_min": 150, "clean_safe": 80, "taste_least": 22, "same_dish_h": 40, "serves_most": 5, "bowl_ml": 560,
+  "days": 3, "low": 0.4, "claim_min": 150, "scraps_kcal": 110, "clean_safe": 80, "taste_least": 22, "same_dish_h": 40, "serves_most": 5, "bowl_ml": 560,
   "keep": {"rice": 480, "lentils": 170, "potato": 480, "onion": 240, "tomato": 210, "oil": 50, "salt": 25, "turmeric": 5, "chilli": 4, "garlic": 30, "egg": 200, "flour": 170, "milk": 200, "banana": 200, "sugar": 45},
   "must": ["rice", "oil", "salt", "potato", "onion"],
   "treats": {"fish": 200, "chicken": 250, "choc": 50, "coconut": 400, "ginger": 30},
@@ -37,7 +37,7 @@
   "fish curry": {"in": "pot", "water": 150, "heat": 2, "add": {"fish": 150, "potato": 180, "onion": 50, "tomato": 60, "garlic": 5, "oil": 14, "salt": 4, "turmeric": 1, "chilli": 1}, "cut": ["fish", "potato", "onion", "tomato"], "treat": 3},
   "rice pudding": {"in": "pot", "water": 120, "heat": 1, "add": {"rice": 60, "milk": 260, "sugar": 25}, "treat": 1},
   "omelette": {"in": "pan", "water": 0, "heat": 1, "add": {"egg": 150, "onion": 30, "oil": 8, "salt": 1.5}, "cut": ["onion"], "quick": true},
-  "pancakes": {"in": "pan", "water": 0, "heat": 1, "add": {"flour": 80, "egg": 50, "milk": 120, "sugar": 8, "oil": 8}, "quick": true}
+  "pancakes": {"in": "pan", "water": 0, "heat": 1, "add": {"flour": 80, "egg": 50, "milk": 120, "sugar": 8, "oil": 8}, "quick": true, "serves_most": 2}
  },
  "cook": {"done": 0.95, "stir_min": 4, "most_min": 70, "too_ill": 25, "forgets": 0.04, "forgets_min": 14, "dry_ml": 8, "top_up_ml": 150},
 

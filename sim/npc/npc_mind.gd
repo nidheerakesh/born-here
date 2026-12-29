@@ -25,6 +25,8 @@ static func think(n: NpcSystem, sim: Sim, p: Person) -> void:
 		"sleep":
 			NpcBody.asleep(n, sim, p, m)
 			return
+	if now > float(m.wake_at) - float(_d.day.early_most_min) and now < float(m.wake_at) and float(p.needs.energy) > 98.0:
+		m.wake_at = now  # slept out, so the day begins early
 	if int(m.day) < 0 or now > float(m.wake_at) + 60.0 and int(m.day) != sim.clock.day() and sim.clock.hour() > 4.0:
 		plan_day(n, sim, p, m)
 	if not p.path.is_empty():
@@ -52,6 +54,7 @@ static func _go_on(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictiona
 		"drink": return NpcBody.drink(n, sim, p, m, t)
 		"wash": return NpcBody.wash(n, sim, p, m, t)
 		"eat": return NpcMeal.eat(n, sim, p, m, t)
+		"scraps": return NpcMeal.scraps(sim, p, m)
 		"cook": return NpcCook.cook(n, sim, p, m, t)
 		"stove": return NpcCook.stove_off(n, sim, p, m, t)
 		"shop": return NpcShop.shop(n, sim, p, m, t)
@@ -142,17 +145,24 @@ static func _look_up(n: NpcSystem, sim: Sim, p: Person, m: Dictionary) -> void:
 	var busy: Dictionary = m.task
 	if busy.get("do", "") in ["cook", "stow", "funeral", "stove", "escort", "along"]:
 		return
-	var best: Dictionary = choose(n, sim, p, m)
+	var all: Array[Dictionary] = _options(n, sim, p, m)
+	var best: Dictionary = _best(sim, m, all)
+	if busy.get("do", "") == "work":  # how much it matters changes through the shift
+		busy.score = 0.0
+		for o: Dictionary in all:
+			if o.do == "work":
+				busy.score = float(o.score)
 	if busy.is_empty() or best.do != busy.do and float(best.score) > float(busy.score) + float(_d.switch_by):
 		if busy.get("do", "") == "eat" and p.activity.is_empty() and NpcMeal.holds_food(sim, p) != null:
 			return  # nobody walks off with a full bowl
 		m.task = best
 		m.task.since = sim.clock.t
-	elif best.do == busy.do:
+	elif best.do == busy.do and busy.do != "work":
 		busy.score = maxf(float(best.score), float(busy.score))
 
 
-static func choose(n: NpcSystem, sim: Sim, p: Person, m: Dictionary) -> Dictionary:
+static func _options(n: NpcSystem, sim: Sim, p: Person, m: Dictionary) -> Array[Dictionary]:
+	n.seen.clear()
 	var all: Array[Dictionary] = [{"do": "home", "score": 8.0}]
 	NpcBody.options(n, sim, p, m, all)
 	NpcMeal.options(n, sim, p, m, all)
@@ -165,6 +175,10 @@ static func choose(n: NpcSystem, sim: Sim, p: Person, m: Dictionary) -> Dictiona
 		NpcVisit.options(n, sim, p, m, all)
 		if p.activity.get("verb", "") != "work":
 			NpcFun.options(n, sim, p, m, all)
+	return all
+
+
+static func _best(sim: Sim, m: Dictionary, all: Array[Dictionary]) -> Dictionary:
 	var best: Dictionary = all[0]
 	for o: Dictionary in all:
 		if not ready(sim, m, o.do):

@@ -75,7 +75,20 @@ static func has_food(i: Item) -> bool:
 	if not i.state.has("vessel"):
 		return false
 	var v: Dictionary = i.state.vessel
-	return not v.items.is_empty() or v.milk > 1.0 or v.oil > 1.0
+	if v.items.is_empty():
+		return v.milk > 1.0 or v.oil > 1.0
+	return KitchenRules.mass(v) - float(v.water) > 3.0
+
+
+## The last spoonfuls in a pot or bowl: too little for a meal, but good, and in the way.
+static func scraps(sim: Sim, p: Person) -> Item:
+	var most: float = float(Data.dict("npc").home.scraps_kcal)
+	for i: Item in things(sim, p):
+		if has_food(i) and (i.where.in != "person" or i.where.id == p.id):
+			var f: Dictionary = sim.system(&"cooking").call("facts", sim, i)
+			if not f.is_empty() and f.kcal < most and f.safe >= float(Data.dict("npc").home.clean_safe):
+				return i
+	return null
 
 
 ## An empty pot, bowl or board of the household.
@@ -105,11 +118,18 @@ static func meal(n: NpcSystem, sim: Sim, p: Person, gentle: bool = false) -> Ite
 	return best
 
 
+## The same, worked out once for everything they weigh up in one moment.
+static func meal_seen(n: NpcSystem, sim: Sim, p: Person, gentle: bool = false) -> Item:
+	if not n.seen.has(gentle):
+		n.seen[gentle] = meal(n, sim, p, gentle)
+	return n.seen[gentle]
+
+
 ## 0 when it is no meal: raw, spoiled, burnt or only a spoonful.
 static func worth_eating(sim: Sim, i: Item, starving: bool) -> float:
 	var d: Dictionary = Data.dict("npc").home
 	var f: Dictionary = sim.system(&"cooking").call("facts", sim, i)
-	if f.is_empty() or f.kcal < 60.0 or f.safe < float(d.clean_safe) or f.taste < float(d.taste_least) and not starving:
+	if f.is_empty() or f.kcal < float(d.scraps_kcal) or f.safe < float(d.clean_safe) or f.taste < float(d.taste_least) and not starving:
 		return 0.0
 	for k: String in f.raw:
 		if f.raw[k] < 0.8:
@@ -163,6 +183,9 @@ static func wants(sim: Sim, p: Person) -> Dictionary:
 		var lack: float = full - float(have.get(kind, 0.0))
 		if lack > full * 0.3:
 			out[kind] = maxf(lack, float(Data.dict("items")[kind].get("piece_g", 1.0)))
+	for i: Item in things(sim, p):  # a pot nobody would eat from is no use
+		if d.tools.has(i.kind) and has_food(i) and worth_eating(sim, i, true) <= 0.0 and sim.system(&"cooking").call("facts", sim, i).get("kcal", 0.0) >= float(d.scraps_kcal):
+			have[i.kind] = float(have[i.kind]) - 1.0
 	for kind: String in d.tools:
 		var lack: float = float(d.tools[kind]) - float(have.get(kind, 0.0))
 		if lack > 0.0:
