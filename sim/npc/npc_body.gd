@@ -94,14 +94,16 @@ static func wake(n: NpcSystem, sim: Sim, p: Person, m: Dictionary) -> void:
 
 
 ## Ill people stay in bed and get up for water, food and the clinic.
-static func rest(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, _t: Dictionary) -> bool:
+static func rest(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary) -> bool:
 	if p.place != p.home:
 		NpcWalk.reach(sim, p, sim.map.centre(p.home))
 		return true
 	if float(p.needs.energy) < 88.0:
 		return _lie_down(sim, p, m)
-	var bed: String = NpcHome.bed_of(sim, p)
-	if bed != "" and not NpcWalk.go(sim, p, _bedside(sim, bed)):
+	if sim.clock.t > float(t.get("until", 0.0)):  # slept out, but too weak to go anywhere
+		t.spot = NpcWalk.wander_spot(sim, p, p.home)
+		t.until = sim.clock.t + sim.rng.randf_range(30.0, 80.0)
+	if not NpcWalk.go(sim, p, t.spot):
 		return true
 	if sim.rng.randf() < 0.12:
 		NpcTalk.murmur(n, sim, p, "ill.moan")

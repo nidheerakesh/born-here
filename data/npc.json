@@ -1,5 +1,5 @@
 {
- "recheck_min": 12,
+ "recheck_min": 15,
  "switch_by": 18,
  "noise": 7,
  "stand_m": 1.1,
@@ -41,7 +41,7 @@
  },
  "cook": {"done": 0.95, "stir_min": 4, "most_min": 70, "too_ill": 25, "forgets": 0.04, "forgets_min": 14, "dry_ml": 8, "top_up_ml": 150},
 
- "money": {"keep": 90, "thrift_keep": 500, "goal_share": 0.25, "treat_share": 0.2, "cafe_most": 45, "cafe_least": 18, "needs_job_below": 700},
+ "money": {"hold_share": 0.85, "keep": 150, "thrift_keep": 500, "goal_share": 0.25, "treat_share": 0.2, "cafe_most": 45, "cafe_least": 18, "needs_job_below": 700},
 
  "work": {"break_after_h": 3.0, "break_from": 11.2, "break_to": 14.2, "stretch_min": [70, 150], "refuse_m": 9, "refuse_min": 12, "refuse_feeling": -12},
 

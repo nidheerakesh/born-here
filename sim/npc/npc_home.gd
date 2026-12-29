@@ -64,6 +64,12 @@ static func stock(sim: Sim, p: Person) -> Dictionary:
 	return out
 
 
+static func stock_seen(n: NpcSystem, sim: Sim, p: Person) -> Dictionary:
+	if not n.seen.has("stock"):
+		n.seen["stock"] = stock(sim, p)
+	return n.seen["stock"]
+
+
 static func find(sim: Sim, p: Person, kind: String) -> Item:
 	for i: Item in things(sim, p):
 		if i.kind == kind and not i.state.get("spoiled", false):
@@ -194,10 +200,9 @@ static func wants(sim: Sim, p: Person) -> Dictionary:
 
 
 ## True when something the kitchen cannot do without is running out.
-static func is_low(sim: Sim, p: Person) -> bool:
+static func is_low(sim: Sim, p: Person, have: Dictionary) -> bool:
 	var d: Dictionary = Data.dict("npc").home
 	var heads: int = members(sim, p.home).size()
-	var have: Dictionary = stock(sim, p)
 	for kind: String in d.must:
 		if float(have.get(kind, 0.0)) < float(d.keep[kind]) * heads * float(d.low):
 			return true

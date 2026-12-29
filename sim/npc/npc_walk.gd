@@ -10,6 +10,10 @@ static func go(sim: Sim, p: Person, pos: Vector3) -> bool:
 	if not p.path.is_empty():
 		return false
 	var place: String = sim.map.place_at(pos)
+	if p.is_player and p.place == place and not _free(sim, p, pos):
+		if sim.near(p, pos, 1.3) and _free(sim, p, p.pos):
+			return true  # somebody was faster, so they stay beside it
+		pos = spot(sim, p, pos)
 	if p.is_player and p.place != place:
 		sim.submit(p.id, &"move_to", {"place": place})  # a player with a position would go straight through walls
 	else:

@@ -65,7 +65,7 @@ func step(sim: Sim, game_min: float) -> void:
 		NpcTalk.answer(self, sim)
 	if not chats.is_empty():
 		NpcTalk.go_on(self, sim)
-	if not playing.is_empty():
+	if not playing.is_empty() and end / 10 != from / 10:
 		NpcFun.pass_time(self, sim)
 	if ai.on:
 		ai.poll(self, sim)

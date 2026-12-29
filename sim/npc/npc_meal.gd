@@ -54,9 +54,12 @@ static func eat(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary)
 	var bowl: Item = holds_food(sim, p)
 	if bowl != null:
 		return _spoon(sim, p, m, t, bowl)
-	var pot: Item = NpcHome.meal(n, sim, p)
+	var pot: Item = sim.item(int(t.get("pot", 0)))
 	if pot == null:
-		return false
+		pot = NpcHome.meal(n, sim, p)
+		if pot == null:
+			return false
+		t.pot = pot.id
 	bowl = take_bowl(sim, p, m)
 	if bowl == null:
 		if NpcHome.empty_vessel(sim, p, ["bowl", "plate"]) != null:
@@ -65,6 +68,9 @@ static func eat(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary)
 	if not NpcWalk.reach(sim, p, sim.item_pos(pot)):
 		return true
 	var f: Dictionary = sim.system(&"cooking").call("facts", sim, pot)
+	if f.is_empty():
+		t.erase("pot")  # somebody took the last of it
+		return true
 	var want: float = minf(float(_d.want_kcal), maxf((100.0 - float(p.needs.hunger)) * 14.0, 150.0))
 	var share: float = clampf(want / f.kcal, 0.05, 1.0)
 	if f.kcal * (1.0 - share) < float(Data.dict("npc").home.scraps_kcal):

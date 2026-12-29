@@ -13,6 +13,7 @@ var deaths: Array[Dictionary] = []
 var events: Dictionary = {}
 var overlap: Dictionary = {}      # "a b": minutes on one spot
 var overlap_most: float = 0.0
+var overlap_who: String = ""
 var staffed: Dictionary = {}      # shop: [hours open, hours staffed]
 var staffed_days: Dictionary = {} # shop: {day: hours staffed}
 var usec: float = 0.0
@@ -63,7 +64,9 @@ func look() -> void:
 			var k: String = "%s %s" % [p.name, o.name]
 			if p.path.is_empty() and o.path.is_empty() and p.is_awake() and o.is_awake() and p.place == o.place and absf(p.pos.x - o.pos.x) < 0.3 and absf(p.pos.z - o.pos.z) < 0.3:
 				overlap[k] = float(overlap.get(k, 0.0)) + 1.0
-				overlap_most = maxf(overlap_most, overlap[k])
+				if overlap[k] > overlap_most:
+					overlap_most = overlap[k]
+					overlap_who = "%s in %s day %d %s: %s | %s" % [k, p.place, sim.clock.day(), NpcDiary.at(sim), npc.mind(p).task, npc.mind(o).task]
 			else:
 				overlap.erase(k)
 	if int(sim.clock.t) % 10 == 0:

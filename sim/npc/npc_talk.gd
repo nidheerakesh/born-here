@@ -382,9 +382,11 @@ static func invite(n: NpcSystem, sim: Sim, p: Person, kind: String, place: Strin
 # --- A conversation between two neighbours ---
 
 static func go_on(n: NpcSystem, sim: Sim) -> void:
-	for c: Dictionary in n.chats.duplicate():
-		if sim.clock.t < float(c.at):
-			continue
+	var due: Array[Dictionary] = []
+	for c: Dictionary in n.chats:
+		if sim.clock.t >= float(c.at):
+			due.append(c)
+	for c: Dictionary in due:
 		var a: Person = sim.person(c.a)
 		var b: Person = sim.person(c.b)
 		if not a.is_awake() or not b.is_awake() or a.place != b.place or not sim.near(a, b.pos, float(_d.meet_m) + 2.0):

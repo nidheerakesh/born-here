@@ -14,14 +14,14 @@ static func options(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, all: Array
 		var warm: float = NpcMemory.warmth(p, o.id)
 		if warm < -10.0:
 			continue
-		var owed: float = NpcMemory.owes(sim, p, o.id)
 		var ill: Dictionary = NpcMemory.latest(p, "ill", o.id)
 		var knows: bool = not ill.is_empty() and sim.clock.t - float(ill.t) < 3.0 * Clock.per_day()
+		var owed: float = NpcMemory.owes(sim, p, o.id) if knows else 0.0
 		if knows and _may_bring(n, sim, p, m, o, warm, owed):
 			all.append({"do": "bring", "who": o.id, "score": 56.0 + minf(owed * 0.3, 14.0), "owe": owed > 20.0})
 		if not NpcMind.ready(sim, m, "visit_%d" % o.id) or NpcWork.shift_now(sim, o) and not knows:
 			continue
-		var grieving: bool = _known_loss(sim, p, o)
+		var grieving: bool = warm >= float(_all.relations.warm) and _known_loss(sim, p, o)
 		if warm >= float(_all.relations.warm) or knows and warm > 14.0:
 			var score: float = 20.0 + warm * 0.18 + NpcMind.trait_of(p, "social") * 9.0 + (14.0 if knows else 0.0) + (16.0 if grieving else 0.0)
 			all.append({"do": "visit", "who": o.id, "score": score + NpcMind.noise(sim)})

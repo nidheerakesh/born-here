@@ -33,19 +33,20 @@ static func treat_money(sim: Sim, p: Person) -> int:
 # --- Choosing ---
 
 static func options(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, all: Array[Dictionary]) -> void:
-	var working: bool = p.activity.get("verb", "") == "work"
+	if p.activity.get("verb", "") == "work":
+		return
 	var h: Dictionary = n.home_of(p.home)
-	if p.place == p.home and not working and _loose_load(sim, p) > float(_d.home.tidy_g):
+	if p.place == p.home and _loose_load(sim, p) > float(_d.home.tidy_g):
 		all.append({"do": "stow", "score": 60.0})
-	if not p.is_child() and not working and _open_hours(sim, MARKET) and float(h.shop.get("until", 0.0)) < sim.clock.t and NpcMind.ready(sim, m, "shop"):
+	if not p.is_child() and _open_hours(sim, MARKET) and float(h.shop.get("until", 0.0)) < sim.clock.t and NpcMind.ready(sim, m, "shop"):
 		if _far_ok(sim, p, "market", MARKET) and p.money >= 25:
-			if NpcHome.is_low(sim, p):
+			if NpcHome.is_low(sim, p, NpcHome.stock_seen(n, sim, p)):
 				all.append({"do": "shop", "score": 63.0})
 			elif p.place == "market" or p.job == "" or sim.clock.hour() > 13.0:
 				var lacks: int = NpcHome.wants(sim, p).size()
 				if lacks >= 4:
 					all.append({"do": "shop", "score": 34.0 + lacks * 1.5 + NpcMind.noise(sim)})
-	if not working and treat_money(sim, p) >= int(_d.money.cafe_least) and _far_ok(sim, p, "tea_stall", CAFE):
+	if _far_ok(sim, p, "tea_stall", CAFE) and NpcMind.ready(sim, m, "cafe") and treat_money(sim, p) >= int(_d.money.cafe_least):
 		all.append({"do": "cafe", "score": 33.0 + 10.0 * NpcMind.trait_of(p, "social") + NpcMind.noise(sim)})
 
 
@@ -111,7 +112,7 @@ static func shop(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary
 		var must: bool = s.kind in _d.home.must or _d.home.tools.has(s.kind)
 		var price: int = economy.call("price_of", sim, sim.item(s.item), amount)
 		t.list.erase(s.kind)
-		if price > p.money - (0 if must else mini(reserve(sim, p) / 3, p.money / 2)):
+		if price > p.money - (0 if must else int(reserve(sim, p) * float(_d.money.hold_share))):
 			continue
 		var r: Dictionary = sim.submit(p.id, &"buy", {"item": s.item, "amount": amount})
 		if r.why == "too_heavy":
@@ -135,13 +136,14 @@ static func _stalls_for(_sim: Sim, list: Dictionary) -> Array:
 ## Something nicer for the pot, or a sweet thing, when there is money for it.
 static func _add_treats(sim: Sim, p: Person, list: Dictionary) -> void:
 	var left: int = treat_money(sim, p)
+	var have: Dictionary = NpcHome.stock(sim, p)
 	var kinds: Array = _d.home.treats.keys()
 	var from: int = sim.rng.randi_range(0, kinds.size() - 1)
 	var count: int = 0
 	for n: int in kinds.size():
 		var kind: String = kinds[(from + n) % kinds.size()]
 		var price: int = int(float(Data.dict("prices")[kind].per_g) * float(_d.home.treats[kind]))
-		if price <= left and count < int(_d.home.treat_kinds_most):
+		if price <= left and float(have.get(kind, 0.0)) < float(_d.home.treats[kind]) and count < int(_d.home.treat_kinds_most):
 			left -= price
 			count += 1
 			list[kind] = float(_d.home.treats[kind])
