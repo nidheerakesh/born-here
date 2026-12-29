@@ -1,6 +1,7 @@
 extends RefCounted
 ## Small helpers for stacks, weights and room. Everything here is a plain function.
 
+## Rounding error, not a rule: amounts closer than this are the same.
 const EPS: float = 0.001
 
 
@@ -15,11 +16,12 @@ static func is_count(i: Item) -> bool:
 ## How much really moves when someone asks for `asked`. Things that come in
 ## pieces move in whole pieces, and whatever is there is the most you can get.
 static func portion(i: Item, asked: float) -> float:
-	if is_count(i) or asked >= i.amount - EPS:
+	var least: float = rules().least
+	if is_count(i) or asked >= i.amount - least:
 		return i.amount
 	var piece: float = i.def().get("piece_g", 0.0)
-	var a: float = maxf(roundf(asked / piece), 1.0) * piece if piece > 0.0 else maxf(asked, float(rules().least))
-	return a if a < i.amount - EPS else i.amount
+	var a: float = maxf(roundf(asked / piece), 1.0) * piece if piece > 0.0 else maxf(asked, least)
+	return a if a < i.amount - least else i.amount  # no crumbs are left behind
 
 
 ## The usual amount someone buys or picks when they do not say.
@@ -34,6 +36,26 @@ static func food_in(i: Item) -> float:
 	for lot: Dictionary in v.get("items", []):
 		sum += float(lot.get("g", 0.0)) * (1.0 + float(lot.get("hyd", 0.0)))
 	return sum
+
+
+## A pot of soup, or a basket with one in it: something that has to stay upright.
+static func would_spill(sim: Sim, i: Item) -> bool:
+	if has_food(i):
+		return true
+	return i.def().has("holds_g") and sim.contents(i.id).any(func(o: Item) -> bool: return would_spill(sim, o))
+
+
+static func has_food(i: Item) -> bool:
+	return i.state.has("vessel") and food_in(i) > float(rules().clean_g)
+
+
+## The thing itself and everything packed in it, however deep.
+static func with_contents(sim: Sim, i: Item) -> Array[Item]:
+	var out: Array[Item] = [i]
+	if i.def().has("holds_g"):
+		for o: Item in sim.contents(i.id):
+			out.append_array(with_contents(sim, o))
+	return out
 
 
 ## Everything counts: the thing, the food cooked in it and all it holds.
@@ -107,6 +129,8 @@ static func room(sim: Sim, i: Item, amount: float, where: Dictionary, owner: Str
 		at = box.where
 	if at.in != "person":
 		return ""
+	if at.slot == "bag" and would_spill(sim, i):
+		return "cannot"
 	var p: Person = sim.person(at.id)
 	var from: Dictionary = _top(sim, i.where)
 	var same_slot: bool = from.in == "person" and from.id == p.id and from.slot == at.slot

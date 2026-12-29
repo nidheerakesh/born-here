@@ -89,6 +89,62 @@ func test_nobody_at_the_shop_means_no_delivery() -> void:
 	same(sim.balance("shop:market"), before, "no trade at all")
 
 
+func test_a_shop_that_was_emptied_comes_back() -> void:
+	for shop: String in ["shop:market", "shop:tea_stall"]:
+		var sim: Sim = Kit.town()
+		for i: Item in sim.items.values():
+			if i.owner == shop and not i.def().get("fixed", false):
+				sim.destroy_item(i, "stolen")
+		sim.pay(shop, Sim.OUTSIDE, sim.balance(shop), "test")
+		for n: int in 6:
+			Kit.work_day(sim)
+		Kit.to_hour(sim, 9.0)
+		var kinds: int = 0
+		for kind: String in Data.dict("shops").stores[shop].goods:
+			kinds += 0 if Data.dict("shops").stores[shop].goods[kind].get("pantry", false) else 1
+		check(sim.system(&"economy").stock(sim, shop).size() >= kinds * 0.7, "%s has goods again: %d of %d" % [shop, sim.system(&"economy").stock(sim, shop).size(), kinds])
+		check(sim.balance(shop) > 300, "%s has money: %d" % [shop, sim.balance(shop)])
+
+
+func test_the_shop_pays_for_what_is_delivered() -> void:
+	var sim: Sim = Kit.town()
+	var seen: Array[int] = [0]
+	sim.event.connect(func(e: Dictionary) -> void:
+		if e.type == &"item_made" and e.data.why == "delivered" and Data.dict("prices")[e.data.kind].has("per_g"):
+			seen[0] += 1
+			var last: Dictionary = sim.ledger[-1]
+			same([last.to, last.why], [Sim.OUTSIDE, "supply " + String(e.data.kind)], "paid before it came")
+			close(last.amount, float(e.data.amount) * float(Data.dict("prices")[e.data.kind].per_g) * float(Data.dict("shops").pricing.cost_share), 1.0, "the price of the " + String(e.data.kind)))
+	for n: int in 2:
+		Kit.work_day(sim)
+	check(seen[0] >= 10, "%d deliveries" % seen[0])
+
+
+func test_kitchen_things_wear_out() -> void:
+	var sim: Sim = Kit.town()
+	Kit.stand(sim, 1, Vector3(-39, 0, -17.5))
+	var gone: Array[Dictionary] = Kit.listen(sim, ["item_gone"])
+	var pot: Item = Kit.find(sim, "pot", "p:2")
+	var meals: int = 0
+	pot.state["vessel"] = {"id": "pot", "items": [], "water": 300.0, "oil": 0.0}
+	while float(pot.state.get("wear", 0.0)) < 1.0 and meals < 500:
+		meals += 1
+		sim.emit_event(&"cooked", 1, {"vessel": pot.id, "name": "Rice", "taste": 50.0})
+	close(meals, float(pot.def().lasts), 15.0, "meals before it is worn out")
+	sim.step(5.0)
+	check(sim.item(pot.id) != null, "it holds while there is soup in it")
+	pot.state.vessel.water = 0.0
+	sim.step(5.0)
+	check(sim.item(pot.id) == null, "then it breaks")
+	same(gone.filter(func(e: Dictionary) -> bool: return e.data.kind == "pot").map(func(e: Dictionary) -> String: return e.data.why), ["broke"], "and the world hears why")
+	check(Kit.find(sim, "knife", "p:2").state.wear > 0.5, "the knife is worn too")
+	for n: int in 200:
+		sim.emit_event(&"ate", 1, {"food": "Rice", "fed_by": 1})
+	sim.step(5.0)
+	check(gone.any(func(e: Dictionary) -> bool: return e.data.kind in ["plate", "bowl"]), "and plates break")
+	same(sim.items.values().filter(func(i: Item) -> bool: return i.owner == "p:3" and i.state.has("wear")).size(), 0, "nobody else's")
+
+
 func test_food_goes_off() -> void:
 	var sim: Sim = Kit.town()
 	var fish: Item = Kit.give_new(sim, 1, "fish", 200.0)
@@ -117,25 +173,48 @@ func test_shops_do_not_sell_what_went_off() -> void:
 			check(float(s.fresh) > 0.0, s.kind + " is still good")
 
 
-func test_a_tick_is_cheap() -> void:
+## The slowest tick of a day, taking the best of several equal runs so that a
+## busy machine does not decide the result.
+func test_no_tick_is_slow() -> void:
+	var best: Array[int] = []
+	for n: int in 5:
+		var took: Array[int] = _time_a_day()
+		if best.is_empty():
+			best = took
+		for k: int in took.size():
+			best[k] = mini(best[k], took[k])
+	var sum: int = 0
+	for t: int in best:
+		sum += t
+	var worst: int = best.max()
+	print("        economy tick over a day: %.1f us on average, %d us at worst (quarter %d)" % [float(sum) / best.size(), worst, best.find(worst)])
+	check(worst < 200, "%d us at worst" % worst)
+
+
+func _time_a_day() -> Array[int]:
 	var sim: Sim = Kit.town()
-	sim.tick_min = 0.1
 	for n: int in 320:
 		sim.make_item("tomato", 70.0, Sim.at_place("farm", Vector3(55 + n % 20, 0, n / 20)), "org:farm")
-	check(sim.items.size() >= 500, "%d things" % sim.items.size())
-	for n: int in [3, 5, 4, 6]:
-		sim.step(30.0)
-		Kit.at_work(sim, n)
-	Kit.to_hour(sim, 9.0)
 	var eco: SimSystem = sim.system(&"economy")
-	var began: int = Time.get_ticks_usec()
-	var spent: Array[int] = []
-	for n: int in 3000:
-		sim.clock.t += 0.1
+	var out: Array[int] = []
+	for n: int in 5760:
+		if n % 60 == 0:
+			for p: Person in sim.living():
+				if p.job != "" and p.activity.is_empty():
+					Kit.at_work(sim, p.id)
+		sim.clock.t += 0.25
 		var t: int = Time.get_ticks_usec()
-		eco.step(sim, 0.1)
-		spent.append(Time.get_ticks_usec() - t)
-	var each: float = float(Time.get_ticks_usec() - began) / 3000.0
-	spent.sort()
-	print("        economy tick: %.1f us on average, %d us in the slowest 1 in 100, %d us at worst" % [each, spent[2970], spent[-1]])
-	check(each < 100.0, "%.1f us a tick" % each)
+		eco.step(sim, 0.25)
+		out.append(Time.get_ticks_usec() - t)
+	return out
+
+
+func test_looking_at_the_shelves_is_cheap() -> void:
+	var sim: Sim = Kit.town()
+	var best: int = 100000
+	for n: int in 50:
+		var t: int = Time.get_ticks_usec()
+		sim.system(&"economy").stock(sim, "shop:market")
+		best = mini(best, Time.get_ticks_usec() - t)
+	print("        the market shelves: %d us" % best)
+	check(best < 200, "%d us" % best)

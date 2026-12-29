@@ -2,6 +2,8 @@ extends RefCounted
 ## What things cost. Each shop has a level per kind that rises when it runs short
 ## or sells fast, and eases back when it does not.
 
+const Wear: GDScript = preload("res://sim/economy/wear.gd")
+
 ## {"shop:market/rice": 1.0}
 var level: Dictionary = {}
 ## How much was asked for in about the last working day, by the same keys.
@@ -30,6 +32,15 @@ func offer(shop: String, kind: String, amount: float) -> int:
 func note_demand(shop: String, kind: String, amount: float) -> void:
 	var k: String = shop + "/" + kind
 	wanted[k] = float(wanted.get(k, 0.0)) + amount
+
+
+## The same for one thing, which is worth less the more it is worn.
+func cost_of(shop: String, i: Item, amount: float) -> int:
+	return cost(shop, i.kind, amount * Wear.left(i))
+
+
+func offer_of(shop: String, i: Item, amount: float) -> int:
+	return offer(shop, i.kind, amount * Wear.left(i))
 
 
 ## Once per open hour and kind. `part` is how much of the working day that hour is.

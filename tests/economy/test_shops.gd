@@ -163,3 +163,47 @@ func test_home_starts_with_one_meal() -> void:
 			food[i.kind] = i.amount
 	same(food.keys(), ["rice", "salt"], "only rice and salt")
 	close(food.rice, 150.0, 0.0, "one meal of rice")
+
+
+func test_buying_makes_a_thing_wanted() -> void:
+	var levels: Array[float] = []
+	for buys: bool in [false, true]:
+		var sim: Sim = _open_market()
+		sim.pay(Sim.OUTSIDE, "p:1", 5000, "test")
+		Kit.stand(sim, 1, STALL)
+		for n: int in 4:
+			if buys:
+				check(sim.submit(1, &"buy", {"item": Kit.find(sim, "lentils", "shop:market").id, "amount": 900}).ok, "buys")
+				sim.submit(1, &"put", {"item": sim.carried(1)[0].id})
+			sim.step(60.0)
+		levels.append(sim.system(&"economy").shops.prices.level_of("shop:market", "lentils"))
+	check(levels[1] > levels[0] + 0.03, "x%.2f against x%.2f" % [levels[1], levels[0]])
+
+
+func test_a_shop_never_pays_by_its_raised_price() -> void:
+	var sim: Sim = _open_market()
+	var eco: SimSystem = sim.system(&"economy")
+	var pan: Item = Kit.give_new(sim, 1, "pan", 1.0)
+	eco.shops.prices.level["shop:market/pan"] = 1.0
+	var normal: int = eco.offer_for(sim, "shop:market", pan)
+	eco.shops.prices.level["shop:market/pan"] = 1.8
+	same(eco.offer_for(sim, "shop:market", pan), normal, "dear in the shop, no dearer from her")
+	pan.state["wear"] = 0.5
+	close(eco.offer_for(sim, "shop:market", pan), normal / 2.0, 1.0, "a worn pan is worth less")
+
+
+func test_asking_about_a_place_that_is_no_shop() -> void:
+	var sim: Sim = _open_market()
+	Kit.at_work(sim, 5)
+	var eco: SimSystem = sim.system(&"economy")
+	for what: String in ["org:clinic", "org:farm", "shop:nowhere", ""]:
+		same(eco.is_open(sim, what), false, what + " is no shop")
+		same(eco.stock(sim, what).size(), 0, what + " sells nothing")
+
+
+func test_soup_is_not_for_sale() -> void:
+	var sim: Sim = _open_market()
+	Kit.stand(sim, 1, Vector3(20, 0, 17))
+	var bowl: Item = Kit.find(sim, "bowl", "shop:market")
+	bowl.state["vessel"] = {"id": "bowl", "items": [], "water": 200.0, "oil": 0.0}
+	same(sim.submit(1, &"buy", {"item": bowl.id}).why, "not_for_sale", "a bowl someone filled")

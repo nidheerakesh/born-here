@@ -14,11 +14,13 @@ const Jobs: GDScript = preload("res://sim/economy/jobs.gd")
 const Rent: GDScript = preload("res://sim/economy/rent.gd")
 const Accounts: GDScript = preload("res://sim/economy/accounts.gd")
 const Spoilage: GDScript = preload("res://sim/economy/spoilage.gd")
+const Wear: GDScript = preload("res://sim/economy/wear.gd")
 
 var shops: Shops = Shops.new()
 var supply: Supply = Supply.new()
 var jobs: Jobs = Jobs.new()
 var rent: Rent = Rent.new()
+var wear: Wear = Wear.new()
 
 ## Quarters of a game minute done so far.
 var _quarter: int = -1
@@ -29,7 +31,7 @@ var _quarter: int = -1
 ## Rupees for this much of a thing at the shop that has it, or at the market.
 func price_of(_sim: Sim, i: Item, amount: float = 0.0) -> int:
 	var shop: String = i.owner if Shops.stores().has(i.owner) else "shop:market"
-	return shops.prices.cost(shop, i.kind, Stacks.portion(i, amount if amount > 0.0 else Stacks.usual(i)))
+	return shops.prices.cost_of(shop, i, Stacks.portion(i, amount if amount > 0.0 else Stacks.usual(i)))
 
 
 ## [{item, kind, name, amount, portion, price, fresh}] for "shop:market" and the like.
@@ -39,11 +41,11 @@ func stock(sim: Sim, shop: String) -> Array[Dictionary]:
 
 ## Rupees the shop would give for it. 0 when it is worth nothing to them.
 func offer_for(_sim: Sim, shop: String, i: Item, amount: float = 0.0) -> int:
-	return shops.prices.offer(shop, i.kind, Stacks.portion(i, amount if amount > 0.0 else i.amount))
+	return shops.prices.offer_of(shop, i, Stacks.portion(i, amount if amount > 0.0 else i.amount))
 
 
 func is_open(sim: Sim, shop: String) -> bool:
-	return shops.is_open(sim, shop)
+	return Shops.stores().get(shop, {}).get("sells", false) and shops.is_open(sim, shop)
 
 
 ## True when someone who works at this place is at work there now.
@@ -73,6 +75,8 @@ func verbs() -> Array[StringName]:
 
 
 func setup(sim: Sim) -> void:
+	for shop: String in Shops.stores():
+		shops.boxes(sim, shop)
 	_quarter = _now(sim)
 
 
@@ -101,7 +105,8 @@ func _use(sim: Sim, actor: Person, args: Dictionary) -> Dictionary:
 	return r if r.ok else fail("cannot", {"because": r.why})
 
 
-func step(sim: Sim, _game_min: float) -> void:
+func step(sim: Sim, game_min: float) -> void:
+	jobs.tick(sim, game_min)
 	var now: int = _now(sim)
 	if now < _quarter or _quarter < 0:
 		_quarter = now
@@ -120,19 +125,35 @@ func _each_quarter(sim: Sim, m: int, part: int) -> void:
 			jobs.minute(sim, m)
 			shops.watch_doors(sim)
 		1:
-			supply.minute(sim, m, shops, jobs.effort)
+			supply.make_and_sell(sim, m, shops, jobs.effort)
 		2:
 			Spoilage.minute(sim, m)
+			supply.set_price(sim, m, shops)
 		3:
+			wear.minute(sim)
+			supply.deliver(sim, m, shops)
 			rent.minute(sim, m)
 			Accounts.minute(sim, m)
 
 
 func on_event(sim: Sim, e: Dictionary) -> void:
-	if e.type == &"died":
-		var p: Person = sim.person(e.actor)
-		Hands.drop_all(sim, p)
-		jobs.died(p)
+	match e.type:
+		&"entered":
+			Hands.left_place(sim, sim.person(e.actor), e.data.from)
+		&"cooked":
+			wear.cooked(sim, e)
+		&"ate":
+			wear.ate(sim, e)
+		&"paid":
+			if e.data.why == "wage":
+				rent.payday(sim, sim.person(e.actor), e.data.amount)
+		&"died":
+			var p: Person = sim.person(e.actor)
+			var heirs: Array[Person] = Rent.adults_of(sim, p.home)
+			var heir: Person = heirs[0] if not heirs.is_empty() else null
+			jobs.died(sim, p, heir)
+			Accounts.inherit(sim, p, heirs)
+			Hands.died(sim, p, heir)
 
 
 # --- Saving ---
@@ -144,12 +165,13 @@ func to_dict() -> Dictionary:
 		"asked": supply.asked.duplicate(), "made_at": supply.made_at.duplicate(), "delivered": supply.delivered.duplicate(),
 		"staff": jobs.staff.duplicate(true), "owed": jobs.owed.duplicate(true), "unpaid_min": jobs.unpaid_min.duplicate(),
 		"effort": jobs.effort.duplicate(), "fired": jobs.fired.duplicate(true),
-		"late": rent.late.duplicate(true),
+		"late": rent.late.duplicate(true), "breaking": wear.breaking.duplicate(),
 	}
 
 
 func from_dict(d: Dictionary) -> void:
 	shops.forget_boxes()
+	wear.breaking.assign(d.get("breaking", []))
 	_quarter = d.get("quarter", -1)
 	for row: Array in [[shops.prices, "level"], [shops.prices, "wanted"], [shops, "open"], [supply, "asked"], [supply, "made_at"], [supply, "delivered"], [jobs, "staff"], [jobs, "owed"], [jobs, "unpaid_min"], [jobs, "effort"], [jobs, "fired"], [rent, "late"]]:
 		(row[0] as RefCounted).set(row[1], (d.get(row[1], {}) as Dictionary).duplicate(true))

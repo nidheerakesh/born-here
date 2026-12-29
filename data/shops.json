@@ -1,7 +1,9 @@
 {
-  "carry": {"hands_g": 10000, "bag_g": 8000, "hand_slots": 2, "least": 1, "pile_m": 0.3, "max_height_m": 2.2},
+  "carry": {"hands_g": 10000, "bag_g": 8000, "hand_slots": 2, "least": 1, "crumb": 0.01, "clean_g": 0.5, "pile_m": 0.3, "max_height_m": 2.2},
   "spoil": {"merge_within": 0.15, "rots_away_days": 3},
-  "pricing": {"lowest": 0.7, "highest": 1.8, "enough": 0.3, "short_pull": 0.9, "demand_pull": 0.25, "ease_per_hour": 0.15, "cost_share": 0.6, "buy_share": 0.5, "overstock": 1.3, "keep_money_share": 0.1},
+  "pricing": {"lowest": 0.7, "highest": 1.8, "enough": 0.3, "short_pull": 0.9, "demand_pull": 0.25, "ease_per_hour": 0.15, "cost_share": 0.6, "buy_share": 0.5, "overstock": 1.3},
+  "trade": {"keep_money_share": 0.1, "close_enough": 0.1, "visitors_put_off_at": 2.0, "visitors_least": 0.2, "visitors_most": 1.2},
+  "wear": {"luck": 0.5, "cook_with": ["knife", "board", "spoon"], "eat_from": ["plate", "bowl"]},
   "stores": {
     "shop:market": {
       "name": "Market",
@@ -127,23 +129,26 @@
       }
     }
   },
-  "work": {"min_age": 16, "too_ill_health": 30, "too_ill_severity": 80, "good_energy": 40, "good_health": 60, "good_hunger": 25, "standing_start": 60, "present": 5, "half_shift": -8, "poor": -12, "absent": -20, "absent_ill": -6, "came_at_all": 0.1, "enough_of_shift": 0.5, "poor_below": 0.5, "rehire_days": 5},
+  "work": {"min_age": 16, "too_ill_health": 30, "too_ill_severity": 80, "good_energy": 40, "good_health": 60, "good_hunger": 25, "starved_pace": 0.5, "standing_start": 60, "present": 5, "half_shift": -8, "poor": -12, "absent": -20, "absent_ill": -6, "came_at_all": 0.1, "enough_of_shift": 0.5, "poor_below": 0.5, "rehire_days": 5},
   "rent": {
     "every_days": 6,
-    "hour": 9,
-    "homes": {"home": 240, "house_1": 1440, "house_2": 1800, "house_3": 720, "house_4": 1440},
+    "minute_of_day": 535,
+    "homes": {"home": 540, "house_1": 1440, "house_2": 1800, "house_3": 720, "house_4": 1440},
     "to": "outside",
     "late_fee": 0.05,
     "patience_days": 3,
     "leave_each": 40,
     "seize_after_days": 9,
     "seize_every_days": 3,
+    "seize_share": 0.5,
+    "payday_share": 0.5,
     "seize": ["steam", "pan", "plate", "bowl", "basket"]
   },
   "daily": {
     "hour": 0,
     "grants": {"org:clinic": 560},
     "money_cap": {"shop:market": 9000, "shop:tea_stall": 3500, "org:clinic": 6000, "org:farm": 8000},
+    "till_floor": {"shop:market": 2500, "shop:tea_stall": 800, "org:farm": 1500, "org:clinic": 600},
     "pension": {"from_age": 60, "amount": 130}
   }
 }

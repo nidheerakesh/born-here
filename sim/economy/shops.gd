@@ -23,8 +23,8 @@ static func staffed(sim: Sim, place: String) -> bool:
 
 
 func is_open(sim: Sim, key: String) -> bool:
-	var s: Dictionary = stores()[key]
-	return sim.clock.between(float(s.from), float(s.to)) and staffed(sim, s.place)
+	var s: Dictionary = stores().get(key, {})
+	return not s.is_empty() and sim.clock.between(float(s.from), float(s.to)) and staffed(sim, s.place)
 
 
 func forget_boxes() -> void:
@@ -66,8 +66,19 @@ func stacks_of(sim: Sim, key: String, kind: String) -> Array[Item]:
 	var out: Array[Item] = []
 	if box != null:
 		for i: Item in sim.contents(box.id):
-			if i.kind == kind and i.owner == key and not i.state.get("spoiled", false):
+			if i.kind == kind and i.owner == key and not i.state.has("spoiled"):
 				out.append(i)
+	return out
+
+
+## Good stacks of several kinds from one box, read once: {kind: [items]}.
+func read(sim: Sim, key: String, kinds: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for kind: String in kinds:
+		out[kind] = [] as Array[Item]
+	for i: Item in sim.contents(box_for(sim, key, kinds[0]).id):
+		if out.has(i.kind) and i.owner == key and not i.state.has("spoiled"):
+			out[i.kind].append(i)
 	return out
 
 
@@ -84,10 +95,12 @@ static func total(things: Array[Item]) -> float:
 
 static func on_sale(sim: Sim, i: Item) -> bool:
 	var s: Dictionary = stores().get(i.owner, {})
-	if s.is_empty() or not s.sells or i.def().get("fixed", false) or i.state.get("spoiled", false):
+	if s.is_empty() or not s.sells or i.def().get("fixed", false) or i.state.has("spoiled"):
 		return false
 	var g: Dictionary = s.goods.get(i.kind, {})
 	if g.is_empty() or g.get("pantry", false) or i.where.in != "item":
+		return false
+	if Stacks.has_food(i):
 		return false
 	return sim.item_place(i) == s.place and sim.item(i.where.id).owner == i.owner and sim.contents(i.id).is_empty()
 
@@ -107,7 +120,7 @@ func buy(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
 	if not is_open(sim, shop):
 		return SimSystem.fail("closed")
 	var amount: float = Stacks.portion(i, asked)
-	var price: int = prices.cost(shop, i.kind, amount)
+	var price: int = prices.cost_of(shop, i, amount)
 	if p.money < price:
 		return SimSystem.fail("no_money", {"price": price})
 	if Stacks.room(sim, i, amount, Sim.in_bag(p)) != "":
@@ -137,10 +150,10 @@ func sell(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
 	if not is_open(sim, shop):
 		return SimSystem.fail("closed")
 	var g: Dictionary = s.goods.get(i.kind, {})
-	if g.is_empty() or g.get("pantry", false) or i.state.get("spoiled", false) or Stacks.food_in(i) > 0.5 or not sim.contents(i.id).is_empty():
+	if g.is_empty() or g.get("pantry", false) or i.state.has("spoiled") or Stacks.has_food(i) or not sim.contents(i.id).is_empty():
 		return SimSystem.fail("not_wanted")
 	var amount: float = Stacks.portion(i, args.get("amount", i.amount))
-	var price: int = prices.offer(shop, i.kind, amount)
+	var price: int = prices.offer_of(shop, i, amount)
 	var most: float = float(g.keep) * float(Data.dict("shops").pricing.overstock)
 	if Stacks.is_count(i):
 		most = maxf(most, float(g.keep) + 1.0)
@@ -161,9 +174,25 @@ func sell(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
 ## `price` is for one `portion`, which is what is bought when no amount is given.
 func stock(sim: Sim, shop: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var s: Dictionary = stores().get(shop, {})
+	if s.is_empty() or not s.sells:
+		return out
+	# Screens ask for this often, so what is the same for all is looked up once.
+	var defs: Dictionary = Data.dict("items")
 	for box: Item in boxes(sim, shop):
 		for i: Item in sim.contents(box.id):
-			if on_sale(sim, i):
-				var a: float = Stacks.portion(i, Stacks.usual(i))
-				out.append({"item": i.id, "kind": i.kind, "name": i.def().name, "amount": i.amount, "portion": a, "price": prices.cost(shop, i.kind, a), "fresh": Stacks.fresh(i)})
+			var g: Dictionary = s.goods.get(i.kind, {})
+			if i.owner != shop or g.is_empty() or g.has("pantry") or i.state.has("spoiled"):
+				continue
+			var d: Dictionary = defs[i.kind]
+			var a: float = 1.0
+			var worth: float = 1.0
+			if d.unit == "count":
+				if Stacks.has_food(i) or (d.has("holds_g") and not sim.contents(i.id).is_empty()):
+					continue
+				worth = Prices.Wear.left(i)
+			else:
+				a = d.portion if i.amount > d.portion else i.amount
+				worth = a
+			out.append({"item": i.id, "kind": i.kind, "name": d.name, "amount": i.amount, "portion": a, "price": prices.cost(shop, i.kind, worth), "fresh": i.state.get("fresh", 1.0)})
 	return out

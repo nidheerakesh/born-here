@@ -1,7 +1,9 @@
 extends RefCounted
 ## Taking a job, the hours really worked, wages, and losing the job.
 
-## {person_id: {job, standing, min, good, hired}}. `min` and `good` are for today.
+## {person_id: {job, standing, min, good, ill, pace, hired}}. Minutes at work, the
+## same weighed by how well it went, and minutes of the shift too ill to work are
+## for today. `pace` is how well they work right now.
 var staff: Dictionary = {}
 ## Wages earned but not paid yet: {person_id: {payer: rupees}}.
 var owed: Dictionary = {}
@@ -28,22 +30,28 @@ func work(sim: Sim, p: Person, stop: bool) -> Dictionary:
 		if p.activity.get("verb", "") == "work":
 			p.activity = {}
 		return SimSystem.done({"job": p.job, "paid": _pay(sim, p, all()[p.job])})
-	var job: String = p.job if p.job != "" else _opening_for(sim, p)
+	var job: String = p.job
+	if job == "" or p.place != all()[job].place:
+		job = _opening_for(sim, p)
 	if job == "":
-		return SimSystem.fail("no_job")
+		return SimSystem.fail("no_job" if p.job == "" else "not_here")
 	var j: Dictionary = all()[job]
-	if p.place != j.place:
-		return SimSystem.fail("not_here")
 	if not sim.clock.between(float(j.from), float(j.to)):
 		return SimSystem.fail("closed")
 	if too_ill(p):
 		return SimSystem.fail("too_ill")
-	var hired: bool = p.job == ""
+	var hired: bool = p.job != job
 	if hired:
+		if p.job != "":
+			_pay(sim, p, all()[p.job])
+			leave(p)
 		p.job = job
 		staff[p.id] = _new_record(job, sim.clock.day())
+		sim.emit_event(&"got_job", p.id, {"job": job, "wage_per_hour": j.wage_per_hour})
+	p.path.clear()  # nobody is paid while walking away
 	if p.activity.get("verb", "") != "work":
 		p.activity = {"verb": "work", "since": sim.clock.t, "job": job}
+	_record(p).pace = quality(p)
 	return SimSystem.done({"job": job, "hired": hired, "wage_per_hour": j.wage_per_hour})
 
 
@@ -87,32 +95,50 @@ static func quality(p: Person) -> float:
 	var e: float = clampf(float(p.needs.get("energy", 100.0)) / float(r.good_energy), 0.0, 1.0)
 	var h: float = clampf(p.health / float(r.good_health), 0.0, 1.0)
 	var f: float = clampf(float(p.needs.get("hunger", 100.0)) / float(r.good_hunger), 0.0, 1.0)
-	return minf(minf(e, h), 0.5 + 0.5 * f)
+	return minf(minf(e, h), lerpf(float(r.starved_pace), 1.0, f))
 
 
-## Counts the minute that just passed, then ends the shifts that end now.
+## Counts the time really worked in this tick.
+func tick(sim: Sim, game_min: float) -> void:
+	var now: float = sim.clock.minute_of_day()
+	for p: Person in sim.people.values():
+		if p.activity.get("verb", "") != "work" or not p.alive or p.job == "":
+			continue
+		var j: Dictionary = all()[p.job]
+		var t: float = minf(now, float(j.to) * 60.0) - maxf(now - game_min, float(j.from) * 60.0)
+		if t <= 0.0 or p.place != j.place:
+			continue
+		var s: Dictionary = _record(p)
+		var good: float = t * float(s.pace)
+		s.min += t
+		s.good += good
+		unpaid_min[p.id] = float(unpaid_min.get(p.id, 0.0)) + t
+		effort[p.job] = float(effort.get(p.job, 0.0)) + good
+
+
+## Looks at how everyone at work is doing, then ends the shifts that end now.
 func minute(sim: Sim, m: int) -> void:
 	var now: int = m % int(Clock.per_day())
 	for p: Person in sim.living():
-		if p.activity.get("verb", "") != "work":
+		if p.job == "":
 			continue
-		var j: Dictionary = all().get(p.job, {})
-		if j.is_empty() or p.place != j.place or now <= float(j.from) * 60.0 or now > float(j.to) * 60.0 or too_ill(p):
-			p.activity = {}
-			continue
-		var s: Dictionary = _record(p)
-		var q: float = quality(p)
-		s.min += 1
-		s.good += q
-		unpaid_min[p.id] = int(unpaid_min.get(p.id, 0)) + 1
-		effort[p.job] = float(effort.get(p.job, 0.0)) + q
+		var j: Dictionary = all()[p.job]
+		var on_shift: bool = now > float(j.from) * 60.0 and now <= float(j.to) * 60.0
+		var ill: bool = on_shift and too_ill(p)
+		if ill:
+			_record(p).ill += 1.0
+		if p.activity.get("verb", "") == "work":
+			if on_shift and not ill and p.place == j.place:
+				_record(p).pace = quality(p)
+			else:
+				p.activity = {}
 	for job: String in all():
 		if now == roundi(float(all()[job].to) * 60.0):
 			_close(sim, job, m / int(Clock.per_day()))
 
 
 func _new_record(job: String, day: int) -> Dictionary:
-	return {"job": job, "standing": float(rules().standing_start), "min": 0, "good": 0.0, "hired": day}
+	return {"job": job, "standing": float(rules().standing_start), "min": 0.0, "good": 0.0, "ill": 0.0, "pace": 1.0, "hired": day}
 
 
 func _record(p: Person) -> Dictionary:
@@ -138,11 +164,12 @@ func _close(sim: Sim, job: String, day: int) -> void:
 ## Pays whole rupees for the minutes worked, and any wages still owed.
 func _pay(sim: Sim, p: Person, j: Dictionary) -> int:
 	var due: int = 0
+	var earned: int = 0
 	if p.job != "" and all()[p.job] == j:
-		var earned: int = floori(float(unpaid_min.get(p.id, 0)) * float(j.wage_per_hour) / 60.0)
-		unpaid_min[p.id] = maxi(0, int(unpaid_min.get(p.id, 0)) - ceili(earned * 60.0 / float(j.wage_per_hour)))
-		due = earned
-	due += int(owed.get(p.id, {}).get(j.payer, 0))
+		var rate: float = float(j.wage_per_hour) / 60.0
+		earned = floori(float(unpaid_min.get(p.id, 0.0)) * rate + 0.0001)
+		unpaid_min[p.id] = maxf(0.0, float(unpaid_min.get(p.id, 0.0)) - earned / rate)
+	due = earned + int(owed.get(p.id, {}).get(j.payer, 0))
 	if due <= 0:
 		return 0
 	if sim.pay(j.payer, p.key(), due, "wage"):
@@ -155,7 +182,8 @@ func _pay(sim: Sim, p: Person, j: Dictionary) -> int:
 	if not owed.has(p.id):
 		owed[p.id] = {}
 	owed[p.id][j.payer] = due
-	sim.emit_event(&"unpaid", p.id, {"amount": due, "why": "wage", "from": j.payer, "to": p.key()})
+	if earned > 0:  # asking again for the same money is not news
+		sim.emit_event(&"unpaid", p.id, {"amount": due, "why": "wage", "from": j.payer, "to": p.key()})
 	return 0
 
 
@@ -163,17 +191,23 @@ func _pay(sim: Sim, p: Person, j: Dictionary) -> int:
 func _judge(sim: Sim, p: Person, j: Dictionary, day: int) -> void:
 	var r: Dictionary = rules()
 	var s: Dictionary = _record(p)
-	var part: float = float(s.min) / ((float(j.to) - float(j.from)) * 60.0)
+	var full: float = (float(j.to) - float(j.from)) * 60.0
+	var part: float = float(s.min) / full
 	var good: float = float(s.good) / maxf(float(s.min), 1.0)
-	s.min = 0
+	var was_ill: bool = float(s.ill) > 0.0
+	var excused: bool = was_ill and part + float(s.ill) / full >= float(r.enough_of_shift)
+	s.min = 0.0
 	s.good = 0.0
+	s.ill = 0.0
 	var why: String = ""
 	if part < float(r.came_at_all):
-		why = "absent_ill" if too_ill(p) else "absent"
+		why = "absent"
 	elif part < float(r.enough_of_shift):
 		why = "half_shift"
 	elif good < float(r.poor_below):
 		why = "poor"
+	if (excused and why in ["absent", "half_shift"]) or (was_ill and why == "poor"):
+		why = "absent_ill"
 	if s.hired == day and why in ["absent", "half_shift"]:
 		return  # started late on the first day
 	s.standing = minf(100.0, float(s.standing) + float(r[why if why != "" else "present"]))
@@ -198,7 +232,18 @@ func leave(p: Person) -> void:
 		p.activity = {}
 
 
-## The dead leave their place to someone else.
-func died(p: Person) -> void:
-	leave(p)
+## Wages up to the last hour are paid first. What the employer cannot pay is
+## owed to the heir instead. The place at work is free for someone else.
+func died(sim: Sim, p: Person, heir: Person) -> void:
+	if p.job != "":
+		_pay(sim, p, all()[p.job])
+	for job: String in all():
+		if owed.get(p.id, {}).has(all()[job].payer):
+			_pay(sim, p, all()[job])
+	if owed.has(p.id) and heir != null:
+		var theirs: Dictionary = owed.get(heir.id, {})
+		for payer: String in owed[p.id]:
+			theirs[payer] = int(theirs.get(payer, 0)) + int(owed[p.id][payer])
+		owed[heir.id] = theirs
 	owed.erase(p.id)
+	leave(p)

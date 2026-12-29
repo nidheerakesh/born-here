@@ -2,6 +2,7 @@ extends RefCounted
 ## Picking up, putting down and handing over.
 
 const Stacks: GDScript = preload("res://sim/economy/stacks.gd")
+const Shops: GDScript = preload("res://sim/economy/shops.gd")
 
 
 static func take(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
@@ -15,7 +16,7 @@ static func take(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
 		return SimSystem.fail("too_far")
 	if i.def().get("fixed", false):
 		return SimSystem.fail("fixed")
-	if Stacks.food_in(i) > 0.5:
+	if Stacks.would_spill(sim, i):
 		slot = "hands"  # a pot of curry does not go in a bag
 	var where: Dictionary = Sim.in_hands(p) if slot == "hands" else Sim.in_bag(p)
 	var amount: float = Stacks.portion(i, args.get("amount", i.amount))
@@ -25,24 +26,52 @@ static func take(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
 	if why != "":
 		return SimSystem.fail(why)
 	var had: bool = Stacks.has(sim, p, i)
-	var whose: String = i.owner
+	var stolen: Item = null if had else _not_theirs(sim, p, i)
+	var whose: String = stolen.owner if stolen != null else ""
 	var kind: String = i.kind
 	var part: Item = Stacks.detach(sim, i, amount)
-	if whose == "":
+	if part.owner == "":
 		part.owner = p.key()
 	part = Stacks.settle(sim, part, where)
 	sim.emit_event(&"took", p.id, {"item": part.id, "kind": kind, "amount": amount, "to": slot})
-	if not had and not Stacks.may_have(sim, p, whose) and not _works_with(p, whose, part):
-		var saw: Array[int] = []
-		for w: Person in sim.witnesses(p):
-			saw.append(w.id)
-		sim.emit_event(&"theft", p.id, {"item": part.id, "kind": kind, "amount": amount, "owner": whose, "seen_by": saw})
+	if stolen != null:
+		var inside: bool = stolen != i
+		_tell_theft(sim, p, stolen if inside else part, stolen.amount if inside else amount, whose, [p.place])
 	return SimSystem.done({"item": part.id, "amount": amount, "slot": slot})
 
 
-## Someone at work may handle the pots and tools of the place, but not its goods.
-static func _works_with(p: Person, owner: String, i: Item) -> bool:
-	return Stacks.is_count(i) and p.job != "" and p.activity.get("verb", "") == "work" and Data.dict("jobs")[p.job].payer == owner
+## The first thing here that is not theirs to take, or null. Staff may handle the
+## tools of the place while they work, but nothing that is for sale. Those tools
+## are marked, and carrying one out of the door is theft (see left_place).
+static func _not_theirs(sim: Sim, p: Person, i: Item) -> Item:
+	for o: Item in Stacks.with_contents(sim, i):
+		if Stacks.may_have(sim, p, o.owner):
+			continue
+		if not _works_with(sim, p, o):
+			return o
+		o.state["lent"] = Data.dict("jobs")[p.job].place
+	return null
+
+
+static func _works_with(sim: Sim, p: Person, i: Item) -> bool:
+	return Stacks.is_count(i) and p.job != "" and p.activity.get("verb", "") == "work" and Data.dict("jobs")[p.job].payer == i.owner and not Shops.on_sale(sim, i)
+
+
+static func _tell_theft(sim: Sim, p: Person, i: Item, amount: float, owner: String, places: Array) -> void:
+	var saw: Array[int] = []
+	for w: Person in sim.living():
+		if w != p and w.is_awake() and w.place in places and sim.near(w, p.pos, float(Data.dict("body").see_m)):
+			saw.append(w.id)
+	sim.emit_event(&"theft", p.id, {"item": i.id, "kind": i.kind, "amount": amount, "owner": owner, "seen_by": saw})
+
+
+## Walking out with a tool of the workplace. Those inside and outside may see it.
+static func left_place(sim: Sim, p: Person, from: String) -> void:
+	for held: Item in sim.carried(p.id):
+		for i: Item in Stacks.with_contents(sim, held):
+			if i.state.get("lent", "") == from:
+				i.state.erase("lent")
+				_tell_theft(sim, p, i, i.amount, i.owner, [from, p.place])
 
 
 static func put(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
@@ -71,6 +100,9 @@ static func put(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
 		return SimSystem.fail(why)
 	var kind: String = i.kind
 	var part: Item = Stacks.settle(sim, Stacks.detach(sim, i, amount), where)
+	if not Stacks.has(sim, p, part):
+		for o: Item in Stacks.with_contents(sim, part):
+			o.state.erase("lent")
 	sim.emit_event(&"put", p.id, {"item": part.id, "kind": kind, "amount": amount, "to": args.get("into", 0)})
 	return SimSystem.done({"item": part.id, "amount": amount})
 
@@ -98,17 +130,23 @@ static func give(sim: Sim, p: Person, args: Dictionary) -> Dictionary:
 	var where: Dictionary = Sim.in_hands(to)
 	if Stacks.room(sim, i, amount, where, owner) != "":
 		where = Sim.in_bag(to)
-		if Stacks.food_in(i) > 0.5 or Stacks.room(sim, i, amount, where, owner) != "":
+		if Stacks.room(sim, i, amount, where, owner) != "":
 			return SimSystem.fail("too_heavy")
 	var kind: String = i.kind
 	var part: Item = Stacks.detach(sim, i, amount)
 	part.owner = owner
+	for o: Item in Stacks.with_contents(sim, part):
+		if o != part and Stacks.may_have(sim, p, o.owner):
+			o.owner = to.key()
 	part = Stacks.settle(sim, part, where)
 	sim.emit_event(&"gave", p.id, {"item": part.id, "kind": kind, "amount": amount, "to": to.id})
 	return SimSystem.done({"item": part.id, "amount": amount})
 
 
-## The dead let go of what they held, so it is not lost with them.
-static func drop_all(sim: Sim, p: Person) -> void:
+## What the dead owned goes to `heir`, or to nobody. They let go of what they held.
+static func died(sim: Sim, p: Person, heir: Person) -> void:
+	for i: Item in sim.items.values():
+		if i.owner == p.key():
+			i.owner = heir.key() if heir != null else ""
 	for i: Item in sim.carried(p.id):
 		Stacks.settle(sim, i, Sim.at_place(p.place, p.pos))

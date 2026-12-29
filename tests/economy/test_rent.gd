@@ -30,23 +30,63 @@ func test_missing_rent_gets_worse_but_nobody_is_thrown_out() -> void:
 	var sim: Sim = Kit.town()
 	var heard: Array[Dictionary] = Kit.listen(sim, ["unpaid"])
 	var eco: SimSystem = sim.system(&"economy")
+	var rent: int = Data.dict("shops").rent.homes.home
 	sim.step(6.0 * 1440.0 + 180.0)
-	same(eco.call("rent_owed", "home"), 240, "too little for the rent")
+	same(eco.rent_owed("home"), rent, "too little for the rent")
 	same(sim.person(1).money, 140, "and nothing is taken at first")
-	check(heard.any(func(e: Dictionary) -> bool: return e.actor == 1 and e.data.why == "rent"), "she hears about it")
+	var hers: Array = heard.filter(func(e: Dictionary) -> bool: return e.actor == 1)
+	same(hers[0].data, {"amount": rent, "why": "rent", "from": "p:1", "to": Sim.OUTSIDE, "home": "home", "days_late": 0}, "she hears about it")
 	sim.step(3.0 * 1440.0)
 	same(sim.person(1).money, 40, "the collector comes back, and leaves a little")
-	same(eco.call("rent_owed", "home"), 240 - 100 - 20, "that much less to pay")
+	same(eco.rent_owed("home"), rent - 100 - 20, "that much less to pay")
 	sim.step(3.0 * 1440.0)
-	same(eco.call("rent_owed", "home"), 120 + 6 + 240, "the next rent and a late fee")
+	same(eco.rent_owed("home"), rent - 120 + ceili((rent - 120) * 0.05) + rent, "the next rent and a late fee")
 	check(Kit.find(sim, "steam", "p:2") != null, "the kitchen is whole")
 	sim.step(4.0 * 1440.0)
-	check(Kit.find(sim, "steam", "p:2") == null, "now things are taken")
+	check(Kit.find(sim, "steam", "p:2") == null, "now things are taken, the dearest first")
 	check(Kit.find(sim, "pot", "p:2") != null, "never the pot")
 	same(sim.person(1).home, "home", "she still lives there")
 	sim.pay(Sim.OUTSIDE, "p:1", 3000, "test")
 	sim.step(1440.0)
-	same(eco.call("rent_owed", "home"), 0, "money clears it")
+	same(eco.rent_owed("home"), 0, "money clears it")
+
+
+func test_a_small_debt_costs_a_small_thing_and_gives_change() -> void:
+	var sim: Sim = Kit.town()
+	sim.pay("p:1", Sim.OUTSIDE, 140, "test")
+	sim.pay("p:2", Sim.OUTSIDE, 60, "test")
+	var eco: SimSystem = sim.system(&"economy")
+	eco.rent.late["home"] = {"owed": 5, "since": -9}
+	sim.step(180.0)
+	same(eco.rent_owed("home"), 0, "paid")
+	check(Kit.find(sim, "steam", "p:2") != null and Kit.find(sim, "pan", "p:2") != null, "not with the pan")
+	same(sim.person(2).money, 20 - 5, "a bowl is worth 20 and Rs 5 were owed")
+
+
+func test_things_taken_count_against_the_debt() -> void:
+	var sim: Sim = Kit.town()
+	sim.pay("p:1", Sim.OUTSIDE, 140, "test")
+	sim.pay("p:2", Sim.OUTSIDE, 60, "test")
+	var eco: SimSystem = sim.system(&"economy")
+	eco.rent.late["home"] = {"owed": 1000, "since": -9}
+	sim.step(180.0)
+	same(eco.rent_owed("home"), 1000 - 150, "half the price of the steamer")
+
+
+func test_rent_cannot_be_dodged_by_spending_every_evening() -> void:
+	var sim: Sim = Kit.town()
+	sim.person(1).job = "farm_hand"
+	var paid: Array[Dictionary] = Kit.listen(sim, ["paid"])
+	for n: int in 18:
+		Kit.work_day(sim)
+		if sim.person(1).money > 0:
+			sim.pay("p:1", Sim.OUTSIDE, sim.person(1).money, "a feast")
+	var rent: int = 0
+	for e: Dictionary in paid:
+		rent += e.data.amount if e.actor == 1 and e.data.why == "rent" else 0
+	check(rent >= 10 * 80, "part of each wage went to the rent: Rs %d" % rent)
+	var wages: Array = paid.filter(func(e: Dictionary) -> bool: return e.actor == 1 and e.data.why == "wage")
+	check(rent <= wages.size() * int(wages[0].data.amount) / 2, "but never more than half")
 
 
 func test_pension_and_owners() -> void:
@@ -56,4 +96,7 @@ func test_pension_and_owners() -> void:
 	sim.step(1440.0)
 	same(sim.person(8).money, asha + int(Data.dict("shops").daily.pension.amount), "Asha has her pension")
 	same(sim.balance("shop:market"), int(Data.dict("shops").daily.money_cap["shop:market"]), "the owner took the rest")
+	sim.pay("shop:tea_stall", Sim.OUTSIDE, sim.balance("shop:tea_stall"), "test")
+	sim.step(1440.0)
+	same(sim.balance("shop:tea_stall"), int(Data.dict("shops").daily.till_floor["shop:tea_stall"]), "and fills an empty till")
 	same(Kit.money_total(sim), 0, "nothing came from nowhere")

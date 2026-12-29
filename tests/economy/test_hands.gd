@@ -159,3 +159,107 @@ func test_the_dead_let_go() -> void:
 	p.alive = false
 	sim.emit_event(&"died", 1, {"cause": "test"})
 	check(sim.can_reach(Kit.stand(sim, 2, SHELF), rice), "the family can pick it up")
+
+
+func test_giving_a_basket_gives_what_is_in_it() -> void:
+	var sim: Sim = Kit.town()
+	var a: Person = Kit.stand(sim, 1, SHELF)
+	Kit.stand(sim, 5, SHELF)
+	var basket: Item = Kit.give_new(sim, 1, "basket", 1.0, "hands")
+	var inner: Item = sim.make_item("basket", 1.0, Sim.in_item(basket), a.key())
+	var rice: Item = sim.make_item("rice", 500.0, Sim.in_item(inner), "p:2")
+	var stolen: Item = sim.make_item("egg", 100.0, Sim.in_item(inner), "shop:market")
+	check(sim.submit(1, &"give", {"item": basket.id, "to": 5}).ok, "a basket of food")
+	same([basket.owner, inner.owner, rice.owner], ["p:5", "p:5", "p:5"], "all of it is his, also what was Amma's")
+	same(stolen.owner, "shop:market", "but stolen eggs stay stolen")
+
+
+func test_a_basket_hides_no_theft() -> void:
+	var sim: Sim = Kit.town()
+	var heard: Array[Dictionary] = Kit.listen(sim, ["theft"])
+	Kit.stand(sim, 1, SHELF)
+	var basket: Item = sim.make_item("basket", 1.0, Sim.at_place("home", SHELF))
+	var rice: Item = sim.make_item("rice", 500.0, Sim.in_item(basket), "p:5")
+	sim.submit(1, &"take", {"item": basket.id})
+	same(heard.size(), 1, "his rice went with it")
+	same([heard[0].data.item, heard[0].data.owner], [rice.id, "p:5"], "and that is what was stolen")
+
+
+func test_staff_cannot_carry_off_the_goods() -> void:
+	var sim: Sim = Kit.town()
+	var heard: Array[Dictionary] = Kit.listen(sim, ["theft"])
+	Kit.to_hour(sim, 9.0)
+	Kit.at_work(sim, 3)
+	Kit.stand(sim, 3, Vector3(20, 0, 17))
+	for kind: String in ["pan", "knife", "basket"]:
+		check(sim.submit(3, &"take", {"item": Kit.find(sim, kind, "shop:market").id, "slot": "bag"}).ok, "takes a " + kind)
+	same(heard.map(func(e: Dictionary) -> String: return e.data.kind), ["pan", "knife", "basket"], "each is a theft")
+
+
+func test_tools_of_the_place_are_stolen_at_the_door() -> void:
+	var sim: Sim = Kit.town()
+	var heard: Array[Dictionary] = Kit.listen(sim, ["theft"])
+	Kit.at_work(sim, 6)
+	Kit.stand(sim, 6, Vector3(33.5, 0, 13))
+	Kit.stand(sim, 1, Vector3(36, 0, 11))
+	var pan: Item = Kit.find(sim, "pan", "shop:tea_stall")
+	var pot: Item = Kit.find(sim, "pot", "shop:tea_stall")
+	check(sim.submit(6, &"take", {"item": pan.id}).ok, "the cook uses the pan")
+	check(sim.submit(6, &"put", {"item": pan.id}).ok, "and puts it down")
+	sim.submit(6, &"take", {"item": pot.id})
+	same(heard.size(), 0, "nothing wrong with that")
+	sim.submit(6, &"move_to", {"place": "house_2"})
+	sim.step(5.0)
+	same(heard.size(), 1, "walking home with the pot is another matter")
+	same([heard[0].data.item, heard[0].data.seen_by], [pot.id, [1]], "and someone inside saw it")
+	sim.step(60.0)
+	same(heard.size(), 1, "once")
+
+
+func test_soup_stays_out_of_bags() -> void:
+	var sim: Sim = Kit.town()
+	Kit.stand(sim, 1, SHELF)
+	var in_bag: Item = Kit.give_new(sim, 1, "basket", 1.0)
+	var bowl: Item = Kit.give_new(sim, 1, "bowl", 1.0, "hands")
+	bowl.state["vessel"] = {"id": "bowl", "items": [], "water": 200.0, "oil": 0.0}
+	same(sim.submit(1, &"put", {"item": bowl.id, "into": in_bag.id}).why, "cannot", "not into a basket in the bag")
+	var basket: Item = sim.make_item("basket", 1.0, Sim.at_place("home", SHELF), "p:1")
+	check(sim.submit(1, &"put", {"item": bowl.id, "into": basket.id}).ok, "into one on the floor")
+	same(sim.submit(1, &"take", {"item": basket.id, "slot": "bag"}).data.get("slot"), "hands", "and that is carried by hand")
+
+
+func test_every_box_around_has_its_limit() -> void:
+	var sim: Sim = Kit.town()
+	var p: Person = Kit.stand(sim, 1, SHELF)
+	var shelf: Item = sim.lying_in("home")[0]
+	var basket: Item = sim.make_item("basket", 1.0, Sim.in_item(shelf), p.key())
+	sim.make_item("flour", 60000.0 - sim.system(&"economy").weight_of(sim, shelf) + 1.0 - 100.0, Sim.in_item(shelf), "p:2")
+	var rice: Item = Kit.give_new(sim, 1, "rice", 500.0)
+	same(sim.submit(1, &"put", {"item": rice.id, "into": basket.id}).why, "full", "the basket has room, the shelf has not")
+	sim.move_item(basket, Sim.in_bag(p))
+	sim.make_item("lentils", 4000.0, Sim.in_item(basket), p.key())
+	sim.make_item("flour", 7000.0, Sim.in_hands(p), p.key())
+	sim.make_item("sugar", 2600.0, Sim.in_bag(p), p.key())
+	sim.submit(1, &"take", {"item": rice.id})
+	sim.submit(1, &"put", {"item": rice.id})
+	var big: Item = sim.make_item("rice", 950.0, Sim.in_hands(p), "p:5")
+	same(sim.submit(1, &"put", {"item": big.id, "into": basket.id}).why, "too_heavy", "what is in the basket hangs on the shoulder too")
+
+
+func test_no_crumbs() -> void:
+	var sim: Sim = Kit.town()
+	var sugar: Item = Kit.give_new(sim, 1, "sugar", 100.0)
+	var r: Dictionary = sim.submit(1, &"put", {"item": sugar.id, "amount": 99.998})
+	same(sim.item(sugar.id).where.in, "place", "all of it")
+	close(r.data.amount, 100.0, 0.0001, "and no dust in the bag")
+
+
+func test_mixing_old_and_new() -> void:
+	var sim: Sim = Kit.town()
+	var a: Item = Kit.give_new(sim, 1, "tomato", 300.0)
+	a.state["fresh"] = 0.5
+	var b: Item = sim.make_item("tomato", 100.0, Sim.at_place("home", sim.person(1).pos), "p:1")
+	b.state["fresh"] = 0.6
+	sim.submit(1, &"take", {"item": b.id, "slot": "bag"})
+	close(a.amount, 400.0, 0.001, "one heap")
+	close(a.state.fresh, 0.525, 0.0001, "as fresh as its parts together")
