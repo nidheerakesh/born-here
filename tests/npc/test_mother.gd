@@ -21,10 +21,15 @@ func test_neighbours_help_a_little_and_it_is_not_enough() -> void:
 	check(gifts >= 1, "somebody came by with food")
 
 
+## How the player's character looks after her differs from town to town: by the
+## spoon, at the clinic, or with a pot on the stove, which she eats from herself.
 func test_looked_after_she_gets_well() -> void:
-	var w: NpcWatcher = NpcWatcher.new(23, true)
-	w.days(6.0)
-	var rosa: Person = w.sim.person(2)
-	check(rosa.alive and rosa.health > 80.0, "health %.0f" % rosa.health)
-	check(NpcMemory.owes(w.sim, rosa, 1) > 20.0, "and she knows who did it")
-	check(NpcMemory.warmth(rosa, 1) > 80.0, "warmly")
+	var grateful: int = 0
+	for s: int in [23, 24, 25]:
+		var w: NpcWatcher = NpcWatcher.new(s, true)
+		w.days(6.0)
+		var rosa: Person = w.sim.person(2)
+		check(rosa.alive and rosa.health > 80.0, "seed %d: health %.0f" % [s, rosa.health])
+		check(NpcMemory.warmth(rosa, 1) > 80.0, "seed %d: she is fond of her child" % s)
+		grateful += 1 if NpcMemory.owes(w.sim, rosa, 1) > 20.0 else 0
+	check(grateful >= 2, "and she knows who did it, in %d towns of 3" % grateful)
