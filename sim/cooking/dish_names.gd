@@ -80,8 +80,8 @@ static func dish(v: Dictionary, r: Dictionary) -> String:
 		return _banana(v, r)
 	if ks.has("chicken"):
 		return _chicken(v, r)
-	if _is_rasam(v, r):
-		return "Rasam"
+	if _is_tomato_broth(v, r):
+		return "Peppery tomato broth"
 	if ks.has("lentils"):
 		return _lentils(v, r)
 	if ks.has("coconut"):
@@ -227,7 +227,7 @@ static func _classic(v: Dictionary, r: Dictionary) -> String:
 		if free > 0.45:
 			return "Egg curry"
 		if r.scr > 0.25:
-			return "Scrambled egg with potato" if rest == ["potato"] else "Egg bhurji"
+			return "Scrambled egg with potato" if rest == ["potato"] else "Spiced scrambled egg"
 		if r.beat > 0.4:
 			return cap(_words(rest)) + " omelette"
 		return "Egg roast with " + _words(rest)
@@ -260,12 +260,12 @@ static func _rice(v: Dictionary, r: Dictionary, sug: bool, dry: bool, oily: bool
 	var ks: Array = r.ks
 	var wet: float = r.free * r.M / KitchenRules.grams(v, "rice")
 	if _only(ks, ["rice", "choc"]) and r.milky:
-		return "Chocolate rice pudding" if ks.has("choc") else "Rice payasam" if sug else "Milk rice"
+		return "Chocolate rice pudding" if ks.has("choc") else "Rice pudding" if sug else "Milk rice"
 	if ks == ["rice"]:
 		if KitchenRules.grams(v, "sugar") > 8.0:
-			return "Sweet kanji" if wet > 1.2 else "Sweet rice"
+			return "Sweet rice porridge" if wet > 1.2 else "Sweet rice"
 		if wet > WET_RICE:
-			return "Kanji"
+			return "Rice porridge"
 		if oily and dry:
 			return "Fried rice"
 		if wet > 0.35:
@@ -284,7 +284,7 @@ static func _rice(v: Dictionary, r: Dictionary, sug: bool, dry: bool, oily: bool
 		if ks.has("fish"):
 			return "Fish fried rice"
 		return "Fried rice with " + _words(rest)
-	return ("Kanji with " if wet > WET_RICE else "Rice with ") + _words(rest)
+	return ("Rice porridge with " if wet > WET_RICE else "Rice with ") + _words(rest)
 
 
 static func _dough(v: Dictionary, r: Dictionary, db: int, sug: bool, dry: bool) -> String:
@@ -298,14 +298,14 @@ static func _dough(v: Dictionary, r: Dictionary, db: int, sug: bool, dry: bool) 
 			return "Boiled dumplings" if r.free < 1.0 else "Flour porridge"
 		if dry and c > 0.25:
 			if v.flat == 1:
-				return "Puri" if r.deep else "Paratha" if r.oil > 0.06 else "Potato roti" if ks.has("potato") else "Roti"
+				return "Puri" if r.deep else "Paratha" if r.oil > 0.06 else "Potato flatbread" if ks.has("potato") else "Flatbread"
 			if hyd <= 1.0:
 				return "Fried dough balls" if r.deep else "Thick pan bread"
 			if ks.has("onion") or ks.has("potato"):
 				return "Savoury pancake with " + _words(_less(ks, ["flour", "egg"]))
 			if ks.has("choc"):
 				return "Chocolate pancake"
-			return "Pancake" if ks.has("egg") or v.milk > 10.0 or sug else "Flour dosa"
+			return "Pancake" if ks.has("egg") or v.milk > 10.0 or sug else "Crepe"
 		if c < 0.3:
 			if ks.size() > 1:
 				return ""
@@ -383,7 +383,7 @@ static func _banana(v: Dictionary, r: Dictionary) -> String:
 		var with: String = " with coconut" if ks.has("coconut") else ""
 		if r.milky or (with != "" and r.free > 0.3):
 			if v.T > HOT_C and KitchenRules.grams(v, "sugar") > SWEET_G:
-				return "Banana payasam"
+				return "Banana pudding"
 			return ("Banana in milk" if v.T <= HOT_C else "Banana in warm milk") + with if r.milky else ""
 		if with != "":
 			return "Banana" + with if v.water < 5.0 and not dry else ""
@@ -398,9 +398,9 @@ static func _banana(v: Dictionary, r: Dictionary) -> String:
 		if dry and KitchenRules.dough(v) != 0 and _c(v, "flour") > 0.6:
 			return "Banana fritters" if r.deep else "Banana pancake"
 		if v.stm > STEAMED_MIN and _c(v, "flour") > 0.7:
-			return "Puttu with banana" if ks.has("coconut") else "Steamed banana cake"
+			return "Steamed coconut roll with banana" if ks.has("coconut") else "Steamed banana cake"
 	if _only(ks, ["banana", "rice", "coconut"]) and ks.size() == 3 and v.stm > STEAMED_MIN and _c(v, "rice") >= RICE_DONE:
-		return "Puttu with banana"
+		return "Steamed coconut roll with banana"
 	return ""
 
 
@@ -418,7 +418,7 @@ static func _chicken(v: Dictionary, r: Dictionary) -> String:
 		var wet: float = r.free * r.M / KitchenRules.grams(v, "rice")
 		if wet < DRY_RICE and dry and oily:
 			return "Chicken fried rice"
-		return ("Kanji with " if wet > WET_RICE else "Rice with ") + _words(rest)
+		return ("Rice porridge with " if wet > WET_RICE else "Rice with ") + _words(rest)
 	if ks.has("flour"):
 		return "Crispy fried chicken" if _only(ks, ["chicken", "flour", "egg"]) and dry and r.deep and c >= 0.8 else ""
 	if not _only(ks, ["chicken", "onion", "tomato", "potato", "coconut"]):
@@ -448,35 +448,35 @@ static func _lentils(v: Dictionary, r: Dictionary) -> String:
 		if v.water < 2.0 and c < 0.15:
 			return "Roasted lentils" if r.brown > 0.15 else "Dry lentils"
 		if r.free > 0.3:
-			return "Undercooked dal" if v.T > HOT_C or c > 0.2 else "Lentils soaking in water"
+			return "Undercooked lentil stew" if v.T > HOT_C or c > 0.2 else "Lentils soaking in water"
 		return ""
 	if c < 0.8:
 		return ""
 	if sug:
-		return "Lentil payasam" if _only(ks, ["lentils", "coconut", "rice"]) else ""
+		return "Sweet lentil pudding" if _only(ks, ["lentils", "coconut", "rice"]) else ""
 	if r.milky:
 		return ""
 	if ks.has("rice"):
 		var rest: Array = _less(ks, ["rice", "lentils", "coconut"])
 		if _only(rest, ["onion", "tomato", "potato", "egg"]) and _c(v, "rice") >= RICE_DONE and _all_done(v, rest, VEG_DONE):
-			return "Rice and dal" + (" with " + _words(rest) if rest else "")
+			return "Rice and lentil stew" + (" with " + _words(rest) if rest else "")
 		return ""
 	var veg: Array = _less(ks, ["lentils", "coconut"])
 	if not _only(veg, ["onion", "tomato", "potato", "egg"]) or not _all_done(v, veg, VEG_DONE) or KitchenRules.grams(v, "lentils") < r.M * 0.2:
 		return ""
 	if r.free > 4.0:
-		return "Thin dal"
+		return "Lentil soup"
 	if r.free < 0.1 and v.fry > FRIED_MIN:
-		return "Fried lentils" if v.oil > OILY_ML or v.ol > 0 else "Dry dal"
-	# Sambar is sour with tomato, has vegetables in it, and its powder is mostly coriander and chilli.
+		return "Fried lentils" if v.oil > OILY_ML or v.ol > 0 else "Thick lentils"
+	# Sour lentil and vegetable stew is sour with tomato, has vegetables in it, and its powder is mostly coriander and chilli.
 	if veg.has("tomato") and (veg.has("onion") or veg.has("potato")) and not veg.has("egg") and KitchenRules.has(v, "coriander") and _hot(v):
-		return "Sambar"
+		return "Sour lentil and vegetable stew"
 	var extra: Array = _in_order(veg, ["potato", "egg"])
-	return "Dal with " + _words(extra) if extra else "Dal"
+	return "Lentil stew with " + _words(extra) if extra else "Lentil stew"
 
 
 ## A thin, sour, peppery broth: tomato soup has neither the heat nor the leaves and garlic.
-static func _is_rasam(v: Dictionary, r: Dictionary) -> bool:
+static func _is_tomato_broth(v: Dictionary, r: Dictionary) -> bool:
 	var ks: Array = r.ks
 	return ks.has("tomato") and _only(ks, ["tomato", "lentils"]) and KitchenRules.grams(v, "lentils") < r.M * 0.35 \
 		and r.free > 0.75 and v.boil > 1.0 and not r.milky and _all_done(v, ks, VEG_DONE) and _hot(v) \
@@ -499,12 +499,12 @@ static func _coconut(v: Dictionary, r: Dictionary) -> String:
 	if rest == ["rice"] and _c(v, "rice") >= RICE_DONE:
 		var wet: float = r.free * r.M / KitchenRules.grams(v, "rice")
 		if v.stm > STEAMED_MIN:
-			return "Puttu"
+			return "Steamed coconut roll"
 		if sug or r.milky:
-			return "Sweet coconut rice" if not r.milky and wet < DRY_RICE else "Rice payasam" if sug else "Milk rice"
-		return "Kanji with coconut" if wet > WET_RICE else "Coconut rice"
+			return "Sweet coconut rice" if not r.milky and wet < DRY_RICE else "Rice pudding" if sug else "Milk rice"
+		return "Rice porridge with coconut" if wet > WET_RICE else "Coconut rice"
 	if rest == ["flour"] and v.stm > STEAMED_MIN and _c(v, "flour") > 0.7:
-		return "Puttu" if KitchenRules.avg(v, "flour", "hyd") < 1.0 else "Steamed coconut cake"
+		return "Steamed coconut roll" if KitchenRules.avg(v, "flour", "hyd") < 1.0 else "Steamed coconut cake"
 	if KitchenRules.grams(v, "coconut") > r.M * 0.6:
 		return ""
 	# Coconut goes into many dishes: a curry stays a curry, anything else is "with coconut".
