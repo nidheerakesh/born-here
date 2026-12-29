@@ -143,7 +143,7 @@ static func plan_day(n: NpcSystem, sim: Sim, p: Person, m: Dictionary) -> void:
 static func _look_up(n: NpcSystem, sim: Sim, p: Person, m: Dictionary) -> void:
 	m.look_at = sim.clock.t + float(_d.recheck_min)
 	var busy: Dictionary = m.task
-	if busy.get("do", "") in ["cook", "stow", "funeral", "stove", "escort", "along"]:
+	if busy.get("do", "") in ["cook", "stow", "funeral", "stove", "escort", "along"] or busy.get("do", "") == "work" and NpcWork.keeps_on(n, sim, p):
 		return
 	var all: Array[Dictionary] = _options(n, sim, p, m)
 	var best: Dictionary = _best(sim, m, all)

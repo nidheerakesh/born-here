@@ -57,6 +57,13 @@ static func options(_n: NpcSystem, sim: Sim, p: Person, m: Dictionary, all: Arra
 	all.append({"do": "work", "score": score})
 
 
+## In the middle of a shift with nothing the matter there is nothing to weigh up.
+static func keeps_on(n: NpcSystem, sim: Sim, p: Person) -> bool:
+	return p.activity.get("verb", "") == "work" and p.place == _job(p).get("place", "") and shift_now(sim, p) and n.funerals.is_empty() \
+		and float(p.needs.hunger) > 35.0 and float(p.needs.thirst) > float(_d.needs.drink.soon) and float(p.needs.energy) > float(_d.day.nap_below) \
+		and float(p.needs.hygiene) > float(_d.needs.wash.must) and p.conditions.is_empty() and p.health > 50.0 and not on_break(sim, p)
+
+
 static func _seek_option(sim: Sim, p: Person, m: Dictionary, all: Array[Dictionary], ill: float) -> void:
 	if p.age < 18.0 or p.age >= 60.0 or ill > 10.0 or p.health < 75.0 or not sim.clock.between(7.0, 12.0):
 		return

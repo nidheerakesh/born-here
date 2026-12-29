@@ -146,6 +146,8 @@ static func greeting(n: NpcSystem, sim: Sim, p: Person, o: Person) -> String:
 		return pick(n, sim, p, "greet.cold", {"you": o.name})
 	if not p.relations.has(o.id):
 		NpcMemory.tie(p, o.id)
+		if not NpcMemory.latest(o, "moved_in", o.id).is_empty():
+			NpcMemory.add(sim, p, "moved_in", o.id, o.id, o.home)
 		return pick(n, sim, p, "greet.first", {"you": o.name})
 	if NpcMemory.owes(sim, p, o.id) > 25.0 and not NpcMemory.is_family(p, o.id) and sim.rng.randf() < 0.6:
 		group = "greet.owe"

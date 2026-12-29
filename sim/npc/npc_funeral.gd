@@ -68,7 +68,7 @@ static func options(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, all: Array
 			continue
 		var walk: float = NpcWalk.metres(p, sim.map.centre(PLACE)) * 1.35 / (float(Data.dict("body").walk_m_per_min) * 0.85)
 		if sim.clock.t > float(f.at) - walk - float(_d.gather_min):
-			all.append({"do": "funeral", "who": f.who, "score": 91.0})
+			all.append({"do": "funeral", "who": f.who, "score": float(_d.pull)})
 	var grief: Dictionary = NpcMemory.grief(sim, p)
 	if not grief.is_empty() and n.graves.any(func(g: Dictionary) -> bool: return int(g.who) == int(grief.who)) and sim.clock.between(9.0, 18.5):
 		all.append({"do": "mourn", "who": grief.who, "score": 22.0 + float(grief.weight) * 0.35 + NpcMind.noise(sim)})

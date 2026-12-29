@@ -41,6 +41,9 @@ func verbs() -> Array[StringName]:
 func setup(sim: Sim) -> void:
 	for p: Person in sim.living():
 		mind(p)
+		for o: Person in sim.living():  # a small town: they all know each other by sight
+			if o != p:
+				NpcMemory.tie(p, o.id)
 
 
 func apply(sim: Sim, actor: Person, verb: StringName, args: Dictionary) -> Dictionary:
