@@ -96,9 +96,9 @@ func _kind(n: String) -> String:
 	return {"props": "prop", "food": "food", "street": "street"}.get(folder, "tree" if n.begins_with("tree_") else "prop")
 
 
-## Things a person can bump into. Drawn-many plants, ground and small soft plants have none.
+## Things a person can bump into. Drawn-many plants and small soft plants have none.
 func _needs_solid(n: String) -> bool:
-	return n != "ground" and n not in ["bush_fern", "bush_lavender"] and not (n.begins_with("grass_") or n.begins_with("flowers_") or n.begins_with("wood_"))
+	return n not in ["bush_fern", "bush_lavender"] and not (n.begins_with("grass_") or n.begins_with("flowers_") or n.begins_with("wood_"))
 
 
 func _bytes(dir: String) -> int:

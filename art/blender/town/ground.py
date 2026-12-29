@@ -72,6 +72,8 @@ def ground(m):
     for i, (pts, wide, mat, colour, lift) in enumerate(TRACKS):
         path_patch(m.part("paths"), pts, wide, mat, colour, PATH + lift, 5 + i)
     puddles(m)
+    for x0, x1, z0, z1 in ((-HALF_X, -76, -HALF_Z, HALF_Z), (-52, HALF_X, -HALF_Z, HALF_Z), (-76, -52, -HALF_Z, -12), (-76, -52, 12, HALF_Z)):
+        m.solid(((x0 + x1) / 2, -.5, (z0 + z1) / 2), (x1 - x0, 1, z1 - z0), tag="Land")        # level all over; the pond has its own bed
     m.note(ends={"kerb": 90.0}, hidden=["puddles"], no_shadow=["grass", "hills", "road", "paths"])
 
 

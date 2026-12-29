@@ -79,11 +79,16 @@ static func shapes(model: Node) -> Array[CollisionShape3D]:
 	return out
 
 
+## Named parts must be there and have something to see: a mesh, or a light.
 static func parts(model: Node, wanted: Array) -> Array[String]:
 	var bad: Array[String] = []
 	for n: String in wanted:
-		if model.find_child(n, true, false) == null:
+		var part: Node = model.find_child(n, true, false)
+		var mesh: MeshInstance3D = part as MeshInstance3D
+		if part == null:
 			bad.append("has no part named " + n)
+		elif not part is Light3D and (mesh == null or mesh.mesh == null or mesh.mesh.get_surface_count() == 0):
+			bad.append("has nothing to see in part " + n)
 	return bad
 
 
