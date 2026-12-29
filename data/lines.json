@@ -109,7 +109,6 @@
 
  "ask.some": ["I have little to spare.", "I would, but my own shelf is half empty.", "Everybody asks me that this week."],
  "ask.warm": ["I am listening, {you}.", "For you, {you}, I will see what there is.", "I do not have much, but you know my door is open."],
- "ask.cold": ["No.", "Not from me."],
  "me.reply": ["I am sorry to hear that.", "That sounds hard, {you}.", "I know that feeling too well.", "Oh dear. That is a heavy thing."],
  "unsure": ["Hm. I am not sure what you mean.", "I do not know what to say to that.", "Is that so?", "I never thought about it like that.", "You have lost me there.", "That may be so.", "Funny you say that.", "I heard you, but I do not follow."],
  "unsure.question": ["I could not tell you.", "That is a good question. I have no answer.", "I really do not know.", "No idea, {you}."],

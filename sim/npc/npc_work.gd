@@ -144,6 +144,10 @@ static func work(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary
 		return true
 	var r: Dictionary = sim.submit(p.id, &"work", {})
 	if r.ok:
+		if not working and int(m.get("came", -1)) != sim.clock.day():
+			m.came = sim.clock.day()
+			if sim.clock.hour() > float(j.from) + 0.4:
+				NpcTalk.murmur(n, sim, p, "own.late")
 		NpcMind.wait(sim, m, 3.0)
 		return true
 	if r.why == "closed":

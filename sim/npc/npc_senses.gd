@@ -137,6 +137,8 @@ static func _ill(sim: Sim, p: Person) -> void:
 static func look(sim: Sim, w: Person, p: Person) -> void:
 	if NpcMind.illness(p) >= 20.0 and p.conditions.any(func(c: Dictionary) -> bool: return not c.signs.is_empty()):
 		NpcMemory.add(sim, w, "ill", p.id, p.id)
+	elif NpcMind.illness(p) < 12.0:  # up and well again
+		w.memories.erase(NpcMemory.latest(w, "ill", p.id))
 
 
 static func _job(sim: Sim, e: Dictionary) -> void:

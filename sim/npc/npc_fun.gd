@@ -175,7 +175,13 @@ static func fun(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary)
 		return true
 	var row: Dictionary = _d.kinds[t.kind]
 	if not t.has("spot"):
-		NpcTalk.invite(n, sim, p, t.kind, t.place)
+		if m.invite.get("place", "") == t.place and m.invite.get("kind", "") == t.kind:
+			var by: Person = sim.person(m.invite.by)
+			if by.alive and by.place == p.place and sim.near(p, by.pos, float(Data.dict("body").talk_m)):
+				NpcTalk.murmur(n, sim, p, "invite.yes", by.id)
+			m.invite = {}
+		else:
+			NpcTalk.invite(n, sim, p, t.kind, t.place)
 		if row.has("fixture"):
 			t.at = _free_fixture(sim, p, t.place, row)
 			if t.at == "":

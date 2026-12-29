@@ -28,7 +28,7 @@ static func _recall(n: NpcSystem, sim: Sim, p: Person) -> void:
 	var best: Dictionary = {}
 	var most: float = float(r.least)
 	for x: Dictionary in p.memories:
-		if absf(NpcMemory.now(sim, x)) > most:
+		if (int(x.from) == 0 or x.what == "died") and absf(NpcMemory.now(sim, x)) > most:
 			most = absf(NpcMemory.now(sim, x))
 			best = x
 	if best.is_empty():
