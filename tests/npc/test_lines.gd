@@ -19,9 +19,9 @@ func test_no_line_gives_advice() -> void:
 
 
 func test_the_check_knows_advice_when_it_sees_it() -> void:
-	for line: String in ["You should take her to the clinic.", "Go to the market.", "Maybe you could cook something.", "Why don't you rest?", "You need to eat.", "Try the soup.", "Hello. Buy some rice.", "If I were you I would sleep.", "You must drink water!", "Do not forget the rent.", "It would be better to wait.", "Talk to Lena about it."]:
+	for line: String in ["You should take her to the clinic.", "Go to the market.", "Maybe you could cook something.", "Why don't you rest?", "You need to eat.", "Try the soup.", "Hello. Buy some rice.", "If I were you I would sleep.", "You must drink water!", "Do not forget the rent.", "It would be better to wait.", "Talk to Lena about it.", "Well, take her to the clinic.", "OK, go home.", "Then feed her.", "Hm, buy rice.", "Put that back!", "Listen to me.", "I would take her to the clinic.", "It is time to see a doctor.", "You could steal it.", "She will die if nobody feeds her."]:
 		check(not NpcWords.no_advice(line), "let through: " + line)
-	for line: String in ["I am tired.", "Rosa coughs all night.", "The clinic opens at nine.", "I bought rice today."]:
+	for line: String in ["I am tired.", "Rosa coughs all night.", "The clinic opens at nine.", "I bought rice today.", "Well, I am off.", "I would rather be left alone."]:
 		check(NpcWords.no_advice(line), "wrongly stopped: " + line)
 
 

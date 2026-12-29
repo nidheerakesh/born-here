@@ -61,7 +61,7 @@ static func heard(n: NpcSystem, sim: Sim, e: Dictionary) -> void:
 	if not to.is_awake():
 		return
 	var read: Dictionary = NpcReader.read(sim, from, to, e.data.text)
-	_take_in(sim, to, from, read)
+	_take_in(n, sim, to, from, read)
 	var past: Array = m.spoken.get(from.id, [])
 	past = past.filter(func(t: float) -> bool: return sim.clock.t - t < float(_d.one_speaker_min))
 	if past.size() >= int(_d.one_speaker_most):
@@ -104,7 +104,7 @@ static func _wake_up(n: NpcSystem, sim: Sim, p: Person, from: Person, m: Diction
 
 
 ## What was said leaves its mark, whatever the answer is.
-static func _take_in(sim: Sim, p: Person, from: Person, read: Dictionary) -> void:
+static func _take_in(n: NpcSystem, sim: Sim, p: Person, from: Person, read: Dictionary) -> void:
 	match read.kind:
 		"insult":
 			NpcMemory.add(sim, p, "insulted", from.id, p.id, "", 0.8 + NpcMind.trait_of(p, "temper") * 0.6)
@@ -123,6 +123,12 @@ static func _take_in(sim: Sim, p: Person, from: Person, read: Dictionary) -> voi
 			if read.ill and o != null and o != p and o.alive:
 				var m: Dictionary = NpcMemory.add(sim, p, "ill", o.id, o.id)
 				m.from = from.id
+			if read.dead and o != null and o != p and not o.alive:  # nobody believes it of the living
+				if NpcMemory.latest(p, "died", o.id).is_empty():
+					NpcSenses.grieve(sim, p, o)
+					NpcMemory.latest(p, "died", o.id).from = from.id
+				NpcMemory.both_know(p, from, o.id)
+				NpcMind.cool(sim, n.mind(p), "sorry_%d_%d" % [from.id, o.id], 30.0 * Clock.per_day())
 
 
 static func saw_gesture(n: NpcSystem, sim: Sim, e: Dictionary) -> void:
@@ -183,8 +189,11 @@ static func _reply(n: NpcSystem, sim: Sim, p: Person, o: Person, read: Dictionar
 	match read.kind:
 		"hello":
 			var line: String = NpcWords.greeting(n, sim, p, o)
+			var word: String = _of_them(n, sim, p, o)
+			if word != "":
+				return line + " " + word
 			if NpcMind.illness(o) > 20.0 and sim.rng.randf() < 0.6:
-				return line + " " + NpcWords.pick(n, sim, p, "ask.ill", you)
+				return line + " " + NpcWords.pick(n, sim, p, _ask_ill(o), you)
 			return line + " " + NpcWords.pick(n, sim, p, "ask.how", you) if warm > 15.0 and sim.rng.randf() < 0.35 else NpcWords.with_tail(n, sim, p, line)
 		"bye":
 			return NpcWords.pick(n, sim, p, "bye.night" if sim.clock.between(20, 3) else "bye.family" if p.home == o.home else "bye", you)
@@ -212,7 +221,10 @@ static func _doing(n: NpcSystem, sim: Sim, p: Person, o: Person) -> String:
 	var t: Dictionary = n.mind(p).task
 	var vars: Dictionary = {"you": o.name}
 	if not p.path.is_empty() and sim.map.place_at(p.path[-1]) != p.place:
-		vars["place"] = NpcWords.place_name(sim.map.place_at(p.path[-1]))
+		var to: String = sim.map.place_at(p.path[-1])
+		if to == p.home:
+			return NpcWords.pick(n, sim, p, "doing.walk.home", vars)
+		vars["place"] = NpcWords.place_name(to)
 		return NpcWords.pick(n, sim, p, "doing.walk", vars)
 	var group: String = {"work": "work", "cook": "cook", "eat": "eat", "cafe": "eat", "shop": "shop", "fun": "fun", "rest": "rest", "sleep": "rest", "feed": "care", "water": "care", "bring": "care", "escort": "care", "funeral": "funeral", "mourn": "funeral"}.get(t.get("do", ""), "home")
 	if group == "cook":
@@ -234,6 +246,10 @@ static func _any_news(n: NpcSystem, sim: Sim, p: Person, o: Person) -> String:
 static func _about(n: NpcSystem, sim: Sim, p: Person, o: Person, read: Dictionary) -> String:
 	var who: Person = sim.person(read.who)
 	var vars: Dictionary = {"you": o.name, "who": who.name, "place": NpcWords.place_name(who.home)}
+	if read.dead and who != p and who != o:
+		if who.alive:
+			return NpcWords.pick(n, sim, p, "unsure", vars)
+		return NpcWords.pick(n, sim, p, "comfort" if who.home == o.home or NpcMemory.is_family(o, who.id) else "news.reply.death", vars)
 	if read.ill:
 		return NpcWords.pick(n, sim, p, "news.reply.ill", vars)
 	if who == o:
@@ -331,10 +347,35 @@ static func _see_player(n: NpcSystem, sim: Sim, p: Person, o: Person, m: Diction
 		return
 	m.greeted[o.id] = sim.clock.t
 	var line: String = NpcWords.greeting(n, sim, p, o)
-	if NpcMind.illness(o) > 20.0:
-		line += " " + NpcWords.pick(n, sim, p, "ask.ill", {"you": o.name})
+	var word: String = _of_them(n, sim, p, o)
+	if word != "":
+		line += " " + word
+	elif NpcMind.illness(o) > 20.0:
+		line += " " + NpcWords.pick(n, sim, p, _ask_ill(o), {"you": o.name})
 	if speak(sim, p, line, o.id):
 		m.waiting[o.id] = sim.clock.t + float(_d.ignored_min)
+
+
+## What they have on their mind about the person before them: a loss they heard of,
+## or something good that this person did. Each is said once. "" for nothing.
+static func _of_them(n: NpcSystem, sim: Sim, p: Person, o: Person) -> String:
+	if p.home == o.home:
+		return ""
+	var m: Dictionary = n.mind(p)
+	var dead: Person = NpcVisit.known_loss(sim, p, o)
+	if dead != null and NpcMind.ready(sim, m, "sorry_%d_%d" % [o.id, dead.id]):
+		NpcMind.cool(sim, m, "sorry_%d_%d" % [o.id, dead.id], 30.0 * Clock.per_day())
+		NpcMemory.both_know(p, o, dead.id)
+		return NpcWords.pick(n, sim, p, "comfort", {"you": o.name, "who": dead.name})
+	var deed: Dictionary = NpcMemory.good_deed(sim, p, o.id)
+	if deed.is_empty() or int(deed.about) == o.id or not NpcMind.ready(sim, m, "deed_%d" % o.id):
+		return ""
+	NpcMind.cool(sim, m, "deed_%d" % o.id, float(Data.dict("npc").memory.news_days) * Clock.per_day())
+	return NpcWords.pick(n, sim, p, "greet.deed", {"you": o.name, "about": sim.person(deed.about).name})
+
+
+static func _ask_ill(o: Person) -> String:
+	return "ask.cough" if o.conditions.any(func(c: Dictionary) -> bool: return "cough" in c.signs) else "ask.ill"
 
 
 ## Said hello and got nothing back, though the other stood right there.
@@ -412,7 +453,10 @@ static func _turn(n: NpcSystem, sim: Sim, c: Dictionary, p: Person, o: Person) -
 		"greet":
 			n.mind(p).greeted[o.id] = sim.clock.t
 			line = NpcWords.greeting(n, sim, p, o)
-		"how": line = NpcWords.how(n, sim, p, o)
+		"how":
+			line = NpcWords.how(n, sim, p, o)
+			if NpcWords.state(sim, p) == "grief":
+				NpcMemory.both_know(p, o, NpcMemory.grief(sim, p).who)
 		"topic": line = NpcWords.pick(n, sim, p, "small.reply", you)
 		"joke":
 			sim.submit(p.id, &"gesture", {"kind": "laugh", "to": o.id})
@@ -421,7 +465,7 @@ static func _turn(n: NpcSystem, sim: Sim, c: Dictionary, p: Person, o: Person) -
 			line = NpcWords.pick(n, sim, p, "comfort.reply", you)
 			if sim.near(p, o.pos, 1.9):
 				sim.submit(o.id, &"gesture", {"kind": "hug", "to": p.id})
-		"news.death", "news.ill", "news.bad", "news.good", "news.plain":
+		"news.death", "news.ill", "news.bad", "news.good", "news.plain", "news.known":
 			line = NpcWords.pick(n, sim, p, "news.reply." + String(c.last).trim_prefix("news."), you)
 		_:
 			var move: Array = _move(n, sim, c, p, o)
@@ -447,11 +491,13 @@ static func _move(n: NpcSystem, sim: Sim, c: Dictionary, p: Person, o: Person) -
 		done.append("comfort")
 		var sad: Dictionary = NpcMemory.grief(sim, o)
 		if not sad.is_empty() and float(sad.weight) > 25.0 and not NpcMemory.latest(p, "died", sad.who).is_empty():
+			NpcMemory.both_know(p, o, sad.who)
 			return [NpcWords.pick(n, sim, p, "comfort", {"you": o.name, "who": sim.person(sad.who).name}), "comfort"]
 		if NpcMind.illness(o) > 25.0:
 			return [NpcWords.pick(n, sim, p, "comfort.ill", you), "comfort"]
-	if "how%d" % p.id not in done and (p.home != o.home or NpcMind.illness(o) > 15.0) and sim.rng.randf() < 0.6:
-		done.append("how%d" % p.id)
+	var asked: String = "how_%d" % o.id
+	if NpcMind.ready(sim, n.mind(p), asked) and (p.home != o.home or NpcMind.illness(o) > 15.0) and sim.rng.randf() < 0.6:
+		NpcMind.cool(sim, n.mind(p), asked, float(_d.ask_again_h) * 60.0)
 		return [NpcWords.pick(n, sim, p, "ask.how", you), "how"]
 	if "news%d" % p.id not in done:
 		var m: Dictionary = NpcMemory.news_for(sim, p, o)
@@ -462,7 +508,7 @@ static func _move(n: NpcSystem, sim: Sim, c: Dictionary, p: Person, o: Person) -
 			var knew: bool = NpcMemory.hear(sim, o, m, p.id).is_empty()
 			var line: String = NpcWords.news(n, sim, p, m, o)
 			var kind: String = "news.death" if m.what == "died" else "news.ill" if m.what == "ill" else "news.bad" if float(m.feeling) < 0.0 and m.what in ["robbed", "stole", "insulted"] else "news.good" if m.what in ["fed", "saved", "cured", "helped", "visited"] else "news.plain"
-			return [line, "topic" if knew else kind]
+			return [line, "news.known" if knew else kind]
 	if sim.rng.randf() < 0.18:
 		return [NpcWords.pick(n, sim, p, "joke", you), "joke"]
 	var group: String = "small"

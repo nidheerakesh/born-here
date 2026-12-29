@@ -21,7 +21,7 @@ static func options(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, all: Array
 			all.append({"do": "bring", "who": o.id, "score": 56.0 + minf(owed * 0.3, 14.0), "owe": owed > 20.0})
 		if not NpcMind.ready(sim, m, "visit_%d" % o.id) or NpcWork.shift_now(sim, o) and not knows:
 			continue
-		var grieving: bool = warm >= float(_all.relations.warm) and _known_loss(sim, p, o)
+		var grieving: bool = warm >= float(_all.relations.warm) and known_loss(sim, p, o) != null
 		if warm >= float(_all.relations.warm) or knows and warm > 14.0:
 			var score: float = 20.0 + warm * 0.18 + NpcMind.trait_of(p, "social") * 9.0 + (14.0 if knows else 0.0) + (16.0 if grieving else 0.0)
 			all.append({"do": "visit", "who": o.id, "score": score + NpcMind.noise(sim)})
@@ -41,14 +41,14 @@ static func _may_bring(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, o: Pers
 	return lately < int(_d.bring_most) or owed >= 20.0 and lately < int(_d.bring_most) * 2
 
 
-## They heard that somebody dear to this friend has died.
-static func _known_loss(sim: Sim, p: Person, o: Person) -> bool:
+## Whom this person has lost lately, as far as `p` has heard. Null for nobody.
+static func known_loss(sim: Sim, p: Person, o: Person) -> Person:
 	for g: Dictionary in p.memories:
 		if g.what == "died" and sim.clock.t - float(g.t) < 5.0 * Clock.per_day():
 			var dead: Person = sim.person(g.who)
 			if dead != null and (dead.home == o.home or NpcMemory.is_family(o, dead.id)):
-				return true
-	return false
+				return dead
+	return null
 
 
 ## Something to eat for somebody ill: bought if there is time, else from the shelf.
@@ -66,7 +66,9 @@ static func bring(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionar
 	if o.place != p.place or not sim.near(p, o.pos, 1.95):
 		return _not_there(sim, m, t, "bring_%d" % o.id)
 	if not o.is_awake():
-		_call_softly(n, sim, p, o)
+		if not t.get("called", false):  # once is enough for a sleeper
+			t.called = true
+			_call_softly(n, sim, p, o)
 		return _not_there(sim, m, t, "bring_%d" % o.id, true)
 	var r: Dictionary = sim.submit(p.id, &"give", {"item": gift.id, "to": o.id})
 	if r.ok:

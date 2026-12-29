@@ -72,9 +72,14 @@ static func no_advice(text: String) -> bool:
 	for r: RegEx in _advice:
 		if r.search(low) != null:
 			return false
-	for part: String in low.replace("!", ".").replace("?", ".").replace(";", ".").split(".", false):
-		var word: String = part.strip_edges().get_slice(" ", 0).trim_suffix(",")
-		if word in _l.advice_first:
+	for mark: String in ["!", "?", ";", ":", ",", "\n"]:
+		low = low.replace(mark, ".")
+	for part: String in low.split(".", false):
+		var words: PackedStringArray = part.strip_edges().split(" ", false)
+		var at: int = 0
+		while at < words.size() - 1 and words[at] in _l.advice_lead:  # "well, then go home"
+			at += 1
+		if not words.is_empty() and words[at] in _l.advice_first:
 			return false
 	return true
 
@@ -83,7 +88,7 @@ static func no_advice(text: String) -> bool:
 
 ## What weighs most on them now, as part of a line's name: "ill", "hungry", ...
 static func state(sim: Sim, p: Person) -> String:
-	if not NpcMemory.grief(sim, p).is_empty():
+	if float(NpcMemory.grief(sim, p).get("weight", 0.0)) >= float(Data.dict("npc").memory.grief_speaks):
 		return "grief"
 	for c: Dictionary in p.conditions:
 		if float(c.severity) < 12.0:

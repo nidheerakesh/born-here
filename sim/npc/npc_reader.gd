@@ -5,17 +5,21 @@ class_name NpcReader extends RefCounted
 static var _l: Dictionary = Data.dict("lines")
 static var _r: Dictionary = _l.read
 const ILL: Array[String] = ["ill", "sick", "unwell", "coughing", "fever", "dying", "weak", "not well"]
+const DEAD: Array[String] = ["dead", "died", "passed away"]
+## Words that turn a sentence round: "she is not ill", "he isnt sick any more".
+const NOT: Array[String] = ["not", "isnt", "never", "wasnt", "no longer", "any more", "anymore"]
 
 
-## {kind, hello, question, who, thing, ill}. `kind` is one of the names in
+## {kind, hello, question, who, thing, ill, dead}. `kind` is one of the names in
 ## data/lines.json under "read", or person, thing, unsure.
 static func read(sim: Sim, from: Person, to: Person, text: String) -> Dictionary:
 	var t: String = _plain(text)
-	var out: Dictionary = {"kind": "unsure", "hello": _has(t, "hello"), "question": text.contains("?"), "who": 0, "thing": "", "ill": false}
+	var out: Dictionary = {"kind": "unsure", "hello": _has(t, "hello"), "question": text.contains("?"), "who": 0, "thing": "", "ill": false, "dead": false}
 	out.who = _person_in(sim, from, to, t)
 	var short: bool = t.strip_edges().get_slice_count(" ") <= 3
 	var at_you: bool = short or t.contains(" you ") or t.contains(" your ") or t.contains(" youre ")
-	if _has(t, "insult") and at_you and not t.contains(" not ") and not t.contains(" sorry "):
+	var of_me: bool = (t.contains(" i am ") or t.contains(" im ")) and not t.contains(" you ")
+	if _has(t, "insult") and at_you and not of_me and not t.contains(" not ") and not t.contains(" sorry "):
 		out.kind = "insult"
 		return out
 	for kind: String in ["sorry", "thanks", "come", "how", "name", "doing", "news", "want"]:
@@ -28,8 +32,9 @@ static func read(sim: Sim, from: Person, to: Person, text: String) -> Dictionary
 			return out
 	if int(out.who) > 0:
 		out.kind = "person"
-		for w: String in ILL:
-			out.ill = out.ill or t.contains(" " + w + " ") and not out.question
+		if not out.question:
+			out.ill = _any(t, ILL) and (t.contains(" not well ") or not _any(t, NOT))
+			out.dead = _any(t, DEAD) and not _any(t, NOT)
 		return out
 	for kind: String in ["me", "ask", "praise"]:
 		if _has(t, kind):
@@ -62,6 +67,10 @@ static func _has(t: String, group: String) -> bool:
 		if t.contains(" " + w + " "):
 			return true
 	return false
+
+
+static func _any(t: String, words: Array[String]) -> bool:
+	return words.any(func(w: String) -> bool: return t.contains(" " + w + " "))
 
 
 static func _thing_in(t: String) -> String:

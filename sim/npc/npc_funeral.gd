@@ -1,5 +1,5 @@
 class_name NpcFuneral extends RefCounted
-## The day after a death, those who cared and have heard of it gather at the
+## A day after a death at the earliest, when word has gone round, those who cared and have heard of it gather at the
 ## cemetery, stand a while, and a grave with a name stays.
 
 static var _d: Dictionary = Data.dict("npc").funeral
@@ -7,7 +7,10 @@ const PLACE: String = "cemetery"
 
 
 static func plan(n: NpcSystem, sim: Sim, dead: Person, cause: String) -> void:
-	var at: float = (sim.clock.day() + 1) * Clock.per_day() + float(_d.hour) * 60.0 + n.funerals.size() * 70.0
+	var at: float = (sim.clock.day() + 1) * Clock.per_day() + float(_d.hour) * 60.0
+	if at < sim.clock.t + float(_d.not_before_h) * 60.0:
+		at += Clock.per_day()
+	at += n.funerals.size() * 70.0
 	n.funerals.append({"who": dead.id, "name": dead.name, "age": dead.age, "died": sim.clock.t, "cause": cause, "at": at, "until": at + float(_d.stand_min), "began": false, "came": [], "pos": _plot(sim, n.graves.size() + n.funerals.size())})
 	n.minds.erase(dead.id)
 	n.playing.erase(dead.id)

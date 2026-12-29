@@ -73,11 +73,11 @@
    "treated": {"feeling": 14, "warmth": 5, "days": 6, "news": 0.3},
    "good_meal": {"feeling": 10, "warmth": 2, "days": 2, "news": 0.3}
   },
-  "grief_per_warmth": 1.0
+  "grief_per_warmth": 1.0, "grief_speaks": 25, "news_days": 4
  },
  "recall": {"least": 25, "most_a_day": 2},
 
- "talk": {"meet_m": 6.0, "again_min": 100, "turn_min": [0.8, 1.6], "turns": [4, 9], "reply_min": [0.4, 0.8], "remember_lines": 10, "town_lines": 12, "tail": 0.45, "ignored_min": 9, "greet_again_h": 5, "come_warmth": 35, "come_min": 50, "one_speaker_most": 4, "one_speaker_min": 6},
+ "talk": {"meet_m": 6.0, "again_min": 100, "turn_min": [0.8, 1.6], "turns": [4, 9], "reply_min": [0.4, 0.8], "remember_lines": 10, "town_lines": 12, "tail": 0.45, "ignored_min": 9, "greet_again_h": 5, "ask_again_h": 9, "come_warmth": 35, "come_min": 50, "one_speaker_most": 4, "one_speaker_min": 6},
 
  "fun": {
   "slice_min": 30, "together_m": 9, "too_ill": 45,
@@ -92,7 +92,7 @@
   "catch": {"chance": 0.3, "grams": [80, 220]}
  },
 
- "funeral": {"pull": 97, "hour": 16.5, "gather_min": 75, "stand_min": 40, "cared_from": 14, "ring_m": 2.4, "rows": 5, "apart_m": 2.4},
+ "funeral": {"pull": 97, "hour": 16.5, "not_before_h": 26, "gather_min": 75, "stand_min": 40, "cared_from": 14, "ring_m": 2.4, "rows": 5, "apart_m": 2.4},
 
  "newcomers": {
   "after_days": [3, 6], "money": [350, 650], "enter": [46, 0, 0],

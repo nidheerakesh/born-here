@@ -189,7 +189,10 @@ static func news_for(sim: Sim, p: Person, to: Person) -> Dictionary:
 	for m: Dictionary in p.memories:
 		if to.id in m.told or int(m.who) == to.id or int(m.about) == to.id and m.what != "robbed" or int(m.hop) >= int(_d.hops_most):
 			continue
-		if to.home == p.home and m.what == "ill" and sim.person(m.who) != null and sim.person(m.who).home == p.home:
+		var whom: Person = sim.person(m.who)
+		if m.what in ["ill", "died", "moved_in"] and whom != null and (whom.home == to.home or is_family(to, whom.id)):
+			continue  # nobody tells a daughter that her mother is ill
+		if sim.clock.t - float(m.t) > float(_d.news_days) * Clock.per_day():
 			continue
 		var mine: float = 1.0 if int(m.about) == p.id or m.what in ["ill", "died"] else gossip
 		var f: float = absf(now(sim, m)) * float(_d.kinds[m.what].news) * mine
@@ -197,6 +200,23 @@ static func news_for(sim: Sim, p: Person, to: Person) -> Dictionary:
 			most = f
 			out = m
 	return out
+
+
+## They have spoken of this death with each other, so it is no news between them.
+static func both_know(p: Person, o: Person, dead: int) -> void:
+	for a: Array in [[p, o], [o, p]]:
+		var m: Dictionary = latest(a[0], "died", dead)
+		if not m.is_empty() and a[1].id not in m.told:
+			mark_told(m, a[1].id)
+
+
+## The latest kind thing `p` knows that this person did for somebody else.
+static func good_deed(sim: Sim, p: Person, of: int) -> Dictionary:
+	for n: int in range(p.memories.size() - 1, -1, -1):
+		var m: Dictionary = p.memories[n]
+		if int(m.who) == of and int(m.about) != p.id and m.what in ["fed", "saved", "cured", "helped"] and sim.clock.t - float(m.t) < float(_d.news_days) * Clock.per_day():
+			return m
+	return {}
 
 
 static func mark_told(m: Dictionary, to: int) -> void:

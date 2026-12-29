@@ -62,7 +62,7 @@ static func _fed(n: NpcSystem, sim: Sim, e: Dictionary) -> void:
 ## Kind deeds are seen by those who stand near, and are worth a word later.
 static func _noticed(sim: Sim, what: String, who: Person, about: Person, thing: String) -> void:
 	for w: Person in sim.witnesses(who):
-		if w != about and w.home != about.home:
+		if w != about and (w.home != about.home or who.home != about.home):  # within one home it is nothing special
 			var m: Dictionary = NpcMemory.add(sim, w, what, who.id, about.id, thing, 0.3)
 			m.told = []
 
