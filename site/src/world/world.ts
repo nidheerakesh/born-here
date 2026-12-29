@@ -77,12 +77,15 @@ export class World {
     const names = Object.keys(LOOKS), files = [...names, "clips", "props"], total = 5.3e6;
     let got = 0;
     const loader = new GLTFLoader();
-    await MeshoptDecoder.ready;
-    loader.setMeshoptDecoder(MeshoptDecoder);
+    // Some hosts forbid WebAssembly. The plain script decoder is slower and gives the same result.
+    const decoder = await MeshoptDecoder.ready.then(() => MeshoptDecoder, async () => (await import("../../node_modules/meshoptimizer/meshopt_decoder_reference.js")).MeshoptDecoder);
+    loader.setMeshoptDecoder(decoder as unknown as typeof MeshoptDecoder);
     const one = async (n: string): Promise<GLTF> => {
       const res = await fetch(`${base}/${n}.glb`);
       if (!res.ok) throw new Error(`${n}: ${res.status}`);
-      const buf = await res.arrayBuffer();
+      let buf = await res.arrayBuffer();
+      // Packed for hosts that only serve text: a quoted base64 string.
+      if (new Uint8Array(buf, 0, 1)[0] === 34) buf = Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(buf))), (c) => c.charCodeAt(0)).buffer;
       got += buf.byteLength; onProgress(Math.min(0.97, got / total));
       return loader.parseAsync(buf, "");
     };
