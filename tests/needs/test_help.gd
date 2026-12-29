@@ -80,7 +80,7 @@ func test_water_brings_a_fainted_person_round_and_can_save_her() -> void:
 			sim.person(6).activity = {}
 			sim.person(6).needs.merge({"hunger": 80.0, "thirst": 80.0, "energy": 80.0}, true)
 			if helped:
-				same(why(feed(sim, 5, KANJI, 6)), "cannot", "food has to wait")
+				same(why(feed(sim, 5, PORRIDGE, 6)), "cannot", "food has to wait")
 				var r: Dictionary = sim.submit(6, &"drink", {"object": "house_2/tap", "drinker": 5, "ml": 500})
 				check(r.ok and r.data.ml <= 60.01, "a little at a time")
 				for n: int in 9:
@@ -92,7 +92,7 @@ func test_water_brings_a_fainted_person_round_and_can_save_her() -> void:
 					if h % 3 == 0:
 						sim.submit(6, &"drink", {"object": "house_2/tap", "drinker": 5})
 					if h % 6 == 0:
-						feed(sim, 5, KANJI, 6)
+						feed(sim, 5, PORRIDGE, 6)
 					sim.submit(5, &"sleep", {})
 					run(sim, 60.0)
 			else:
@@ -284,7 +284,7 @@ func test_theft_is_always_told_and_only_hurts_who_saw() -> void:
 	put_at(sim, 1, "house_1/tap")
 	sim.person(3).place = "farm"
 	sim.person(4).place = "farm"
-	var soup: int = dish(sim, 1, KANJI)
+	var soup: int = dish(sim, 1, PORRIDGE)
 	sim.item(soup).owner = "p:3"
 	sim.person(1).needs.merge({"hunger": 20.0, "thirst": 20.0}, true)
 	var mood: float = sim.person(3).needs.mood
@@ -333,7 +333,38 @@ func test_grief_comes_when_people_hear() -> void:
 	check(sim.person(3).needs.mood > 55.0 and sim.person(4).needs.mood > 55.0, "the others do not know yet")
 	put_at(sim, 5, "farm/well")
 	run(sim, 10.0)
-	check(sim.person(3).needs.mood < 40.0, "Arun hears it from Ravi")
-	check(sim.person(4).needs.mood > 50.0, "Maya has not")
+	check(sim.person(3).needs.mood < 40.0, "Omar hears it from Kofi")
+	check(sim.person(4).needs.mood > 50.0, "Lena has not")
 	run(sim, DAY)
 	same(inner(sim, 4).news, [], "a day later everyone knows")
+
+
+func test_the_clinic_refills_the_store_of_water_at_once() -> void:
+	var sim: Sim = world(3)
+	at_clinic(sim, [3])
+	inner(sim, 3).water = 28.0
+	sim.person(3).needs.thirst = 30.0
+	harm(sim, 3, "fever", 40.0)
+	check(sim.submit(3, &"visit_clinic", {}).ok, "treated")
+	check(inner(sim, 3).water >= 60.0, "store %s" % inner(sim, 3).water)
+
+
+func test_being_ill_costs_water_and_strength() -> void:
+	var sim: Sim = world(3)
+	only(sim, [3, 7])
+	for id: int in [3, 7]:
+		sim.person(id).needs.merge({"thirst": 90.0, "energy": 90.0, "hygiene": 90.0}, true)
+	harm(sim, 3, "food_poisoning", 60.0)  # below the point of fainting, which would rest him
+	run(sim, 240.0)
+	for need: String in ["thirst", "energy", "hygiene"]:
+		check(sim.person(3).needs[need] < sim.person(7).needs[need] - 3.0, "%s: %s against %s" % [need, sim.person(3).needs[need], sim.person(7).needs[need]])
+
+
+func test_a_sleeper_given_water_from_the_tap_wakes() -> void:
+	var sim: Sim = world()
+	put_at(sim, 1, "home/tap")
+	put_at(sim, 2, "home/tap")
+	sim.person(2).needs.thirst = 40.0
+	sim.submit(2, &"sleep", {})
+	check(sim.submit(1, &"drink", {"object": "home/tap", "drinker": 2}).ok, "her child gives her water")
+	check(sim.person(2).is_awake(), "she had to wake to drink it")

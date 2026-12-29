@@ -50,7 +50,7 @@ func _busy_day(sim: Sim) -> void:
 	needs(sim).call("harm", sim, sim.person(3), "cut", 45.0, "knife")
 	needs(sim).call("harm", sim, sim.person(5), "food_poisoning", 45.0, "fish")
 	sensible_day(sim, 3)
-	cared_day(sim, 2, 1, KANJI)
+	cared_day(sim, 2, 1, PORRIDGE)
 
 
 func test_the_same_at_any_tick() -> void:

@@ -1,5 +1,5 @@
 extends NeedsLab
-## Amma at the start of the story, with food really cooked by the player: three
+## Rosa at the start of the story, with food really cooked by the player: three
 ## bowls a day of 50 g rice, about 180 kcal each.
 
 const SEEDS: int = 5
@@ -49,10 +49,10 @@ func water_in_a_bowl(sim: Sim) -> void:
 
 
 func one_day(sim: Sim, how: String, day: int) -> void:
-	var amma: Person = sim.person(2)
+	var rosa: Person = sim.person(2)
 	var me: Person = sim.person(1)
 	for h: int in 24:
-		if not amma.alive:
+		if not rosa.alive:
 			return
 		me.needs.merge({"hunger": 90.0, "thirst": 100.0, "energy": 100.0, "hygiene": 90.0}, true)
 		if how == "nothing":
@@ -68,7 +68,7 @@ func one_day(sim: Sim, how: String, day: int) -> void:
 			check(sim.submit(1, &"visit_clinic", {}).ok, "the player pays")
 			put_at(sim, 2, "home/bed_1")
 		var pot: int = 0
-		if how in ["kanji", "clinic"] and h in [1, 6, 12]:
+		if how in ["porridge", "clinic"] and h in [1, 6, 12]:
 			pot = cook(sim, RECIPE, 520.0, 30.0)
 		elif how == "fiery" and h in [1, 6, 12]:
 			pot = cook(sim, FRIED, 0.0, 6.0)
@@ -80,7 +80,7 @@ func one_day(sim: Sim, how: String, day: int) -> void:
 			sim.submit(1, &"eat", {"item": pot, "eater": 2})
 			sim.move_item(sim.item(pot), Sim.at_place("home", me.pos))
 		else:
-			if amma.is_awake() and h not in [2, 7, 13]:
+			if rosa.is_awake() and h not in [2, 7, 13]:
 				sim.submit(2, &"sleep", {"object": "home/bed_1"})
 			run(sim, 60.0)
 
@@ -88,25 +88,25 @@ func one_day(sim: Sim, how: String, day: int) -> void:
 ## Lives up to `days` days and returns one row a day.
 func life(seed_value: int, how: String, days: int) -> Dictionary:
 	var sim: Sim = town(seed_value)
-	var amma: Person = sim.person(2)
+	var rosa: Person = sim.person(2)
 	var out: Dictionary = {"rows": [], "died": -1.0, "cause": ""}
 	sim.event.connect(func(e: Dictionary) -> void:
 		if e.type == &"died" and e.actor == 2:
 			out.died = (e.t - 390.0) / DAY
 			out.cause = e.data.cause)
 	for d: int in days:
-		if not amma.alive:
+		if not rosa.alive:
 			break
 		one_day(sim, how, d)
 		var ills: Array = []
-		for c: Dictionary in amma.conditions:
+		for c: Dictionary in rosa.conditions:
 			ills.append("%s %d (%s)" % [c.id, roundi(c.severity), " ".join(c.signs)])
-		out.rows.append({"health": amma.health, "fever": severity(amma, "fever"), "ills": ills, "hunger": amma.needs.hunger})
+		out.rows.append({"health": rosa.health, "fever": severity(rosa, "fever"), "ills": ills, "hunger": rosa.needs.hunger})
 	return out
 
 
 func show_life(how: String, l: Dictionary) -> void:
-	print("    Amma, %s:" % how)
+	print("    Rosa, %s:" % how)
 	for n: int in l.rows.size():
 		var r: Dictionary = l.rows[n]
 		print("      day %d  health %3d  hunger %3d  %s" % [n + 1, roundi(r.health), roundi(r.hunger), ", ".join(r.ills)])
@@ -114,10 +114,10 @@ func show_life(how: String, l: Dictionary) -> void:
 		print("      dies of %s after %.1f days" % [l.cause, l.died])
 
 
-func test_the_bowl_is_a_real_small_bowl_of_kanji() -> void:
+func test_the_bowl_is_a_real_small_bowl_of_rice_porridge() -> void:
 	var sim: Sim = town(1)
 	var f: Dictionary = sim.system(&"cooking").call("facts", sim, sim.item(cook(sim, RECIPE, 520.0, 30.0)))
-	print("    kanji: ", f)
+	print("    rice porridge: ", f)
 	close(f.kcal, 180.0, 5.0, "calories")
 	check(f.gentle >= 85.0 and f.safe >= 99.0 and f.temp_c < 65.0, "gentle, safe and cool enough")
 
@@ -141,9 +141,9 @@ func test_with_water_only_she_gets_worse_day_by_day() -> void:
 
 
 func test_three_small_bowls_a_day_carry_her_through() -> void:
-	show_life("kanji, water and rest", life(1, "kanji", 7))
+	show_life("rice porridge, water and rest", life(1, "porridge", 7))
 	for n: int in range(1, SEEDS + 1):
-		var l: Dictionary = life(n, "kanji", 7)
+		var l: Dictionary = life(n, "porridge", 7)
 		check(l.died < 0.0, "seed %d: lives" % n)
 		check(l.rows[0].fever > 15.0, "seed %d: not cured in a day" % n)
 		check(l.rows[1].fever < 32.0, "seed %d: better by day 2, fever %s" % [n, l.rows[1].fever])
@@ -152,9 +152,9 @@ func test_three_small_bowls_a_day_carry_her_through() -> void:
 
 
 func test_the_clinic_makes_it_quicker() -> void:
-	show_life("kanji, water, rest and the clinic on day 1", life(1, "clinic", 7))
+	show_life("rice porridge, water, rest and the clinic on day 1", life(1, "clinic", 7))
 	for n: int in range(1, SEEDS + 1):
-		var a: Dictionary = life(n, "kanji", 1).rows[0]
+		var a: Dictionary = life(n, "porridge", 1).rows[0]
 		var b: Dictionary = life(n, "clinic", 1).rows[0]
 		check(b.fever > 0.0 and b.fever < a.fever - 8.0, "seed %d: fever %s against %s" % [n, b.fever, a.fever])
 
@@ -164,7 +164,7 @@ func test_gentle_food_helps_clearly_more_than_fiery_food() -> void:
 	print("    fried: ", sim.system(&"cooking").call("facts", sim, sim.item(cook(sim, FRIED, 0.0, 6.0))))
 	show_life("fiery fried egg, water and rest", life(1, "fiery", 7))
 	for n: int in range(1, SEEDS + 1):
-		var a: Dictionary = life(n, "kanji", 3).rows[2]
+		var a: Dictionary = life(n, "porridge", 3).rows[2]
 		var b: Dictionary = life(n, "fiery", 3).rows[2]
 		check(a.fever < b.fever - 12.0, "seed %d: fever %s against %s" % [n, a.fever, b.fever])
 		check(a.health > b.health + 2.0, "seed %d: health %s against %s" % [n, a.health, b.health])

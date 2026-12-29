@@ -23,7 +23,7 @@ func test_eating_fills_by_calories_and_water() -> void:
 	close(p.needs.thirst, 20.0 + 250.0 / 15.0, 0.01, "thirst")
 	check(p.needs.mood > 50.0, "tasty food lifts the mood")
 	same(seen.size(), 1, "one event")
-	same([seen[0].actor, seen[0].data.fed_by, seen[0].data.name], [3, 3, "Rice and curry"], "who ate what")
+	same([seen[0].actor, seen[0].data.fed_by, seen[0].data.name], [3, 3, "Rice and stew"], "who ate what")
 	feed(sim, 3, MEAL.merged({"taste": 5.0}, true))
 	check(p.needs.mood < 56.0, "bad food does not")
 
@@ -75,7 +75,7 @@ func test_who_lets_himself_be_fed() -> void:
 	same(why(feed(sim, 3, MEAL, 1)), "full", "full is full")
 	sim.person(2).activity = {"verb": "sleep", "since": sim.clock.t}
 	put_at(sim, 2, "home/tap")
-	check(feed(sim, 2, KANJI, 1).ok and sim.person(2).is_awake(), "Amma is woken and takes it from her child")
+	check(feed(sim, 2, PORRIDGE, 1).ok and sim.person(2).is_awake(), "Rosa is woken and takes it from her child")
 
 
 func test_drinking() -> void:
@@ -92,13 +92,13 @@ func test_drinking() -> void:
 	var dry: int = dish(sim, 1, MEAL, {"water_ml": 0.0})
 	same(why(sim.submit(1, &"drink", {"item": dry})), "nothing_there", "nothing to drink in it")
 	same(why(sim.submit(3, &"drink", {"item": dry})), "too_far", "not his")
-	var soup: int = dish(sim, 1, KANJI)
+	var soup: int = dish(sim, 1, PORRIDGE)
 	check(sim.submit(1, &"drink", {"item": soup, "ml": 240}).ok, "from a bowl")
 	close(p.needs.thirst, 56.0, 0.01, "240 ml")
 	close(sim.system(&"cooking").call("facts", sim, sim.item(soup)).water_ml, 240.0, 0.01, "half is left")
 	put_at(sim, 2, "home/tap")
 	sim.person(2).needs.thirst = 30.0
-	check(sim.submit(1, &"drink", {"object": "home/tap", "drinker": 2}).ok, "gives Amma water")
+	check(sim.submit(1, &"drink", {"object": "home/tap", "drinker": 2}).ok, "gives Rosa water")
 	check(sim.person(2).needs.thirst > 50.0, "which she drank")
 	sim.person(2).needs.thirst = 95.0
 	same(why(sim.submit(1, &"drink", {"object": "home/tap", "drinker": 2})), "refused", "she has had enough")
@@ -124,7 +124,7 @@ func test_sleep_and_beds() -> void:
 	same(why(sim.submit(1, &"sleep", {"wake": true})), "cannot", "already up")
 	put_at(sim, 1, "home/bed_1")
 	put_at(sim, 2, "home/bed_1")
-	check(sim.submit(2, &"sleep", {"object": "home/bed_1"}).ok, "Amma lies down")
+	check(sim.submit(2, &"sleep", {"object": "home/bed_1"}).ok, "Rosa lies down")
 	same(why(sim.submit(1, &"sleep", {"object": "home/bed_1"})), "in_use", "one bed, one person")
 	same(why(sim.submit(2, &"sleep", {})), "asleep", "already asleep")
 	same(why(sim.submit(2, &"drink", {"object": "home/tap"})), "asleep", "the asleep do nothing")
@@ -188,20 +188,20 @@ func test_the_clinic() -> void:
 	same(visit.call(3), "not_needed", "not twice in a row")
 	sim.pay("p:5", "p:6", 590, "spent")
 	hurt(sim, 5, "cold", 40.0)
-	same(visit.call(5), "no_money", "ten rupees")
+	same(visit.call(5), "no_money", "ten coins")
 	sim.clock.t = DAY + 20.0 * 60.0
 	same(visit.call(5), "closed", "in the evening")
 
 
-func test_the_player_can_pay_for_amma_if_both_are_there() -> void:
+func test_the_player_can_pay_for_her_mother_if_both_are_there() -> void:
 	var sim: Sim = world()
 	sim.clock.t = DAY + 10.0 * 60.0
 	put_at(sim, 4, "clinic/desk")
 	sim.person(4).activity = {"verb": "work", "since": sim.clock.t}
 	put_at(sim, 1, "clinic/desk")
-	same(why(sim.submit(1, &"visit_clinic", {})), "not_needed", "Amma is at home, so she cannot be treated")
+	same(why(sim.submit(1, &"visit_clinic", {})), "not_needed", "Rosa is at home, so she cannot be treated")
 	put_at(sim, 2, "clinic/desk")
-	same(why(sim.submit(2, &"visit_clinic", {})), "no_money", "Amma has only 60")
+	same(why(sim.submit(2, &"visit_clinic", {})), "no_money", "Rosa has only 60")
 	var r: Dictionary = sim.submit(1, &"visit_clinic", {})
 	check(r.ok and r.data.patient == 2, "the player pays for her")
 	same(sim.person(1).money, 20, "most of the money is gone")

@@ -60,7 +60,7 @@ static func drink(sim: Sim, needs: SimSystem, actor: Person, args: Dictionary) -
 		if not sim.can_reach(actor, i):
 			return SimSystem.fail("too_far")
 		f = Intake.facts(sim, i)
-		# Rice and curry hold water too, but nobody can drink them.
+		# Rice and stew hold water too, but nobody can drink them.
 		if f.is_empty() or f.water_ml <= 0.0 or f.water_ml < f.grams * float(t.liquid_from):
 			return SimSystem.fail("nothing_there")
 	var who: Person = sim.person(args.get("drinker", actor.id))

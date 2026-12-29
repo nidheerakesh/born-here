@@ -67,7 +67,7 @@ func test_a_taste_of_bad_food_is_a_small_risk() -> void:
 func test_eating_stops_at_a_full_stomach() -> void:
 	var sim: Sim = world()
 	sim.person(3).needs.hunger = 20.0
-	var pot: int = dish(sim, 3, KANJI, {"grams": 10000.0, "kcal": 300.0, "water_ml": 9900.0})
+	var pot: int = dish(sim, 3, PORRIDGE, {"grams": 10000.0, "kcal": 300.0, "water_ml": 9900.0})
 	var r: Dictionary = sim.submit(3, &"eat", {"item": pot})
 	check(r.ok and r.data.facts.grams <= 1200.01, "eats %s g" % r.data.get("facts", {}).get("grams"))
 	same(why(sim.submit(3, &"eat", {"item": pot})), "full", "no room, though still hungry")
@@ -80,8 +80,8 @@ func test_drinking_has_the_same_limits() -> void:
 	var sim: Sim = world()
 	var p: Person = sim.person(3)
 	p.needs.merge({"hunger": 50.0, "thirst": 30.0, "mood": 20.0}, true)
-	same(why(sim.submit(3, &"drink", {"item": dish(sim, 3, MEAL)})), "nothing_there", "rice and curry is not a drink")
-	var soup: int = dish(sim, 3, KANJI, {"grams": 55000.0, "kcal": 60000.0, "water_ml": 48000.0, "taste": 95.0})
+	same(why(sim.submit(3, &"drink", {"item": dish(sim, 3, MEAL)})), "nothing_there", "rice and stew is not a drink")
+	var soup: int = dish(sim, 3, PORRIDGE, {"grams": 55000.0, "kcal": 60000.0, "water_ml": 48000.0, "taste": 95.0})
 	harm(sim, 3, "food_poisoning", 60.0)
 	for n: int in 200:
 		sim.submit(3, &"drink", {"item": soup, "ml": 1000})
@@ -97,8 +97,8 @@ func test_drinking_has_the_same_limits() -> void:
 func test_a_full_person_cannot_drink_a_meal() -> void:
 	var sim: Sim = world()
 	sim.person(3).needs.merge({"hunger": 100.0, "thirst": 20.0}, true)
-	same(why(sim.submit(3, &"drink", {"item": dish(sim, 3, KANJI), "ml": 400})), "refused", "porridge")
-	check(sim.submit(3, &"drink", {"item": dish(sim, 3, KANJI, {"grams": 200.0, "water_ml": 180.0, "kcal": 50.0}), "ml": 200}).ok, "but there is room for tea")
+	same(why(sim.submit(3, &"drink", {"item": dish(sim, 3, PORRIDGE), "ml": 400})), "refused", "porridge")
+	check(sim.submit(3, &"drink", {"item": dish(sim, 3, PORRIDGE, {"grams": 200.0, "water_ml": 180.0, "kcal": 50.0}), "ml": 200}).ok, "but there is room for tea")
 
 
 func test_nobody_has_vile_or_raw_food_forced_on_him() -> void:
@@ -108,35 +108,35 @@ func test_nobody_has_vile_or_raw_food_forced_on_him() -> void:
 	var p: Person = sim.person(3)
 	for bad: Dictionary in [{"taste": 3.0}, {"raw": {"chicken": 0.05}}]:
 		p.needs.merge({"hunger": 40.0, "thirst": 40.0}, true)
-		same(why(feed(sim, 3, KANJI.merged(bad, true), 1)), "refused", "to eat %s" % bad)
-		same(why(sim.submit(1, &"drink", {"item": dish(sim, 1, KANJI, bad), "drinker": 3})), "refused", "to drink %s" % bad)
-	check(sim.submit(1, &"drink", {"item": dish(sim, 1, KANJI), "drinker": 3}).ok, "good broth is welcome")
+		same(why(feed(sim, 3, PORRIDGE.merged(bad, true), 1)), "refused", "to eat %s" % bad)
+		same(why(sim.submit(1, &"drink", {"item": dish(sim, 1, PORRIDGE, bad), "drinker": 3})), "refused", "to drink %s" % bad)
+	check(sim.submit(1, &"drink", {"item": dish(sim, 1, PORRIDGE), "drinker": 3}).ok, "good broth is welcome")
 	p.needs.hunger = 5.0
 	inner(sim, 3).stomach_g = 0.0
-	check(feed(sim, 3, KANJI.merged({"taste": 3.0}, true), 1).ok, "the starving take anything")
+	check(feed(sim, 3, PORRIDGE.merged({"taste": 3.0}, true), 1).ok, "the starving take anything")
 
 
 func test_crumbs_and_strangers_do_not_wake_a_sleeper() -> void:
 	var sim: Sim = world()
-	var amma: Person = sim.person(2)
+	var rosa: Person = sim.person(2)
 	put_at(sim, 2, "home/bed_1")
 	put_at(sim, 5, "home/bed_1")
 	put_at(sim, 1, "home/bed_1")
 	harm(sim, 2, "fever", 60.0)
-	amma.needs.merge({"hunger": 50.0, "thirst": 50.0}, true)
+	rosa.needs.merge({"hunger": 50.0, "thirst": 50.0}, true)
 	sim.submit(2, &"sleep", {"object": "home/bed_1"})
-	same(why(feed(sim, 2, KANJI, 5)), "refused", "a stranger with food")
+	same(why(feed(sim, 2, PORRIDGE, 5)), "refused", "a stranger with food")
 	bring_water(sim, 2, 5)
-	check(not amma.is_awake(), "or with water")
-	amma.relations[5] = {"kind": "friend", "warmth": 60}
-	check(feed(sim, 2, KANJI, 5).ok, "someone she is fond of may")
+	check(not rosa.is_awake(), "or with water")
+	rosa.relations[5] = {"kind": "friend", "warmth": 60}
+	check(feed(sim, 2, PORRIDGE, 5).ok, "someone she is fond of may")
 	sim.submit(2, &"sleep", {"object": "home/bed_1"})
-	amma.relations.erase(5)
-	amma.needs.thirst = 5.0
+	rosa.relations.erase(5)
+	rosa.needs.thirst = 5.0
 	bring_water(sim, 2, 5)
-	check(amma.is_awake(), "and anyone may when she is parched")
+	check(rosa.is_awake(), "and anyone may when she is parched")
 	sim.submit(2, &"sleep", {"object": "home/bed_1"})
-	var bowl: int = dish(sim, 1, KANJI)
+	var bowl: int = dish(sim, 1, PORRIDGE)
 	var r: Dictionary = sim.submit(1, &"eat", {"item": bowl, "eater": 2, "share": 0.0000001})
 	check(r.ok and r.data.facts.grams >= 9.99, "the smallest bite is a mouthful: %s" % r.data)
 

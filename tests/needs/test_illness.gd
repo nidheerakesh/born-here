@@ -86,7 +86,7 @@ func test_the_clinic_speeds_recovery() -> void:
 			sim.person(4).activity = {"verb": "work", "since": sim.clock.t}
 			check(sim.submit(1, &"visit_clinic", {}).ok, "treated")
 			check(severity(sim.person(2), "fever") > 25.0, "still ill on leaving")
-		cared_day(sim, 2, 1, KANJI)
+		cared_day(sim, 2, 1, PORRIDGE)
 		left.append(severity(sim.person(2), "fever"))
 	print("    fever after one cared-for day: %d, with the clinic %d" % [roundi(left[0]), roundi(left[1])])
 	check(left[1] > 0.0 and left[1] < left[0] - 10.0, "faster, not instant: %s" % [left])
@@ -166,4 +166,4 @@ func test_mood_follows_events() -> void:
 	sim.emit_event(&"gestured", 2, {"kind": "hug", "to": 1})
 	check(p.needs.mood > 50.0, "a hug")
 	sim.emit_event(&"died", 2, {"cause": "fever"})
-	check(p.needs.mood < 25.0, "losing Amma, %s" % p.needs.mood)
+	check(p.needs.mood < 25.0, "losing Rosa, %s" % p.needs.mood)

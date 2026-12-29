@@ -4,8 +4,8 @@ class_name NeedsLab extends TestCase
 
 const FakeCooking: GDScript = preload("res://tests/needs/fake_cooking.gd")
 const DAY: float = 1440.0
-const KANJI: Dictionary = {"name": "Kanji", "grams": 550.0, "kcal": 240.0, "water_ml": 480.0, "taste": 72.0, "gentle": 92.0, "safe": 100.0, "spice": 0.0, "salt": 0.8, "temp_c": 48.0, "kinds": ["rice"], "raw": {}}
-const MEAL: Dictionary = {"name": "Rice and curry", "grams": 450.0, "kcal": 520.0, "water_ml": 250.0, "taste": 72.0, "gentle": 62.0, "safe": 100.0, "spice": 0.4, "salt": 1.0, "temp_c": 50.0, "kinds": ["rice", "onion"], "raw": {}}
+const PORRIDGE: Dictionary = {"name": "Rice porridge", "grams": 550.0, "kcal": 240.0, "water_ml": 480.0, "taste": 72.0, "gentle": 92.0, "safe": 100.0, "spice": 0.0, "salt": 0.8, "temp_c": 48.0, "kinds": ["rice"], "raw": {}}
+const MEAL: Dictionary = {"name": "Rice and stew", "grams": 450.0, "kcal": 520.0, "water_ml": 250.0, "taste": 72.0, "gentle": 62.0, "safe": 100.0, "spice": 0.4, "salt": 1.0, "temp_c": 50.0, "kinds": ["rice", "onion"], "raw": {}}
 const FIERY: Dictionary = {"name": "Fiery fried potato", "grams": 550.0, "kcal": 240.0, "water_ml": 480.0, "taste": 72.0, "gentle": 10.0, "safe": 100.0, "spice": 1.4, "salt": 1.0, "temp_c": 48.0, "kinds": ["potato"], "raw": {}}
 
 
