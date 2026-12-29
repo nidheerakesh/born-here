@@ -78,9 +78,14 @@ static func _decide(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Diction
 	var most: float = 0.0
 	for name: String in _all.recipes:
 		var r: Dictionary = _all.recipes[name]
-		if have.get(r["in"], 0.0) < 1.0 or NpcHome.empty_vessel(sim, p, [r["in"]]) == null:
+		var vessel: Item = NpcHome.empty_vessel(sim, p, [r["in"]])
+		var limit: int = int(r.get("serves_most", serves))
+		if vessel == null and r["in"] == "pot":  # a pan does for a small one
+			vessel = NpcHome.empty_vessel(sim, p, ["pan"])
+			limit = int(_d.pan_serves)
+		if vessel == null:
 			continue
-		var can: int = _serves(r, have, mini(serves, int(r.get("serves_most", serves))))
+		var can: int = _serves(r, have, mini(serves, limit))
 		if can < 1:
 			continue
 		var worth: float = 10.0 + sim.rng.randf_range(0.0, 6.0) + float(r.get("treat", 0)) * 2.0 - (serves - can) * 2.5
@@ -94,13 +99,13 @@ static func _decide(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Diction
 		if worth > most:
 			most = worth
 			best = name
+			t.pot = vessel.id
 			t.serves = can
 	if best == "":
 		t.nothing = true
 		return false
 	var row: Dictionary = _all.recipes[best]
 	t.dish = best
-	t.pot = NpcHome.empty_vessel(sim, p, [row["in"]]).id
 	t.add = {}
 	for kind: String in row.add:
 		t.add[kind] = _portion(kind, float(row.add[kind]) * int(t.serves))
@@ -231,7 +236,7 @@ static func _prepare(sim: Sim, p: Person, m: Dictionary, t: Dictionary) -> bool:
 	if board == null and not cuts.is_empty():
 		for n: int in 2:
 			sim.submit(p.id, &"cook", {"op": "cut", "vessel": pot.id})
-	if pot.kind == "pan":
+	if not _wet(t):
 		sim.submit(p.id, &"cook", {"op": "crack", "vessel": pot.id})
 		sim.submit(p.id, &"cook", {"op": "stir", "vessel": pot.id})
 	if not NpcHome.has_food(pot):
@@ -278,16 +283,21 @@ static func _tend(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionar
 		h.cook = {}
 		NpcTalk.murmur(n, sim, p, "meal.ready")
 		return true
-	if float(v.water) < float(_d.dry_ml) and pot.kind == "pot" and not t.get("wetted", false):
+	if float(v.water) < float(_d.dry_ml) and _wet(t) and not t.get("wetted", false):
 		t.wetted = true
 		sim.submit(p.id, &"use", {"object": stove, "set": 1})
-	if pot.kind == "pot":
+	if _wet(t):
 		sim.submit(p.id, &"cook", {"op": "stir", "vessel": pot.id})
 	if sim.rng.randf() < float(_d.forgets) * (1.5 - NpcMind.trait_of(p, "thrift")):
 		NpcMind.wait(sim, m, float(_d.forgets_min))  # thinking of something else
 	else:
-		NpcMind.wait(sim, m, float(_d.stir_min) if pot.kind == "pot" else 1.0)
+		NpcMind.wait(sim, m, float(_d.stir_min) if _wet(t) else 1.0)
 	return true
+
+
+## Boiled in water, not fried.
+static func _wet(t: Dictionary) -> bool:
+	return float(_all.recipes[t.dish].water) > 0.0
 
 
 static func _done(v: Dictionary) -> bool:

@@ -33,6 +33,9 @@ func _init(seed_value: int, player_lives: bool = true) -> void:
 
 func _on_event(e: Dictionary) -> void:
 	events[e.type] = int(events.get(e.type, 0)) + 1
+	if e.type == &"entered" and not sim.person(e.actor).is_player and sim.map.places.has(e.place):
+		if sim.person(e.actor).pos.distance_to(sim.map.door(e.place)) > 3.6:
+			_note(walls, "%s came into %s at %s" % [sim.person(e.actor).name, e.place, sim.person(e.actor).pos])
 	if e.type == &"died":
 		var p: Person = sim.person(e.actor)
 		deaths.append({"id": p.id, "name": p.name, "day": sim.clock.day(), "cause": e.data.get("cause", ""), "money": p.money, "needs": p.needs.duplicate()})

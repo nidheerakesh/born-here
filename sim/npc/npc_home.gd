@@ -83,7 +83,7 @@ static func scraps(sim: Sim, p: Person) -> Item:
 	var most: float = float(Data.dict("npc").home.scraps_kcal)
 	var hot: int = on_fire(sim, p.home)
 	for i: Item in things(sim, p):
-		if i.id != hot and has_food(i) and KitchenRules.mass(i.state.vessel) < float(Data.dict("npc").home.scraps_g) and (i.where.in != "person" or i.where.id == p.id):
+		if i.id != hot and has_food(i) and KitchenRules.solids(i.state.vessel) < float(Data.dict("npc").home.scraps_g) and (i.where.in != "person" or i.where.id == p.id):
 			var f: Dictionary = sim.system(&"cooking").call("facts", sim, i)
 			if not f.is_empty() and f.kcal < most and f.safe >= float(Data.dict("npc").home.clean_safe):
 				return i

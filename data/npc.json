@@ -15,7 +15,7 @@
  },
 
  "home": {
-  "days": 3, "low": 0.4, "claim_min": 150, "scraps_kcal": 110, "scraps_g": 320, "clean_safe": 80, "taste_least": 22, "same_dish_h": 40, "serves_most": 5, "bowl_ml": 560,
+  "days": 3, "low": 0.4, "claim_min": 150, "scraps_kcal": 110, "scraps_g": 160, "clean_safe": 80, "taste_least": 22, "same_dish_h": 40, "serves_most": 5, "bowl_ml": 560,
   "keep": {"rice": 480, "lentils": 170, "potato": 480, "onion": 240, "tomato": 210, "oil": 50, "salt": 25, "turmeric": 5, "chilli": 4, "garlic": 30, "egg": 200, "flour": 170, "milk": 200, "banana": 200, "sugar": 45},
   "must": ["rice", "oil", "salt", "potato", "onion"],
   "treats": {"fish": 200, "chicken": 250, "choc": 50, "coconut": 400, "ginger": 30},
@@ -39,7 +39,7 @@
   "omelette": {"in": "pan", "water": 0, "heat": 1, "add": {"egg": 150, "onion": 30, "oil": 8, "salt": 1.5}, "cut": ["onion"], "quick": true},
   "pancakes": {"in": "pan", "water": 0, "heat": 1, "add": {"flour": 80, "egg": 50, "milk": 120, "sugar": 8, "oil": 8}, "quick": true, "serves_most": 2}
  },
- "cook": {"done": 0.95, "stir_min": 4, "most_min": 70, "too_ill": 25, "forgets": 0.04, "forgets_min": 14, "dry_ml": 8, "top_up_ml": 150},
+ "cook": {"pan_serves": 2, "done": 0.95, "stir_min": 4, "most_min": 70, "too_ill": 25, "forgets": 0.04, "forgets_min": 14, "dry_ml": 8, "top_up_ml": 150},
 
  "money": {"hold_share": 0.85, "food_hold": 0.4, "keep": 150, "thrift_keep": 500, "goal_share": 0.25, "treat_share": 0.2, "cafe_most": 45, "cafe_least": 18, "needs_job_below": 700},
 

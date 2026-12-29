@@ -98,11 +98,13 @@ static func trait_of(p: Person, what: String) -> float:
 	return float(p.traits.get(what, 0.5))
 
 
-## How ill someone is: their worst condition.
+## How ill someone is: their worst condition. Going hungry is no reason to stay
+## in bed: it is a reason to look for food.
 static func illness(p: Person) -> float:
 	var worst: float = 0.0
 	for c: Dictionary in p.conditions:
-		worst = maxf(worst, float(c.severity))
+		if c.id not in ["starvation", "dehydration"]:
+			worst = maxf(worst, float(c.severity))
 	return worst
 
 
