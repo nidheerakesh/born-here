@@ -82,8 +82,12 @@ static func load_on(sim: Sim, p: Person, slot: String) -> float:
 static func _sum(sim: Sim, things: Array[Item]) -> float:
 	var sum: float = 0.0
 	var defs: Dictionary = Data.dict("items")
-	for i: Item in things:  # loose food is most of it, and weighs what it says
-		sum += i.amount if defs[i.kind].unit != "count" else weight(sim, i)
+	for i: Item in things:  # most things are plain, and only a few hold others
+		var d: Dictionary = defs[i.kind]
+		if d.has("holds_g") or i.state.has("vessel"):
+			sum += weight(sim, i)
+		else:
+			sum += i.amount if d.unit != "count" else i.amount * float(d.get("weight_g", 0.0))
 	return sum
 
 
@@ -175,11 +179,11 @@ static func alike(a: Item, b: Item) -> bool:
 		return true
 	if absf(fresh(a) - fresh(b)) > float(Data.dict("shops").spoil.merge_within):
 		return false
-	var x: Dictionary = a.state.duplicate()
-	var y: Dictionary = b.state.duplicate()
-	x.erase("fresh")
-	y.erase("fresh")
-	return x == y
+	for one: Array in [[a.state, b.state], [b.state, a.state]]:
+		for key: String in one[0]:
+			if key != "fresh" and (not one[1].has(key) or one[1][key] != one[0][key]):
+				return false
+	return true
 
 
 static func fresh(i: Item) -> float:

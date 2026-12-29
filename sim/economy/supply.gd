@@ -91,10 +91,8 @@ func _deliver(sim: Sim, m: int, shops: Shops, key: String, kind: String, g: Dict
 	var pays_for: float = float(sim.balance(key)) * (1.0 - float(rules().keep_money_share)) / each
 	var need: float = float(g.keep) - shops.amount_of(sim, key, kind)
 	var one_each: bool = Data.dict("items")[kind].unit == "count"
-	var amount: float = minf(need, pays_for)
-	if not one_each:
-		amount = minf(amount, float(box.def().holds_g) - Stacks.load_in(sim, box))
-	amount = _whole(kind, amount)
+	# The boxes are far bigger than all that is kept in them, so room is not asked for.
+	var amount: float = _whole(kind, minf(need, pays_for))
 	if g.from != Sim.OUTSIDE:
 		if need - _fetch(sim, shops, key, kind, String(g.from), box, amount, each) <= float(g.keep) * float(rules().close_enough):
 			delivered[k] = day

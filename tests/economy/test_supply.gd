@@ -185,6 +185,23 @@ func test_shops_do_not_sell_what_went_off() -> void:
 			check(float(s.fresh) > 0.0, s.kind + " is still good")
 
 
+func test_every_box_is_far_bigger_than_what_is_kept_in_it() -> void:
+	var sim: Sim = Kit.town()
+	for shop: String in Data.dict("shops").stores:
+		var most: Dictionary = {}
+		var goods: Dictionary = Data.dict("shops").stores[shop].goods
+		for kind: String in goods:
+			var d: Dictionary = Data.dict("items")[kind]
+			var grams: float = float(d.get("weight_g", 0.0)) if d.unit == "count" else 1.0
+			most[kind] = float(goods[kind].keep) * float(Data.dict("shops").pricing.overstock) * grams
+		var boxes: Array[Item] = sim.system(&"economy").shops.boxes(sim, shop)
+		for n: int in boxes.size():
+			var sum: float = 0.0
+			for kind: String in goods:
+				sum += float(most[kind]) if int(goods[kind].box) == n else 0.0
+			check(sum < float(boxes[n].def().holds_g) / 2.0, "%s box %d holds at most %d g" % [shop, n, sum])
+
+
 ## The slowest tick of a day, taking the best of several equal runs so that a
 ## busy machine does not decide the result.
 func test_no_tick_is_slow() -> void:

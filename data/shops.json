@@ -134,7 +134,7 @@
   "rent": {
     "every_days": 6,
     "minute_of_day": 535,
-    "homes": {"home": 540, "house_1": 1200, "house_2": 1440, "house_3": 720, "house_4": 1140},
+    "homes": {"home": 540, "house_1": 1200, "house_2": 1440, "house_3": 600, "house_4": 1140},
     "to": "outside",
     "late_fee": 0.05,
     "patience_days": 3,
@@ -150,6 +150,6 @@
     "grants": {"org:clinic": 560},
     "money_cap": {"shop:market": 9000, "shop:tea_stall": 3500, "org:clinic": 6000, "org:farm": 8000},
     "till_floor": {"shop:market": 2500, "shop:tea_stall": 800, "org:farm": 1500, "org:clinic": 600},
-    "pension": {"from_age": 60, "amount": 140}
+    "pension": {"from_age": 60, "amount": 150}
   }
 }
