@@ -1,11 +1,11 @@
 """Sheets shared by many small models: leaves, small plants, food skins, pictures and patterns."""
 import numpy as np
-from noise import blur, cells, cloud, hollow, mix, ramp, rgb, rng, smooth
+from noise import blur, cells, cloud, hollow, mix, ramp, rgb, rich, rng, smooth, stamp
 
 # --- leaves and plants: RGBA, cut out ---------------------------------------------------------
 
 
-def _leaf(img, x, y, ln, wd, a, col, shape=0.75, curl=0.0, vein=0.14, teeth=0.0):
+def _leaf(img, x, y, ln, wd, a, col, shape=0.75, curl=0.0, vein=0.05, teeth=0.0):
     """Paints one leaf starting at x,y and pointing along angle a (0 = right, up = positive)."""
     h, w = img.shape[:2]
     r = int(ln) + 3
@@ -23,7 +23,7 @@ def _leaf(img, x, y, ln, wd, a, col, shape=0.75, curl=0.0, vein=0.14, teeth=0.0)
     d = edge - np.abs(v) * 2
     al = smooth(0, 2.4 / wd, d) * ok
     side = np.abs(((uu * 6 + np.abs(v) * 1.6) % 1) - 0.5) * 2
-    shade = 1 + 0.16 * (v > 0) - 0.10 * (uu < 0.15) - vein * smooth(0.25, 0.0, side) + 0.22 * smooth(0.07, 0.0, np.abs(v))
+    shade = 1 + 0.09 * (v > 0) - 0.08 * (uu < 0.15) - vein * smooth(0.25, 0.0, side) + 0.14 * smooth(0.07, 0.0, np.abs(v))
     c = np.clip(np.asarray(col) * shade[..., None], 0, 1)
     s = img[y0:y1, x0:x1]
     s[..., :3] = s[..., :3] * (1 - al[..., None]) + c * al[..., None]
@@ -95,8 +95,8 @@ def _spray(img, r, col, ln, wd, twigs, per, shape, spread=0.9, droop=0.0, teeth=
         end = p + np.array([np.cos(a), -np.sin(a)]) * l
         if not (3 < end[0] < n - 3 and 3 < end[1] < n - 3):
             continue
-        tone = 0.62 + 0.5 * depth + (r.random() - 0.5) * 0.18
-        hue = np.array([1 + 0.16 * (r.random() - 0.4), 1, 1 + 0.1 * (r.random() - 0.5)])
+        tone = 0.80 + 0.26 * depth + (r.random() - 0.5) * 0.10
+        hue = np.array([1 + 0.10 * (r.random() - 0.4), 1, 1 + 0.1 * (r.random() - 0.5)])
         _leaf(img, p[0], p[1], l, wd * s, a, np.clip(col * tone * hue, 0, 1), shape, (r.random() - 0.5) * 0.5, teeth=teeth)
 
 
@@ -105,8 +105,8 @@ def leaves():
     out = np.zeros((1024, 1024, 4))
     r = rng(400)
     cell = lambda k: out[k // 2 * 512:k // 2 * 512 + 512, k % 2 * 512:k % 2 * 512 + 512]
-    _spray(cell(0), r, rgb(88, 116, 50), 82, 42, 9, 7, 0.85, teeth=0.05)
-    _spray(cell(1), r, rgb(112, 136, 62), 46, 36, 13, 9, 0.62, spread=1.0, teeth=0.08, bark_=rgb(110, 96, 84))
+    _spray(cell(0), r, rgb(104, 166, 58), 108, 74, 7, 5, 0.75)
+    _spray(cell(1), r, rgb(122, 182, 68), 74, 66, 9, 6, 0.60, spread=1.0, bark_=rgb(110, 96, 84))
     im = cell(2)
     for k in range(15):
         q = k / 14
@@ -115,14 +115,14 @@ def leaves():
         reach = 480 if k == 0 else 235 * (1 - 0.62 * q)
         pts = [p + np.array([np.cos(a), -np.sin(a)]) * reach * t + np.array([0, 24 * t * t * (k > 0)]) for t in np.linspace(0, 1, 7)]
         _line(im, pts, 3.4 if k == 0 else 2.2, 1.0, rgb(98, 76, 56))
-        m = int(reach / 3.0)
+        m = int(reach / 6.5)
         for i in range(m):
             t = i / m * 5.99
             b = np.array(pts[int(t)]) + (np.array(pts[int(t) + 1]) - pts[int(t)]) * (t % 1)
             for s in (1, -1):
-                g = rgb(58, 86, 52) * (0.7 + 0.55 * r.random())
-                _leaf(im, b[0], b[1], 25 * (0.8 + 0.4 * r.random()) * (1 - 0.35 * t / 6), 5.2, a + s * (0.55 + 0.5 * r.random()), g, 0.5, vein=0)
-    _spray(cell(3), r, rgb(122, 138, 84), 74, 15, 10, 11, 0.8, spread=0.7, droop=0.6, bark_=rgb(130, 112, 70))
+                g = rgb(66, 136, 86) * (0.80 + 0.32 * r.random())
+                _leaf(im, b[0], b[1], 40 * (0.8 + 0.4 * r.random()) * (1 - 0.35 * t / 6), 12, a + s * (0.55 + 0.5 * r.random()), g, 0.5, vein=0)
+    _spray(cell(3), r, rgb(134, 182, 82), 104, 30, 8, 7, 0.8, spread=0.7, droop=0.6, bark_=rgb(130, 112, 70))
     return _bleed(out)
 
 
@@ -132,7 +132,8 @@ def plants():
     r = rng(420)
     cell = lambda k: out[k // 4 * 256:k // 4 * 256 + 256, k % 4 * 256:k % 4 * 256 + 256]
 
-    def tuft(im, count, tall, col, wide=7.0, lean=0.5, dry=0.15):
+    def tuft(im, count, tall, col, wide=7.0, lean=0.5, dry=0.0):
+        count, wide = max(8, int(count * .42)), wide * 2.3
         for i in range(count):
             q = i / count
             c = mix(col, rgb(168, 156, 96), 0.75) if r.random() < dry else col
@@ -144,27 +145,28 @@ def plants():
             for s in range(7):
                 pts.append(pts[-1] + np.array([np.cos(a), -np.sin(a)]) * ln / 7)
                 a += bend * 0.17
-            _line(im, pts, wide * 0.5 * (0.7 + 0.5 * r.random()), 0.5, c * (0.55 + 0.45 * q + 0.15 * r.random()))
+            _line(im, pts, wide * 0.5 * (0.7 + 0.5 * r.random()), 0.5, c * (0.78 + 0.22 * q + 0.10 * r.random()))
 
     def flower(im, count, petal, heart, size, petals, tall, leafy):
-        tuft(im, 16, tall * 0.6, rgb(88, 116, 54), 6)
+        size, petals = size * 2.0, min(petals, 6)
+        tuft(im, 24, tall * 0.6, rgb(108, 168, 60), 6)
         for _ in range(count):
             x, top = 128 + (r.random() - 0.5) * 170, 256 - tall * (0.65 + 0.35 * r.random())
-            _line(im, [(128 + (x - 128) * 0.3, 254), (128 + (x - 128) * 0.7, (254 + top) / 2), (x, top)], 1.8, 1.2, rgb(94, 122, 62))
+            _line(im, [(128 + (x - 128) * 0.3, 254), (128 + (x - 128) * 0.7, (254 + top) / 2), (x, top)], 3.4, 2.4, rgb(98, 156, 62))
             for _ in range(leafy):
                 q = r.random()
-                _leaf(im, 128 + (x - 128) * (0.4 + 0.5 * q), 250 - (250 - top) * q, 26, 9, r.random() * 3.1, rgb(92, 120, 58))
+                _leaf(im, 128 + (x - 128) * (0.4 + 0.5 * q), 250 - (250 - top) * q, 40, 20, r.random() * 3.1, rgb(100, 160, 62))
             for k in range(petals):
                 a = k * 2 * np.pi / petals + r.random() * 0.2
-                _leaf(im, x, top, size, size * 0.62, a, np.clip(petal * (0.82 + 0.25 * r.random()), 0, 1), 1.4, vein=0.05)
-            _line(im, [(x, top), (x + 0.5, top)], size * 0.24, size * 0.24, heart)
+                _leaf(im, x, top, size, size * 0.86, a, np.clip(petal * (0.82 + 0.25 * r.random()), 0, 1), 1.4, vein=0.05)
+            _line(im, [(x, top), (x + 0.5, top)], size * 0.30, size * 0.30, heart)
 
-    tuft(cell(0), 46, 170, rgb(96, 122, 56))
-    tuft(cell(1), 60, 238, rgb(118, 134, 70), 6, 0.6, 0.35)
-    flower(cell(2), 7, rgb(244, 242, 232), rgb(226, 180, 52), 17, 9, 190, 2)
-    flower(cell(3), 8, rgb(196, 118, 168), rgb(236, 210, 130), 15, 6, 215, 3)
-    flower(cell(4), 8, rgb(238, 190, 60), rgb(150, 92, 40), 15, 8, 170, 3)
-    flower(cell(5), 12, rgb(126, 132, 204), rgb(240, 236, 210), 11, 5, 200, 2)
+    tuft(cell(0), 46, 170, rgb(120, 180, 66))
+    tuft(cell(1), 56, 238, rgb(128, 184, 74), 6, 0.6)
+    flower(cell(2), 5, rgb(255, 250, 238), rgb(226, 180, 52), 17, 9, 190, 2)
+    flower(cell(3), 5, rgb(255, 118, 150), rgb(236, 210, 130), 15, 6, 215, 3)
+    flower(cell(4), 5, rgb(255, 206, 58), rgb(150, 92, 40), 15, 8, 170, 3)
+    flower(cell(5), 6, rgb(118, 146, 240), rgb(255, 240, 200), 13, 5, 200, 2)
     # 6 fern, 7 broad cabbage or lettuce leaf, 8 root crop tops, 9 tall maize-like leaf, 10 bean spray, 11 herb
     im = cell(6)
     for k in range(7):
@@ -174,28 +176,28 @@ def plants():
             pts.append(pts[-1] + np.array([np.cos(a), -np.sin(a)]) * 23)
             a -= (3 - k) * -0.035
         _line(im, pts, 2.2, 0.8, rgb(108, 124, 60))
-        for i in range(2, 60):
-            t = i / 60 * 9.99
+        for i in range(1, 30):
+            t = i / 30 * 9.99
             p = pts[int(t)] + (pts[int(t) + 1] - pts[int(t)]) * (t % 1)
             d = pts[int(t) + 1] - pts[int(t)]
             f = np.arctan2(-d[1], d[0])
             for s in (1, -1):
-                _leaf(im, p[0], p[1], 30 * np.sin(np.pi * min(t / 10 + 0.12, 1)) + 5, 8, f + s * 1.15, rgb(84, 118, 52) * (0.7 + 0.45 * r.random()), 0.7, vein=0)
+                _leaf(im, p[0], p[1], 30 * np.sin(np.pi * min(t / 10 + 0.12, 1)) + 8, 13, f + s * 1.15, rgb(92, 160, 60) * (0.82 + 0.25 * r.random()), 0.7, vein=0)
     im = cell(7)
-    _leaf(im, 128, 254, 246, 220, np.pi / 2, rgb(128, 152, 92), 0.72, vein=0.05, teeth=0.03)
+    _leaf(im, 128, 254, 246, 220, np.pi / 2, rgb(140, 196, 98), 0.72, vein=0.05, teeth=0.03)
     for i in range(9):
         for s in (1, -1):
             y = 215 - i * 21
-            _line(im, [(128, y), (128 + s * 24, y - 15), (128 + s * 60 * np.sin(np.pi * ((254 - y) / 246) ** .72), y - 26)], 2.2, 0.8, rgb(178, 192, 146))
-    _line(im, [(128, 254), (128, 40)], 6, 1.5, rgb(196, 206, 168))
+            _line(im, [(128, y), (128 + s * 24, y - 15), (128 + s * 60 * np.sin(np.pi * ((254 - y) / 246) ** .72), y - 26)], 2.2, 0.8, rgb(196, 226, 156))
+    _line(im, [(128, 254), (128, 40)], 8, 2.5, rgb(222, 240, 190))
     im = cell(8)
     for k in range(9):
         a = np.pi / 2 + (r.random() - 0.5) * 1.3
         top = np.array([128 + np.cos(a) * 120, 254 - np.sin(a) * 120])
-        _line(im, [(128, 254), top], 3, 2, rgb(142, 84, 84))
-        _leaf(im, top[0], top[1], 105, 52, a + (r.random() - .5) * .4, rgb(80, 112, 52) * (0.8 + 0.3 * r.random()), 0.9, (r.random() - .5) * .5, teeth=0.05)
+        _line(im, [(128, 254), top], 3, 2, rgb(206, 84, 104))
+        _leaf(im, top[0], top[1], 110, 66, a + (r.random() - .5) * .4, rgb(94, 160, 58) * (0.8 + 0.3 * r.random()), 0.9, (r.random() - .5) * .5, teeth=0.05)
     im = cell(9)
-    _line(im, [(128, 254), (126, 130), (130, 14)], 5, 2, rgb(128, 146, 74))
+    _line(im, [(128, 254), (126, 130), (130, 14)], 8, 4, rgb(140, 190, 80))
     for k in range(9):
         y, s = 236 - k * 23, 1 if k % 2 else -1
         a = np.pi / 2 - s * 0.6
@@ -203,31 +205,52 @@ def plants():
         for q in range(9):
             pts.append(pts[-1] + np.array([np.cos(a), -np.sin(a)]) * 14)
             a -= s * 0.17
-        _line(im, pts, 6.5, 0.6, rgb(104, 134, 58) * (0.75 + 0.4 * r.random()))
-    _spray(cell(10), r, rgb(86, 124, 56), 46, 34, 7, 5, 0.7)
-    _spray(cell(11), r, rgb(92, 134, 62), 24, 20, 13, 5, 0.6, spread=0.8, teeth=0.1, bark_=rgb(120, 150, 84))
+        _line(im, pts, 11, 1.2, rgb(104, 172, 62) * (0.75 + 0.4 * r.random()))
+    _spray(cell(10), r, rgb(98, 168, 62), 58, 46, 6, 4, 0.7)
+    _spray(cell(11), r, rgb(108, 178, 68), 38, 32, 9, 4, 0.6, spread=0.8, bark_=rgb(120, 150, 84))
     # 12 climbing leaves, 13 dry stalks, 14 blossom, 15 long droopy flower spikes
     im = cell(12)
-    for _ in range(95):
+    for _ in range(60):
         a = r.random() * 6.28
-        _leaf(im, 24 + r.random() * 208, 24 + r.random() * 208, 36, 34, a, rgb(66, 94, 48) * (0.6 + 0.7 * r.random()), 0.5, teeth=0.05)
-    tuft(cell(13), 40, 230, rgb(182, 160, 106), 5, 0.7, 0)
+        _leaf(im, 24 + r.random() * 208, 24 + r.random() * 208, 50, 48, a, rgb(88, 152, 62) * (0.75 + 0.4 * r.random()), 0.5)
+    tuft(cell(13), 40, 230, rgb(230, 194, 104), 5, 0.7, 0)
     im = cell(14)
-    _spray(im, r, rgb(100, 128, 64), 28, 15, 9, 4, 0.8)
-    for _ in range(70):
-        x, y = 128 + r.normal() * 60, 120 + r.normal() * 56
-        if 14 < x < 242 and 14 < y < 242:
+    _spray(im, r, rgb(110, 172, 68), 40, 26, 7, 3, 0.8)
+    for _ in range(30):
+        x, y = 128 + r.normal() * 58, 120 + r.normal() * 54
+        if 24 < x < 232 and 24 < y < 232:
             for k in range(5):
-                _leaf(im, x, y, 11, 9, k * 1.257 + r.random(), rgb(246, 226, 228) * (0.86 + 0.14 * r.random()), 1.2, vein=0.02)
+                _leaf(im, x, y, 21, 18, k * 1.257 + r.random(), rgb(255, 232, 238) * (0.86 + 0.14 * r.random()), 1.2, vein=0.02)
     im = cell(15)
-    tuft(im, 22, 130, rgb(120, 138, 100), 5)
-    for _ in range(12):
+    tuft(im, 22, 130, rgb(124, 172, 104), 5)
+    for _ in range(8):
         x, top = 128 + (r.random() - .5) * 170, 20 + r.random() * 60
-        _line(im, [(128 + (x - 128) * .4, 254), (x, top)], 1.5, 1, rgb(126, 142, 98))
-        for i in range(34):
-            q = i / 34 * 0.45
-            _leaf(im, x + (128 - x) * .6 * q, top + (254 - top) * q, 8, 6, r.random() * 6.28, rgb(134, 108, 176) * (0.75 + 0.45 * r.random()), 1, vein=0)
+        _line(im, [(128 + (x - 128) * .4, 254), (x, top)], 2.6, 1.8, rgb(120, 168, 100))
+        for i in range(20):
+            q = i / 20 * 0.5
+            _leaf(im, x + (128 - x) * .6 * q, top + (254 - top) * q, 15, 13, r.random() * 6.28, rgb(160, 122, 226) * (0.75 + 0.45 * r.random()), 1, vein=0)
     return _bleed(out)
+
+
+def foliage():
+    """A thick coat of plump leaves, for the round masses of trees and hedges. 1.2 m."""
+    n = 1024
+    r = rng(440)
+    c, h = rgb(70, 128, 48) * np.ones((n, n, 3)), np.zeros((n, n))
+    for layer in range(4):
+        for _ in range(420):
+            ln, a = 46 + r.random() * 22, r.random() * 6.283
+            x, y, q = r.random() * n, r.random() * n, int(ln) + 3
+            yy, xx = np.mgrid[-q:q + 1, -q:q + 1]
+            u = (xx * np.cos(a) - yy * np.sin(a)) / ln + .5
+            v = (xx * np.sin(a) + yy * np.cos(a)) / (ln * .36)
+            d = np.sin(np.pi * np.clip(u, 0, 1) ** .7) - np.abs(v)
+            m = smooth(0, .12, d) * (u > 0) * (u < 1)
+            tone = (.80 + .10 * layer + .10 * r.random()) * (.90 + .16 * np.clip(u, 0, 1) + .05 * (v > 0) + .10 * smooth(.10, 0, np.abs(v)))
+            iy, ix = (yy + int(y)) % n, (xx + int(x)) % n
+            c[iy, ix] = mix(c[iy, ix], rgb(112, 174, 62) * tone[..., None], m)
+            h[iy, ix] = mix(h[iy, ix], .006 * layer + .014 * np.sqrt(np.clip(d, 0, 1)), m)
+    return dict(colour=c, height=h, rough=.8 * np.ones((n, n)), size=1.2, deep=.03)
 
 
 # --- food skins, 4 x 4 cells of 256, each wraps round itself ----------------------------------
@@ -334,7 +357,7 @@ def food():
     ve = smooth(0.12, 0.0, np.abs(((v + np.abs(cx) * 1.2) * 7) % 1 - 0.5)) * 0.6 + smooth(0.03, 0.0, np.abs(cx))
     c = ramp(0.5 + 0.16 * soft(551) + 0.05 * fine(552), [(0, rgb(52, 88, 34)), (0.5, rgb(82, 122, 50)), (1, rgb(128, 156, 80))])
     put("greens", mix(c, rgb(158, 180, 116), np.clip(ve, 0, 1) * 0.7), -ve * 0.0004, 0.45 + 0 * x)
-    return dict(colour=col, height=hgt, rough=ro, size=0.32, deep=0.0012)
+    return dict(colour=blur(rich(col, .6, .88), 1.6), height=hgt, rough=ro, size=0.32, deep=0.0012)
 
 
 # --- pictures and patterns, 4 x 4 cells of 256, no letters anywhere ---------------------------
@@ -458,4 +481,4 @@ def decor():
     c = ink(c, (np.abs(x - .5 - (0.26 - y) * .3) < .009) * (y > .16) * (y < .27), rgb(84, 62, 42))
     c = ink(c, smooth(1.05, .95, np.hypot((x - .57 + (y - .2) * .4) / .07, (y - .2) / .032)), rgb(92, 130, 58))
     put("fruit", c * paper[..., None])
-    return dict(colour=out, height=np.zeros((1024, 1024)), rough=0.8 * np.ones((1024, 1024)), size=1.0, deep=1.0)
+    return dict(colour=rich(out, .6, .85), height=np.zeros((1024, 1024)), rough=0.8 * np.ones((1024, 1024)), size=1.0, deep=1.0)

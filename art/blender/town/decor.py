@@ -10,9 +10,9 @@ def calendar(p, at, yaw=0.0, name="hills"):
     p.push(at, yaw=yaw)
     c = cell(DECOR.index(name))
     p.grid(lambda u, v: ((u - .5) * .24, v * .18, .002), 1, 1, "decor", uv=lambda u, v: c(u, v))
-    p.box((0, -.12, .002), (.24, .22, .004), "plain", (238, 234, 222), 0)
-    for i in range(24):
-        p.box((-.095 + (i % 6) * .038, -.045 - (i // 6) * .045, .0045), (.026, .030, .001), "plain", (196, 192, 182) if i > 9 else (200, 128, 108), 0)
+    p.box((0, -.12, .002), (.24, .22, .004), "plain", (255, 248, 232), 0)
+    for i in range(12):
+        p.box((-.084 + (i % 4) * .056, -.055 - (i // 4) * .060, .0045), (.040, .042, .002), "plain", (196, 192, 182) if i > 4 else (240, 110, 84), 0)
     p.pop()
 
 
@@ -35,7 +35,7 @@ def armchair(m, name, at, yaw, colour, cushion=(196, 140, 72), wide=.70):
     m.solid((at[0], .3, at[2]), (wide + .08, .6, .72), yaw=yaw, tag="armchair")
 
 
-def guitar(p, at, yaw=0.0, lean=-9, colour=(204, 150, 84)):
+def guitar(p, at, yaw=0.0, lean=-9, colour=(236, 160, 78)):
     """Stands on its end, leaning on whatever is behind it."""
     p.push(at, yaw=yaw, pitch=lean)
 
@@ -73,44 +73,44 @@ def guitar(p, at, yaw=0.0, lean=-9, colour=(204, 150, 84)):
     p.pop()
 
 
-def crate(p, at, s, colour, yaw=0.0, slats=3):
+def crate(p, at, s, colour, yaw=0.0, slats=2):
     """A slatted wooden box, open on top."""
     w, h, d = s
     p.push(at, yaw=yaw)
     for j in range(slats):
         for sz in (-1, 1):
-            p.box((0, h * (j + .5) / slats, sz * (d / 2 - .007)), (w, h / slats - .014, .012), "wood", colour, .002, vary=.12)
-            p.box((sz * (w / 2 - .007), h * (j + .5) / slats, 0), (.012, h / slats - .014, d - .03), "wood", colour, .002, vary=.12)
+            p.box((0, h * (j + .5) / slats, sz * (d / 2 - .007)), (w, h / slats - .020, .022), "wood", colour, 0, vary=.07)
+            p.box((sz * (w / 2 - .007), h * (j + .5) / slats, 0), (.022, h / slats - .020, d - .03), "wood", colour, 0, vary=.07)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            p.box((sx * (w / 2 - .024), h / 2, sz * (d / 2 - .024)), (.024, h - .004, .024), "wood", colour, .002)
+            p.box((sx * (w / 2 - .024), h / 2, sz * (d / 2 - .024)), (.040, h + .006, .040), "wood", colour, .010)
     for i in range(4):
         p.box((0, .008, -d / 2 + d * (i + .5) / 4), (w - .03, .010, d / 4 - .012), "wood", colour, .002, vary=.12)
     p.pop()
 
 
-def bookcase(m, p, at, s, yaw=0.0, colour=(126, 86, 58), rows=3, fill=("books", "books2"), solid=True):
+def bookcase(m, p, at, s, yaw=0.0, colour=(186, 122, 76), rows=3, fill=("books", "books2"), solid=True):
     """`at` is the floor point at the middle of its back; it faces +Z before turning."""
     from furniture import books
     w, h, d = s
     p.push(at, yaw=yaw)
     for sx in (-1, 1):
-        p.box((sx * (w / 2 - .011), h / 2, d / 2), (.022, h, d), "wood", colour, .003)
-    p.box((0, h / 2, .006), (w - .03, h - .01, .012), "wood", np.array(colour) * .8, 0)
+        p.box((sx * (w / 2 - .011), h / 2, d / 2), (.040, h, d), "wood", colour, .011)
+    p.box((0, h / 2, .006), (w - .03, h - .01, .012), "wood", np.array(colour) * .86, 0)
     gap = (h - .05) / rows
     for r in range(rows + 1):
-        p.box((0, .04 + gap * r, d / 2), (w - .044, .022, d - .004), "wood", colour, .003)
+        p.box((0, .04 + gap * r, d / 2), (w - .060, .036, d - .004), "wood", colour, .009)
     for r in range(1, rows):
         k = p.rng.random()
         bw = (w - .08) * (.45 + .3 * k)
-        books(p, ((-1 if r % 2 else 1) * ((w - .06) / 2 - bw / 2), .052 + gap * r, d * .52), bw, min(gap * .82, .28), 0, fill[r % len(fill)], d * .6)
+        books(p, ((-1 if r % 2 else 1) * ((w - .06) / 2 - bw / 2), .058 + gap * r, d * .52), bw, min(gap * .82, .28), 0, fill[r % len(fill)], d * .6)
     p.pop()
     if solid:
         c = turn(yaw) @ np.array([0, h / 2, d / 2]) + np.asarray(at)
         m.solid(c, (w, h, d), yaw=yaw, tag="bookcase")
 
 
-def vase(p, at, r=.07, h=.24, colour=(86, 122, 132), stems=None):
+def vase(p, at, r=.07, h=.24, colour=(56, 160, 170), stems=None):
     p.lathe([(0, 0), (r * .66, 0), (r, h * .34), (r * .74, h * .70), (r * .42, h * .88), (r * .48, h), (r * .40, h), (r * .34, h * .88), (0, h * .8)], "glaze", colour, at=at, n=14)
     if stems is not None:
         c = cell(stems)
@@ -119,14 +119,14 @@ def vase(p, at, r=.07, h=.24, colour=(86, 122, 132), stems=None):
             p.card((at[0], at[1] + h * .9, at[2]), (math.cos(a) * .35, 1, math.sin(a) * .35), h * 1.1, h * 1.3, "plants", c, (0, 1, .2), rows=2, bend=.15, up=(-math.sin(a), 0, math.cos(a)))
 
 
-def nightstand(m, p, at, colour=(132, 90, 60), s=(.36, .52, .34)):
+def nightstand(m, p, at, colour=(196, 130, 82), s=(.36, .52, .34)):
     w, h, d = s
     x, _, z = at
     for yy in (.02, h * .56, h - .02):
-        p.box((x, yy + .01, z), (w, .02, d), "wood", colour, .004)
+        p.box((x, yy + .002, z), (w + (.03 if yy > .1 else 0), .036, d + (.03 if yy > .1 else 0)), "wood", colour, .010)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            p.box((x + sx * (w / 2 - .014), h / 2, z + sz * (d / 2 - .014)), (.028, h - .02, .028), "wood", colour, .003)
+            p.box((x + sx * (w / 2 - .014), h / 2, z + sz * (d / 2 - .014)), (.044, h - .02, .044), "wood", colour, .012)
     m.solid((x, h / 2, z), (w, h, d), tag="nightstand")
 
 
@@ -143,23 +143,23 @@ def logs(p, x0, y0, z0, across, up, L=.32, axis="z"):
     """A stack of split firewood, ends showing."""
     for j in range(up):
         for i in range(across - j % 2):
-            r = .055 + .016 * p.rng.random()
-            x, y = x0 + i * .132 + (j % 2) * .066, y0 + .066 + j * .117
+            r = .078 + .016 * p.rng.random()
+            x, y = x0 + i * .172 + (j % 2) * .086, y0 + .084 + j * .150
             e = (p.rng.random() - .5) * .05
             a, b = np.array([x, y, z0 + e]), np.array([x + (p.rng.random() - .5) * .02, y, z0 + L + e])
-            p.tube([a, b], r, "bark", (150, 126, 100), n=6, ends=False)
+            p.tube([a, b], r, "bark", (168, 120, 84), n=8, ends=False)
             for q, s in ((a, -1),):         # the other end is against the wall
-                t = np.linspace(0, 2 * math.pi, 7)[:-1]
-                p.add([(q[0] + r * math.cos(k), q[1] + r * math.sin(k), q[2]) for k in t], [(0, 0, s)] * 6, [(.3 + r * math.cos(k) + i, .3 + r * math.sin(k) + j) for k in t], [list(range(6))], "wood", tint("wood", (206, 168, 122)) * (.75 + .3 * p.rng.random()))
+                t = np.linspace(0, 2 * math.pi, 9)[:-1]
+                p.add([(q[0] + r * math.cos(k), q[1] + r * math.sin(k), q[2]) for k in t], [(0, 0, s)] * 8, [(.3 + r * math.cos(k) + i, .3 + r * math.sin(k) + j) for k in t], [list(range(8))], "wood", tint("wood", (250, 206, 146)) * (.85 + .15 * p.rng.random()))
 
 
-def barrel(m, p, at, r=.27, h=.82, colour=(92, 104, 96), water=True):
+def barrel(m, p, at, r=.27, h=.82, colour=(190, 122, 72), water=True):
     p.push(at)
     p.lathe([(0, 0), (r * .88, 0), (r * 1.05, h * .3), (r * 1.08, h * .55), (r * .96, h), (r * .88, h), (r * .92, h * .9), (r * .92, h * .5)], "paint", colour, n=20)
     p.lathe([(r * .95, h * .88), (0, h * .88)], "water" if water else "soil", None, n=16)
     for yy in (.14, .82):
         q = r * (.985 if yy < .5 else 1.02)
-        p.lathe([(q, 0), (q + .012, 0), (q + .010, .035), (q, .035)], "iron", BLACK, at=(0, yy * h, 0), n=20)
+        p.lathe([(q, 0), (q + .022, .004), (q + .022, .050), (q, .054)], "iron", BLACK, at=(0, yy * h, 0), n=20)
     p.pop()
     m.solid((at[0], at[1] + h / 2, at[2]), (r * 1.9, h, r * 1.9), tag="barrel")
 
@@ -174,10 +174,10 @@ def flowers_in_box(p, x0, x1, y, z, cells=(3, 4, 11, 2), n=16, tall=.28):
 
 def hooks(p, at, yaw, w=.6, n=3, colour=WOOD):
     p.push(at, yaw=yaw)
-    p.box((0, 0, .012), (w, .09, .022), "wood", colour, .005)
+    p.box((0, 0, .012), (w, .12, .040), "wood", colour, .014)
     for i in range(n):
         x = (i - (n - 1) / 2) * w / n
-        p.tube([(x, 0, .022), (x, -.01, .068), (x, .03, .078)], .005, "iron", BLACK, n=6)
+        p.tube([(x, 0, .022), (x, -.01, .068), (x, .03, .078)], .010, "metal", (240, 190, 100), n=6)
     p.pop()
 
 

@@ -9,31 +9,31 @@ from noise import normal
 from paths import MAT, OUT, TEX
 
 # Textures that models tint are brightened so that a pale tint stays pale.
-PALE = {"plaster": 1.10, "paint": 1.11, "tile": 1.09, "glaze": 1.09, "cloth": 1.15, "metal": 1.05, "iron": 1.08, "roof": 1.18, "brick": 1.0}
-BUMP = {"brick": 0.8, "stone": 0.7, "roof": 0.55, "gravel": 0.6, "soil": 0.7, "bark": 0.8, "weave": 0.6, "food": 0.9, "grass": 0.5, "asphalt": 0.8}
+PALE = {"plaster": 1.10, "paint": 1.09, "tile": 1.09, "glaze": 1.10, "cloth": 1.14, "metal": 1.05, "iron": 1.09, "roof": 1.14}
+BUMP = {"brick": 0.7, "stone": 0.5, "roof": 0.5, "gravel": 0.6, "soil": 0.5, "bark": 0.6, "weave": 0.5, "food": 0.7, "foliage": 0.35, "grass": 0.35, "asphalt": 0.6}
 
 # Materials without their own textures, or that reuse some. Values are Godot StandardMaterial3D settings.
 EXTRA = {
     "glass": {"transparency": 1, "albedo_color": "Color(0.72, 0.8, 0.8, 0.16)", "roughness": 0.04, "metallic_specular": 0.8, "cull_mode": 2},
-    "jar": {"transparency": 1, "albedo_color": "Color(0.8, 0.88, 0.85, 0.11)", "roughness": 0.05, "metallic_specular": 0.7},
-    "water": {"transparency": 1, "albedo_color": "Color(0.3, 0.38, 0.36, 0.72)", "roughness": 0.03, "metallic_specular": 0.6},
+    "jar": {"transparency": 1, "albedo_color": "Color(0.82, 0.93, 0.92, 0.16)", "roughness": 0.05, "metallic_specular": 0.7},
+    "water": {"transparency": 1, "albedo_color": "Color(0.35, 0.68, 0.78, 0.62)", "roughness": 0.03, "metallic_specular": 0.6},
     "flame": {"transparency": 1, "blend_mode": 1, "shading_mode": 0, "cull_mode": 2, "albedo_color": "Color(0.25, 0.5, 1, 0.55)"},
     "glow": {"albedo_color": "Color(1, 0.93, 0.8, 1)", "emission_enabled": "true", "emission": "Color(1, 0.82, 0.55, 1)", "emission_energy_multiplier": 1.0, "roughness": 0.4},
-    "plain": {"roughness": 0.62},
+    "plain": {"roughness": 0.55},
     "gloss": {"roughness": 0.14},
     "chrome": {"roughness": 0.13, "metallic": 1.0, "albedo_color": "Color(0.86, 0.87, 0.88, 1)"},
 }
-RAW = {"glass": (.72, .8, .8), "jar": (.8, .88, .85), "water": (.3, .38, .36), "flame": (.4, .6, 1), "glow": (1, .9, .7), "plain": (1, 1, 1), "gloss": (1, 1, 1), "chrome": (.86, .87, .88)}
+RAW = {"glass": (.72, .8, .8), "jar": (.8, .88, .85), "water": (.35, .68, .78), "flame": (.4, .6, 1), "glow": (1, .9, .7), "plain": (1, 1, 1), "gloss": (1, 1, 1), "chrome": (.86, .87, .88)}
 CUT = ("leaves", "plants")
 
 
 def pond_water():
-    """Dark still water with small ripples; the normal map can be slid along to make it move."""
+    """Clear blue-green water with small ripples; the normal map can be slid along to make it move."""
     from noise import cloud
     h = cloud(512, 901, 3, 26, 1.1) * .004 + cloud(512, 902, 12, 60, .8, (1, .5)) * .0015
     save(f"{TEX}/ripple_n.jpg", normal(h, 512 / 3.0), 92)
     _import(f"{TEX}/ripple_n.jpg", True)
-    _tres("pond", ['normal_enabled = true', 'normal_texture = ExtResource("1")', "normal_scale = 0.5", "transparency = 1", "albedo_color = Color(0.075, 0.105, 0.085, 0.86)",
+    _tres("pond", ['normal_enabled = true', 'normal_texture = ExtResource("1")', "normal_scale = 0.5", "transparency = 1", "albedo_color = Color(0.07, 0.30, 0.34, 0.80)",
                    "roughness = 0.06", "metallic_specular = 0.55"], ["ripple_n.jpg"])
 
 
@@ -104,6 +104,54 @@ shader_parameter/sway = 0.03
 ''')
 
 
+def thicket(name, make, mean):
+    """The coat of round leaf masses: lit softly from behind, and swaying with the leaf cards."""
+    surface(name, make, mean)
+    with open(os.path.join(MAT, "foliage.gdshader"), "w") as f:
+        f.write(FOLIAGE)
+    with open(os.path.join(MAT, name + ".tres"), "w") as f:
+        f.write(f'''[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://art/export/town/mat/foliage.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/export/town/tex/{name}.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://art/export/town/tex/{name}_n.jpg" id="3"]
+
+[resource]
+resource_name = "{name}"
+shader = ExtResource("1")
+shader_parameter/sheet = ExtResource("2")
+shader_parameter/bumps = ExtResource("3")
+shader_parameter/sway = 0.03
+''')
+
+
+FOLIAGE = """shader_type spatial;
+// Round masses of leaves. They move with the leaf cards that stand on them.
+
+uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float sway = 0.03;
+
+void vertex() {
+	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float high = smoothstep(0.05, 1.5, VERTEX.y);
+	float gust = 0.6 + 0.4 * sin(TIME * 0.5 + at.x * 0.05);
+	VERTEX.x += sin(TIME * 1.7 + at.x * 1.3 + at.y * 2.1) * sway * high * gust;
+	VERTEX.z += cos(TIME * 1.3 + at.z * 1.5 + at.y * 1.7) * sway * high * gust;
+}
+
+void fragment() {
+	vec3 leaf = texture(sheet, UV).rgb * COLOR.rgb;
+	ALBEDO = leaf;
+	NORMAL_MAP = texture(bumps, UV).rgb;
+	NORMAL_MAP_DEPTH = 0.9;
+	ROUGHNESS = 0.78;
+	SPECULAR = 0.25;
+	BACKLIGHT = leaf * 0.35;
+}
+"""
+
+
 LEAF = """shader_type spatial;
 // Leaves and grass: both sides are lit the same way, light shines through, and the wind moves them a little.
 render_mode cull_disabled;
@@ -137,7 +185,7 @@ void fragment() {
 
 
 JOBS = {**{k: (surface, f) for k, f in textures.ALL.items()}, "food": (surface, atlases.food), "decor": (surface, atlases.decor),
-        "leaves": (cutout, atlases.leaves), "plants": (cutout, atlases.plants)}
+        "leaves": (cutout, atlases.leaves), "plants": (cutout, atlases.plants), "foliage": (thicket, atlases.foliage)}
 
 
 def build(only=None):
@@ -149,7 +197,7 @@ def build(only=None):
             print("texture", name, flush=True)
     if not only or "pond" in only:
         pond_water()
-    mean["pond"] = [.075, .105, .085]
+    mean["pond"] = [.07, .30, .34]
     for name, keys in EXTRA.items():
         _tres(name, [f"{k} = {v}" for k, v in keys.items()], [])
         mean[name] = list(RAW[name]) if name not in ("plain", "gloss") else [1, 1, 1]

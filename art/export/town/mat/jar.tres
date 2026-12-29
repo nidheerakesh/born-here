@@ -5,6 +5,6 @@
 resource_name = "jar"
 vertex_color_use_as_albedo = true
 transparency = 1
-albedo_color = Color(0.8, 0.88, 0.85, 0.11)
+albedo_color = Color(0.82, 0.93, 0.92, 0.16)
 roughness = 0.05
 metallic_specular = 0.7

@@ -1,6 +1,6 @@
 extends Node3D
 ## A viewing room for the town's models. Nothing in the game uses it.
-## shot options: model=home or town, eye=x,y,z  look=x,y,z  fov=60  time=day|dusk|night|rain  lamps=1  figure=x,y,z
+## shot options: model=home or town, eye=x,y,z  look=x,y,z  fov=60  time=day|morning|noon|dusk|night|rain  lamps=1  figure=x,y,z
 ## many pictures in one run: out=/path/name  views=ex,ey,ez>lx,ly,lz>fov|...   saves name_1.png, name_2.png ...
 ## also row=pot,pan;bowl,cup gap=0.4 deep=0.4 for props in rows, open=door for a part turned open, flames=1, hide=name
 
@@ -164,31 +164,48 @@ func _sky(time: String, low: bool) -> void:
 			sun.rotation_degrees = Vector3(-9, 128, 0)
 			sun.light_color = Color(1.0, 0.62, 0.36)
 			sun.light_energy = 0.9
-			sky.sky_top_color = Color(0.20, 0.27, 0.42)
-			sky.sky_horizon_color = Color(0.86, 0.56, 0.38)
-			sky.ground_horizon_color = Color(0.42, 0.32, 0.28)
-			ambient = 0.55
+			sky.sky_top_color = Color(0.24, 0.28, 0.56)
+			sky.sky_horizon_color = Color(1.0, 0.60, 0.42)
+			sky.ground_horizon_color = Color(0.50, 0.36, 0.38)
+			ambient = 0.60
 		"night":
 			sun.rotation_degrees = Vector3(-38, 40, 0)
 			sun.light_color = Color(0.55, 0.66, 0.9)
-			sun.light_energy = 0.12
-			sky.sky_top_color = Color(0.015, 0.02, 0.045)
-			sky.sky_horizon_color = Color(0.05, 0.06, 0.1)
-			sky.ground_horizon_color = Color(0.03, 0.035, 0.05)
-			ambient = 0.8
+			sun.light_energy = 0.20
+			sky.sky_top_color = Color(0.02, 0.035, 0.11)
+			sky.sky_horizon_color = Color(0.07, 0.11, 0.24)
+			sky.ground_horizon_color = Color(0.04, 0.06, 0.11)
+			ambient = 0.9
 		"rain":
 			sun.light_energy = 0.25
 			sun.rotation_degrees = Vector3(-55, 30, 0)
 			sky.sky_top_color = Color(0.45, 0.48, 0.52)
 			sky.sky_horizon_color = Color(0.62, 0.64, 0.66)
 			sky.ground_horizon_color = Color(0.4, 0.41, 0.4)
+		"morning":
+			sun.rotation_degrees = Vector3(-24, -52, 0)
+			sun.light_color = Color(1.0, 0.84, 0.62)
+			sun.light_energy = 1.15
+			sky.sky_top_color = Color(0.36, 0.60, 0.88)
+			sky.sky_horizon_color = Color(1.0, 0.88, 0.74)
+			sky.ground_horizon_color = Color(0.62, 0.62, 0.46)
+			ambient = 0.75
+		"noon":
+			sun.rotation_degrees = Vector3(-66, 24, 0)
+			sun.light_color = Color(1.0, 0.97, 0.90)
+			sun.light_energy = 1.25
+			sky.sky_top_color = Color(0.22, 0.52, 0.90)
+			sky.sky_horizon_color = Color(0.74, 0.89, 1.0)
+			sky.ground_horizon_color = Color(0.56, 0.66, 0.46)
+			ambient = 0.75
 		_:
 			sun.rotation_degrees = Vector3(-46, 32, 0)
-			sun.light_color = Color(1.0, 0.95, 0.87)
-			sun.light_energy = 1.7
-			sky.sky_top_color = Color(0.36, 0.50, 0.68)
-			sky.sky_horizon_color = Color(0.80, 0.83, 0.85)
-			sky.ground_horizon_color = Color(0.5, 0.52, 0.48)
+			sun.light_color = Color(1.0, 0.94, 0.82)
+			sun.light_energy = 1.2
+			sky.sky_top_color = Color(0.25, 0.53, 0.88)
+			sky.sky_horizon_color = Color(0.80, 0.90, 0.97)
+			sky.ground_horizon_color = Color(0.56, 0.64, 0.46)
+			ambient = 0.75
 	sky.ground_bottom_color = Color(0.22, 0.21, 0.17)
 	sky.sun_angle_max = 3.0
 	env.sky = Sky.new()
@@ -196,10 +213,11 @@ func _sky(time: String, low: bool) -> void:
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = ambient
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.15
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.0
+	env.tonemap_white = 3.0
 	env.ssao_enabled = not low
-	env.ssao_intensity = 1.4
+	env.ssao_intensity = 1.0
 	if time == "rain":
 		for p: Node in find_children("puddles", "MeshInstance3D", true, false):
 			(p as MeshInstance3D).visible = true
@@ -212,7 +230,7 @@ func _sky(time: String, low: bool) -> void:
 	add_child(sun)
 	# Rooms take their own soft light; it follows the time of day.
 	for p: Node in find_children("RoomProbe", "ReflectionProbe", true, false):
-		(p as ReflectionProbe).ambient_color_energy *= {"day": 1.0, "rain": 0.6, "dusk": 0.35, "night": 0.12}.get(time, 1.0)
+		(p as ReflectionProbe).ambient_color_energy *= {"day": 1.0, "morning": 0.8, "noon": 1.0, "rain": 0.6, "dusk": 0.35, "night": 0.12}.get(time, 1.0)
 
 
 func _vec(s: String) -> Vector3:

@@ -7,14 +7,17 @@ import json
 import math
 import os
 import numpy as np
+from noise import rich
 from paths import OUT
 
 SIZE = dict(plaster=2.4, brick=1.8, wood=1.0, paint=1.6, floor=2.0, tile=1.2, roof=2.0, stone=2.0, concrete=2.5,
             asphalt=3.0, gravel=2.0, soil=2.4, grass=3.0, cloth=0.25, metal=0.4, iron=0.8, glaze=0.3, weave=0.4, bark=1.0,
-            food=0.32, decor=1.0, pond=3.0)
+            food=0.32, decor=1.0, pond=3.0, foliage=1.9)
 GRAIN = ("wood", "paint", "metal")          # the texture runs along the longest side
 FIXED = ("plaster", "brick", "floor", "tile", "roof", "stone", "concrete", "asphalt", "gravel", "grass", "soil")   # keep courses lined up
 _mean = None
+PLUMP = ("wood", "paint", "iron", "chrome", "metal", "weave", "plain", "gloss")
+THIN = 0.029         # boards thinner than this get no rounding
 TALLY = {} if os.environ.get("PARTS") else None     # triangles by the line that drew them, for trimming
 
 
@@ -29,7 +32,12 @@ def tint(mat, colour):
     if colour is None:
         return np.ones(3)
     _mean = _mean or json.load(open(os.path.join(OUT, "mat", "means.json")))
-    return np.clip(lin(np.asarray(colour, float) / 255) / np.array(_mean.get(mat, [1, 1, 1])), 0, 1)
+    return np.clip(lin(rich(np.asarray(colour, float) / 255)) / np.array(_mean.get(mat, [1, 1, 1])), 0, 1)
+
+
+def plump(r, mat):
+    """Bars, legs and handles are drawn a third thicker than real ones, so they read from across a room."""
+    return np.where(np.asarray(r) < .032, np.maximum(np.asarray(r) * 1.34, .003), r) if mat in PLUMP else r
 
 
 def turn(yaw=0.0, pitch=0.0, roll=0.0):
@@ -88,10 +96,14 @@ class Part:
         return self
 
     # -- shapes --
-    def box(self, c, s, mat, colour=None, bevel=0.004, yaw=0.0, pitch=0.0, roll=0.0, vary=0.06, skip=(), tex=None, rot=None):
-        """A box with softly broken edges. `skip` leaves out hidden sides: any of -x +x -y +y -z +z."""
+    def box(self, c, s, mat, colour=None, bevel=None, yaw=0.0, pitch=0.0, roll=0.0, vary=0.06, skip=(), tex=None, rot=None):
+        """A box with round edges: the thicker it is, the rounder. `skip` leaves out hidden sides: any of -x +x -y +y -z +z.
+        `bevel` 0 keeps it sharp; a number is the least radius. Very thin boards stay plain."""
         s, c = np.asarray(s, float), np.asarray(c, float)
-        h, b = s / 2, (0.0 if min(s) < 0.042 else min(bevel, min(s) * 0.45))     # thin boards stay plain
+        h = s / 2
+        thin = min(s)
+        b = 0.0 if bevel == 0 or thin < THIN else min(max(bevel or 0, thin * .24, .007), .034, thin * .45)
+        room = lambda a, sg: 0.0 if "-+"[sg > 0] + "xyz"[a] in skip else b           # no rounding towards a side that is left out
         size = SIZE.get(mat, 1.0) if tex is None else tex
         long = int(np.argmax(s))
         off = self.rng.random(2) * (0 if mat in FIXED else 7)
@@ -104,7 +116,7 @@ class Part:
                     continue
                 base = len(p)
                 for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-                    q = np.zeros(3); q[ax], q[u], q[v] = sg * h[ax], su * (h[u] - b), sv * (h[v] - b)
+                    q = np.zeros(3); q[ax], q[u], q[v] = sg * h[ax], su * (h[u] - room(u, su)), sv * (h[v] - room(v, sv))
                     nn = np.zeros(3); nn[ax] = sg
                     key = (su if u == 0 else sv if v == 0 else sg, su if u == 1 else sv if v == 1 else sg, su if u == 2 else sv if v == 2 else sg)
                     idx[(ax, key)] = len(p)
@@ -187,9 +199,10 @@ class Part:
             self.add(p @ R.T + at, nn @ R.T, uv, faces, mat, col)
         return self
 
-    def cyl(self, a, b, r, mat, colour=None, n=16, r2=None, bevel=0.002, ends=True):
+    def cyl(self, a, b, r, mat, colour=None, n=16, r2=None, bevel=0.004, ends=True):
         """A round bar from a to b."""
         a, b = np.asarray(a, float), np.asarray(b, float)
+        r, r2 = float(plump(r, mat)), None if r2 is None else float(plump(r2, mat))
         L, r2 = np.linalg.norm(b - a), r if r2 is None else r2
         e = min(bevel, r * 0.4, L * 0.3)
         prof = [(0, 0), (r - e, 0), (r, e), (r2, L - e), (r2 - e, L), (0, L)] if ends else [(r, 0), (r2, L)]
@@ -198,7 +211,7 @@ class Part:
     def tube(self, pts, r, mat, colour=None, n=8, ends=True, cell=None, twist=0.0):
         """A round pipe or branch through points. `r` is one radius or one for each point."""
         pts = np.asarray(pts, float)
-        rs = np.ones(len(pts)) * np.asarray(r, float)
+        rs = np.ones(len(pts)) * plump(np.asarray(r, float), mat)
         d = np.gradient(pts, axis=0); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
         x = np.cross(d[0], (0, 1, 0) if abs(d[0][1]) < 0.9 else (1, 0, 0)); x /= np.linalg.norm(x)
         col, size = tint(mat, colour), SIZE.get(mat, 1.0)
@@ -253,7 +266,7 @@ class Part:
             self.add(P.reshape(-1, 3), -N.reshape(-1, 3), UV, faces, mat, np.clip(c, 0, 1))
         return self
 
-    def ball(self, c, r, mat, colour=None, nu=16, nv=10, cell=None, shape=None, rot=None):
+    def ball(self, c, r, mat, colour=None, nu=16, nv=10, cell=None, shape=None, rot=None, uv_turn=0.0):
         """A sphere or egg. `r` may be three radii; `shape(theta, h)` scales the radius, h from -1 to 1."""
         r = np.ones(3) * np.asarray(r, float)
         R = np.eye(3) if rot is None else rot
@@ -264,7 +277,7 @@ class Part:
             q = np.array([w * math.cos(t), h, w * math.sin(t)]) * r
             return R @ (q * (shape(t, h) if shape else 1.0)) + c
         size = SIZE.get(mat, 1.0)
-        uv = cell or (lambda u, v: (u * max(1, round(6.28 * r[0] / size)), v * 3.14 * r[1] / size))
+        uv = cell or (lambda u, v: (u * max(1, round(6.28 * r[0] / size)) + uv_turn, v * 3.14 * r[1] / size + uv_turn))
         first = len(self.n)
         self.grid(fn, nu, nv, mat, colour, uv=uv, flip=True)
         # The grid cannot see across its seam or poles, so mend the normals there.
@@ -352,11 +365,11 @@ class Part:
                 uv.append((q[0] / size, q[2] / size))
             k = 1.0
             if wear:
-                k -= wear * max(0.0, _soft(q * 0.9)) + wear * 0.5 * _soft(q * 0.35 + 9)
+                k -= .6 * wear * max(0.0, _soft(q * 0.9)) + wear * 0.4 * _soft(q * 0.35 + 9)
             c = base * k
             if damp:
                 g = math.exp(-max(b, 0) / (0.28 + 0.16 * _soft(q * 1.7))) * damp
-                c = c * (1 - g) + c * np.array([0.42, 0.38, 0.30]) * g
+                c = c * (1 - g) + c * np.array([0.72, 0.62, 0.56]) * g
             col.append(np.clip(c, 0, 1))
             at[(i, j)] = len(pts) - 1
             return at[(i, j)]
@@ -420,6 +433,16 @@ class Model:
                 self.info["points"][k] = [round(float(v), 4) for v in go(q)]
         for q in self.info.get("lights", [])[mark[3]:]:
             q["at"] = [float(v) for v in go(q["at"])]
+
+    def wobble(self, names, side=.020, up=.026):
+        """Bends the named parts a little, all by the same slow wave, so nothing big is quite straight. The ground and doorways stay true."""
+        for n in names:
+            p = self.parts.get(n)
+            for q in (p.p if p else []):
+                x, y, z = q.T
+                k = np.clip(y / 1.2, 0, 1)
+                near = np.clip(np.abs(x) / 1.0 - .7, 0, 1)
+                q += np.stack([side * np.sin(y * 1.3 + z * .55 + 1) * k * near, up * np.sin(x * .85 + z * .6 + .5) * np.clip((y - 1) / 1.4, 0, 1) * (.3 + .7 * near), side * np.sin(x * .7 + y * 1.1) * k * near], 1)
 
     def note(self, **k):
         self.info.update(k)

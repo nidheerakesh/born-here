@@ -19,7 +19,10 @@ def _rays(n):
     return np.stack([r * np.cos(a), r * np.sin(a), np.sqrt(1 - i / n)], 1)
 
 
-def shade(model, near=0.9, far=7.0, rays=40, strength=0.85, room=0.35, ground=True):
+WARM = np.array([.80, 1.02, 1.06])       # corners go warm and rich, not grey
+
+
+def shade(model, near=0.9, far=7.0, rays=40, strength=0.70, room=0.28, ground=True):
     """Darkens corners, contacts and the inside of things. `room` adds a slow fall-off far from openings."""
     verts, tris, base = [], [], 0
     for part in model.parts.values():
@@ -66,7 +69,7 @@ def shade(model, near=0.9, far=7.0, rays=40, strength=0.85, room=0.35, ground=Tr
                             a += (1 - hit / near) ** 1.3
                 k = (1 - (strength if not shiny[i] else strength * .5) * a / rays) * (1 - room * max(0.0, b / rays - 0.45) / 0.55)
                 seen[key] = k
-            C[i] = C[i] * k
+            C[i] = C[i] * k ** WARM
         part.c = [C]
 
 

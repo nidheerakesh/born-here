@@ -4,4 +4,4 @@
 [resource]
 resource_name = "plain"
 vertex_color_use_as_albedo = true
-roughness = 0.62
+roughness = 0.55

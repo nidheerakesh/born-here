@@ -8,8 +8,8 @@ from shell import Wall, ceiling, far_shell, floor, gable_roof, partition
 
 NAMES = ["home"]
 X0, X1, Z0, Z1, H, T = -5.6, 5.6, -4.86, 4.58, 2.5, .24      # outside faces of the walls
-CREAM, SAGE, OUT, TRIM, ROOF = (228, 218, 196), (134, 150, 122), (222, 204, 172), (86, 108, 104), (156, 92, 66)
-FRAME, RED, BLUE = (226, 220, 204), (164, 86, 68), (150, 160, 158)
+CREAM, SAGE, OUT, TRIM, ROOF = (255, 236, 206), (47, 150, 144), (255, 200, 104), (47, 143, 138), (226, 98, 62)
+FRAME, RED, BLUE, ORANGE = (255, 247, 230), (236, 92, 66), (96, 170, 214), (238, 142, 58)
 WASHROOM = (3.0, 1.45)      # its inner corner
 
 
@@ -18,23 +18,24 @@ def build(_name="home"):
     out, inn, glass = m.part("shell"), m.part("in_walls"), m.part("glass", shade=False)
     ix0, ix1, iz0, iz1 = X0 + T, X1 - T, Z0 + T, Z1 - T
     walls = outer_walls(m, out, inn, glass)
-    slopes = gable_roof(m, out, -6, 6, -5, 5, H - .02, 25, "roof", ROOF, TRIM, (150, 92, 70), gutters=((70, 84, 82), .06, .955, .16, .44))
+    slopes = gable_roof(m, out, -6, 6, -5, 5, H - .02, 25, "roof", ROOF, FRAME, (206, 82, 54), gutters=((255, 244, 222), .06, .955, .16, .44))
     far = far_shell(m, [(w, "plaster", OUT) for w in walls], slopes)
     top = H + 5 * math.tan(math.radians(25))
     for p in (out, far):
-        p.box((-3.5, top - .20, -1.35), (.52, 1.55, .52), "brick", None, .012)
-    out.box((-3.5, top + .60, -1.35), (.62, .09, .62), "concrete", (150, 144, 134), .014)
-    out.lathe([(.10, 0), (.115, 0), (.10, .26), (.115, .28), (.095, .30), (.08, .28), (.08, .05)], "plaster", (168, 104, 76), at=(-3.5, top + .64, -1.35), n=16)
+        p.box((-3.5, top - .20, -1.35), (.72, 1.62, .66), "brick", None, .03, roll=2.5)
+    out.box((-3.5, top + .60, -1.35), (.90, .16, .84), "concrete", (250, 232, 200), .03, roll=2.5)
+    out.lathe([(.17, 0), (.19, .02), (.155, .28), (.19, .30), (.195, .36), (.15, .37), (.12, .30), (.12, .05)], "plaster", (214, 112, 72), at=(-3.52, top + .66, -1.35), n=16)
     wx, wz = WASHROOM
     floor(inn, ix0, wx, iz0, iz1)
     floor(inn, wx, ix1, iz0, wz)
-    floor(inn, wx, ix1, wz, iz1, "tile", (176, 170, 156))
+    floor(inn, wx, ix1, wz, iz1, "tile", (250, 226, 190))
     ceiling(inn, ix0, ix1, iz0, iz1, H, beams=6)
     kitchen(m, iz0)
     living(m, ix0, iz1)
     sleeping(m, ix1, iz0)
     wash(m, ix1, iz1)
     outside(m, out)
+    m.wobble(["shell", "glass", "home_far"])
     ends = {**{k: 24.0 for k in ("in_", "stove", "tap", "bed", "chair", "table", "wardrobe", "counter", "shelf", "lamp")}, "in_walls": 36.0}
     m.note(far_from=70.0, ends=ends, probe={"at": [0, 1.25, -.1], "size": [ix1 - ix0 + .1, H + .1, iz1 - iz0 + .1]})
     return m
@@ -47,17 +48,17 @@ def outer_walls(m, out, inn, glass):
     mid = (Z0 + Z1) / 2
     front, back = Wall(m, "+z", (0, 0, Z1), X1 - X0, H, T), Wall(m, "-z", (0, 0, Z0), X1 - X0, H, T)
     right, left = Wall(m, "+x", (X1, 0, mid), Z1 - Z0, H, T, gable2), Wall(m, "-x", (X0, 0, mid), Z1 - Z0, H, T, gable)
-    front.door(out, "door", 0, 1.04, 2.06, (70, 104, 106), trim=TRIM, style="panel", window=True)
-    front.window(out, glass, -2.9, 1.5, .85, 2.05, FRAME, (4, 2), trim=TRIM, drapes=(RED, .12), inn=inn)
-    front.window(out, glass, 1.95, .9, .95, 2.05, FRAME, (2, 2), trim=TRIM, drapes=(RED, .12), inn=inn)
-    front.window(out, glass, 4.2, .6, 1.45, 2.05, FRAME, (1, 1), trim=TRIM, inn=inn)
-    back.window(out, glass, -.5, 1.15, 1.22, 2.04, FRAME, (2, 2), trim=TRIM, inn=inn)       # over the sink
+    front.door(out, "door", 0, 1.04, 2.06, (234, 90, 50), frame=FRAME, trim=FRAME, style="panel", window=True, handle=(255, 206, 96))
+    front.window(out, glass, -2.9, 1.5, .85, 2.05, FRAME, (2, 2), trim=FRAME, shutters=TRIM, drapes=(RED, .12), inn=inn)
+    front.window(out, glass, 1.95, .9, .95, 2.05, FRAME, (2, 2), trim=FRAME, shutters=TRIM, drapes=(RED, .12), inn=inn)
+    front.window(out, glass, 4.2, .6, 1.45, 2.05, FRAME, (1, 1), trim=FRAME, inn=inn)
+    back.window(out, glass, -.5, 1.15, 1.22, 2.04, FRAME, (2, 2), trim=FRAME, inn=inn)       # over the sink
     for a, shut in ((mid + 3.5 - 2 * mid - .0, .3), (mid - 2 * mid + .02 + .0, .1)):       # over the beds
-        right.window(out, glass, a, .8, 1.25, 2.05, FRAME, (2, 2), trim=TRIM, drapes=(BLUE, shut), inn=inn)
-    left.window(out, glass, 1.5, 1.3, .9, 2.05, FRAME, (2, 2), trim=TRIM, drapes=(RED, .15), inn=inn)
+        right.window(out, glass, a, .8, 1.25, 2.05, FRAME, (2, 2), trim=FRAME, shutters=TRIM, drapes=(BLUE, shut), inn=inn)
+    left.window(out, glass, 1.5, 1.3, .9, 2.05, FRAME, (2, 2), trim=FRAME, shutters=TRIM, drapes=(RED, .15), inn=inn)
     walls = (front, back, right, left)
     for w in walls:
-        w.build(out, inn, "plaster", OUT, colour_in=CREAM, base=("brick", None, .42, .025))
+        w.build(out, inn, "plaster", OUT, colour_in=CREAM, base=("brick", None, .44, .06), step=.80)
         w.solids()
     return walls
 
@@ -65,11 +66,11 @@ def outer_walls(m, out, inn, glass):
 def kitchen(m, iz0):
     z = iz0 + .33                       # middle of the units
     k, c = m.part("in_kitchen"), m.part("counter", (-1.5, 0, z))
-    stove(m, -3.5, z + .02, colour=(232, 226, 208))
-    cupboard(c, -4.75, -3.82, z, SAGE, 2, 1)
-    cupboard(c, -3.18, -.02, z, SAGE, 4, 1)
-    cupboard(k, -.02, 1.02, z, SAGE, 2, 0)
-    cupboard(k, 1.02, 1.62, z, SAGE, 1, 3)
+    stove(m, -3.5, z + .02, colour=(255, 246, 228))
+    cupboard(c, -4.75, -3.82, z, SAGE, 2, 1, colour2=ORANGE)
+    cupboard(c, -3.18, -.02, z, SAGE, 4, 1, colour2=ORANGE)
+    cupboard(k, -.02, 1.02, z, SAGE, 2, 0, colour2=ORANGE)
+    cupboard(k, 1.02, 1.62, z, SAGE, 1, 3, colour2=ORANGE)
     worktop(c, -4.77, -3.815, iz0, iz0 + .64)
     worktop(c, -3.185, .10, iz0, iz0 + .64)
     worktop(c, .10, 1.65, iz0, iz0 + .64, hole=(.12, .88, iz0 + .16, iz0 + .56))
@@ -79,7 +80,7 @@ def kitchen(m, iz0):
     # tiles behind: mostly white, some mustard, a green top row
     for i, x in enumerate(np.arange(-4.725, 1.62, .15)):
         for j in range(3):
-            col = SAGE if j == 2 else (196, 146, 72) if (i * 7 + j * 5) % 11 == 0 else (232, 228, 216)
+            col = SAGE if j == 2 else (250, 190, 74) if (i * 7 + j * 5) % 11 == 0 else (255, 249, 236)
             if not (-.02 < x < 1.06 and j == 2):
                 glazed(k, (x, .975 + j * .15, iz0 + .010), col)
     s = m.part("shelf", (-3.0, 1.66, iz0))
@@ -90,8 +91,8 @@ def kitchen(m, iz0):
     for i in range(6):
         pts[f"shelf_slot_{i + 1}"] = [-3.25 + (i % 3) * .55, 1.66 if i < 3 else 2.06, iz0 + .12]
     pts["counter_top"] = [-1.5, .90, z]
-    for i, (x, col, lv) in enumerate([(-4.76, (232, 224, 204), .7), (-4.64, (196, 134, 70), .5), (-4.52, (120, 74, 44), .8), (-4.41, (214, 186, 110), .35)]):
-        jar(k, (x, 1.66, iz0 + .09), .045, .13 + .02 * (i % 2), col, level=lv)
+    for i, (x, col, lv) in enumerate([(-4.76, (255, 240, 206), .8), (-4.64, (240, 150, 60), .7), (-4.52, (150, 80, 48), .8), (-4.41, (250, 206, 90), .6)]):
+        jar(k, (x, 1.66, iz0 + .09), .054, .13 + .02 * (i % 2), col, level=lv)
     k.cyl((-1.40, 1.50, iz0 + .05), (-.25, 1.50, iz0 + .05), .006, "chrome", n=8)      # rail with utensils
     for i, x in enumerate((-1.3, -1.16, -1.0)):
         k.tube([(x, 1.515, iz0 + .05), (x, 1.50, iz0 + .058), (x, 1.33 - .02 * i, iz0 + .052)], .005, "metal", STEEL, n=6)
@@ -104,8 +105,8 @@ def kitchen(m, iz0):
                 k.tube([(x, 1.30, iz0 + .052), (x + (q - 2) * .012, 1.25, iz0 + .052 + .01 * (q % 2)), (x + (q - 2) * .008, 1.20, iz0 + .052), (x, 1.185, iz0 + .052)], .0014, "chrome", n=4)
     towel(k, (-.55, 1.50, iz0 + .05), .30, .42, None, pattern="stripes")
     pot_plant(k, (1.42, .90, iz0 + .17), .07, .12, 11, .26, n=10)
-    bottle(k, (-3.04, .90, iz0 + .10), .032, .27, (190, 170, 60), "gloss", cap=(206, 190, 150))
-    k.lathe([(0, 0), (.045, 0), (.052, .06), (.050, .13), (.044, .13), (.046, .06), (.040, .01)], "glaze", (92, 116, 132), at=(-2.88, .90, iz0 + .12), n=18)
+    bottle(k, (-3.04, .90, iz0 + .10), .032, .27, (240, 196, 60), "gloss", cap=(206, 190, 150))
+    k.lathe([(0, 0), (.045, 0), (.052, .06), (.050, .13), (.044, .13), (.046, .06), (.040, .01)], "glaze", (64, 140, 214), at=(-2.88, .90, iz0 + .12), n=18)
     for a, b in ((8, 3), (-7, -5), (2, -9)):
         k.push((-2.88, .91, iz0 + .12), roll=a, pitch=b)
         k.cyl((0, 0, 0), (0, .22, 0), .0055, "wood", WOOD, n=6)
@@ -113,13 +114,13 @@ def kitchen(m, iz0):
         k.pop()
     dish_rack(k, (1.16, .90, iz0 + .29))
     calendar(k, (1.35, 1.62, iz0 + .012))
-    pendant(m, "lamp_kitchen", (-2.0, H - .001, -2.9), .62, .15, (70, 92, 84))
+    pendant(m, "lamp_kitchen", (-2.0, H - .001, -2.9), .62, .15, (47, 150, 144))
 
 
 def dish_rack(k, at):
     k.push(at)
-    for q in range(8):
-        x = -.12 + q * .035
+    for q in range(5):
+        x = -.12 + q * .058
         k.tube([(x, .012, -.07), (x, .09, -.07), (x, .09, .07), (x, .012, .07)], .002, "chrome", n=5)
     for s in (-1, 1):
         k.cyl((-.14, .012, s * .07), (.14, .012, s * .07), .003, "chrome", n=6)
@@ -130,45 +131,45 @@ def dish_rack(k, at):
 
 def living(m, ix0, iz1):
     p = m.part("in_living")
-    table(m, "table", (-3.3, 0, .15), (1.35, .75, .82), (182, 134, 88), cloth=(196, 184, 156), drawer=True)
-    for i, (x, z, yaw, col, soft) in enumerate([(-3.65, .80, 186, WOOD, False), (-2.92, .84, 171, (112, 136, 138), True), (-3.6, -.52, 4, WOOD, False), (-4.30, .15, 90, WOOD, False)], 1):
-        chair(m, f"chair_{i}", (x, 0, z), yaw, col, "cloth" if soft else "wood", "sticks" if soft else "slats", paint=soft, fabric=(188, 120, 84))
+    table(m, "table", (-3.3, 0, .15), (1.35, .75, .82), (214, 152, 92), cloth=(255, 236, 200), drawer=True)
+    for i, (x, z, yaw, col, soft) in enumerate([(-3.65, .80, 186, WOOD, False), (-2.92, .84, 171, (76, 160, 206), True), (-3.6, -.52, 4, WOOD, False), (-4.30, .15, 90, WOOD, False)], 1):
+        chair(m, f"chair_{i}", (x, 0, z), yaw, col, "cloth" if soft else "wood", "sticks" if soft else "slats", paint=soft, fabric=(240, 130, 84))
     m.info["points"]["table_top"] = [-3.3, .754, .15]
     rug(p, (-3.0, 0, 3.05), 1.9, 1.25, "rug", 3)
     rug(p, (-.35, 0, .6), 1.0, 3.6, "rug2", 2)
     sx, sz = -1.05, iz1 - .21        # sideboard by the door
-    cupboard(p, sx - .62, sx + .30, sz, (112, 136, 138), 2, 1, top=.80, d=.38, depth_sign=-1)
+    cupboard(p, sx - .62, sx + .30, sz, (76, 160, 206), 2, 1, top=.80, d=.38, depth_sign=-1)
     p.box((sx - .16, .815, sz), (.98, .03, .42), "wood", WOOD, .005)
     m.solid((sx - .16, .41, sz), (.96, .82, .42), tag="sideboard")
-    vase(p, (sx - .45, .83, sz), .05, .17, (214, 200, 170), 2)
-    p.lathe([(0, 0), (.055, 0), (.085, .03), (.088, .034), (.055, .008), (0, .007)], "glaze", (150, 92, 70), at=(sx + .10, .83, sz - .02), n=18)
-    armchair(m, "in_armchair", (-4.45, 0, 2.75), 62, (112, 126, 108))
+    vase(p, (sx - .45, .83, sz), .05, .17, (255, 236, 196), 2)
+    p.lathe([(0, 0), (.055, 0), (.085, .03), (.088, .034), (.055, .008), (0, .007)], "glaze", (232, 110, 66), at=(sx + .10, .83, sz - .02), n=18)
+    armchair(m, "in_armchair", (-4.45, 0, 2.75), 62, (72, 160, 132), (250, 186, 72))
     stool(p, (-3.55, 0, 3.85), .46, .19, WOOD)
     radio(p, (-3.55, .46, 3.85), 200)
     basket(p, (-3.72, 0, 2.2), .17, .19)
-    for q, c in enumerate([(176, 80, 66), (92, 120, 138), (212, 176, 96)]):
+    for q, c in enumerate([(236, 86, 74), (84, 158, 220), (250, 200, 84)]):
         p.ball((-3.72 + .06 * math.cos(q * 2.1), .16 + .03 * q, 2.2 + .06 * math.sin(q * 2.1)), .062, "cloth", c, 9, 6)
     bookcase(m, p, (ix0, 0, -1.15), (.95, 1.13, .29), 90)
     vase(p, (ix0 + .15, 1.10, -.95))
-    pot_plant(p, (ix0 + .15, 1.10, -1.4), .075, .12, 10, .36, (206, 196, 176), n=9)
+    pot_plant(p, (ix0 + .15, 1.10, -1.4), .075, .12, 10, .36, (250, 214, 130), n=9)
     picture(p, (ix0 + .01, 1.72, -.95), .34, .34, "portrait", 90, DARK, tilt=.8)
     picture(p, (ix0 + .01, 1.52, 3.35), .28, .28, "sea", 90, WOOD)
     poster(p, (ix0 + .01, 1.45, 3.95), .24, .24, "sun", 90, -2)
     clock(p, (1.28, 1.98, iz1 - .012), .13, 180)
     hooks(p, (.96, 1.60, iz1 - .001), 180)
-    coat(p, (1.14, 1.63, iz1 - .06), (74, 92, 112), .86, yaw=180)
-    coat(p, (.78, 1.63, iz1 - .06), (170, 126, 70), .72, .36, yaw=180, seed=2)
-    shoes(p, (.85, 0, iz1 - .20), (108, 76, 54), 184)
-    shoes(p, (1.15, 0, iz1 - .19), (170, 170, 164), 174, .24)
-    p.box((0, .008, iz1 - .42), (.92, .014, .52), "weave", (150, 128, 96), .004)
+    coat(p, (1.14, 1.63, iz1 - .06), (64, 118, 184), .86, yaw=180)
+    coat(p, (.78, 1.63, iz1 - .06), (240, 170, 62), .72, .36, yaw=180, seed=2)
+    shoes(p, (.85, 0, iz1 - .20), (168, 96, 58), 184)
+    shoes(p, (1.15, 0, iz1 - .19), (246, 236, 220), 174, .24)
+    p.box((0, .008, iz1 - .42), (.92, .014, .52), "weave", (214, 170, 110), .004)
     guitar(p, (2.60, 0, iz1 - .22), 186)
-    pendant(m, "lamp_table", (-3.3, H - .001, .15), .78, .19, (186, 92, 62))
+    pendant(m, "lamp_table", (-3.3, H - .001, .15), .78, .19, (240, 104, 64))
 
 
 def sleeping(m, ix1, iz0):
     p = m.part("in_sleep")
-    bed(m, "bed_1", (4.30, 0, -3.50), 1.05, 0, (132, 90, 60), pattern="quilt", pillows=2, extra=(166, 96, 84))       # Rosa
-    bed(m, "bed_2", (4.30, 0, -.02), .95, 0, (176, 178, 170), cover=(74, 104, 124), metal=True, messy=1.0)           # the player
+    bed(m, "bed_1", (4.30, 0, -3.50), 1.05, 0, (196, 124, 76), pattern="quilt", pillows=2, extra=(236, 112, 94))       # Rosa
+    bed(m, "bed_2", (4.30, 0, -.02), .95, 0, (250, 246, 236), cover=(66, 138, 206), metal=True, messy=1.0)           # the player
     partition(m, p, 3.62, ix1, -2.05, -1.95, H, CREAM)
     nightstand(m, p, (ix1 - .20, 0, -2.66))
     nx, nz = ix1 - .20, -2.66
@@ -178,53 +179,53 @@ def sleeping(m, ix1, iz0):
         bottle(p, (nx + dx, .521, nz + dz), .018, .085, c, "gloss", .3, cap=(236, 232, 224))
     p.box((nx - .06, .533, nz - .08), (.13, .022, .19), "plain", (124, 58, 54), .003, yaw=14)
     p.box((nx - .06, .549, nz - .08), (.125, .010, .185), "plain", (72, 92, 84), .003, yaw=9)
-    shoes(p, (3.52, 0, -2.75), (150, 92, 104), 96, .23)
+    shoes(p, (3.52, 0, -2.75), (230, 100, 130), 96, .23)
     picture(p, (4.6, 1.62, iz0 + .01), .26, .26, "bird", 0, WOOD)
-    wardrobe(m, "wardrobe", (2.42, 0, iz0 + .30), (.98, 1.92, .54), (132, 90, 60), mirror=True)
-    p.box((2.3, 2.02, iz0 + .28), (.50, .17, .36), "plain", (124, 96, 70), .016, yaw=4)      # suitcase
+    wardrobe(m, "wardrobe", (2.42, 0, iz0 + .30), (.98, 1.92, .54), (198, 128, 78), mirror=True)
+    p.box((2.3, 2.02, iz0 + .28), (.50, .17, .36), "plain", (206, 120, 70), .03, yaw=4)      # suitcase
     p.tube([(2.18, 2.105, iz0 + .28), (2.2, 2.135, iz0 + .28), (2.4, 2.135, iz0 + .29), (2.42, 2.105, iz0 + .29)], .008, "plain", DARK, n=6)
     shelf(p, (4.7, 1.62, -1.95), .75, .16, WOOD)
     books(p, (4.52, 1.62, -1.87), .28, .21, 0, "books2", .13)
-    p.ball((4.9, 1.662, -1.87), .042, "cloth", (196, 92, 62), 14, 10)
+    p.ball((4.9, 1.662, -1.87), .042, "cloth", (240, 100, 64), 14, 10)
     poster(p, (4.0, 1.42, -1.944), .36, .36, "abstract", 0, 1.5)
-    crate(p, (3.62, 0, .92), (.46, .28, .34), (168, 132, 92), -8)
-    for i, (c, dx) in enumerate([((92, 116, 132), -.06), ((190, 176, 150), .05), ((150, 74, 62), -.02)]):
+    crate(p, (3.62, 0, .92), (.46, .28, .34), (222, 164, 100), -8)
+    for i, (c, dx) in enumerate([((92, 160, 214), -.06), ((255, 232, 190), .05), ((236, 92, 74), -.02)]):
         p.pillow((3.62 + dx, .20 + i * .05, .92), (.30, .08, .26), "cloth", c, yaw=-8 + 14 * i, power=4)
     m.solid((3.62, .15, .92), (.46, .3, .34), yaw=-8, tag="crate")
     rug(p, (2.45, 0, -1.6), 1.0, 1.9, "rug2", 0)
-    pendant(m, "lamp_bed", (3.1, H - .001, -1.45), .50, .16, (222, 206, 172), "cone")
+    pendant(m, "lamp_bed", (3.1, H - .001, -1.45), .50, .16, (255, 226, 164), "cone")
 
 
 def wash(m, ix1, iz1):
     """Basin, mirror, tub and towels in the front corner."""
     p, (x0, z0) = m.part("in_wash"), WASHROOM
     side = Wall(m, "-x", (x0, 0, (z0 + iz1) / 2), iz1 - z0, H, .10)
-    side.door(p, "in_wash_door", -.72, 1.0, 2.02, (206, 200, 184), hinge=-1, style="panel", frame=(206, 200, 184))
+    side.door(p, "in_wash_door", -.72, 1.0, 2.02, (255, 246, 230), hinge=-1, style="panel", frame=(255, 246, 230))
     L = iz1 - z0
     hs = [(a + L / 2, b + L / 2, c, d) for a, b, c, d in side.holes]
-    for nz, off, col in ((1, 0, CREAM), (-1, -.10, (206, 214, 206))):
+    for nz, off, col in ((1, 0, CREAM), (-1, -.10, (206, 238, 230))):
         side.on(p).panel((-L / 2, 0, off), (L, 0, 0), (0, H, 0), (0, 0, nz), "plaster", col, hs, .6, (.1, L - .1), (.1, .35))
         p.pop()
     side.solids()
-    for off, n, col in ((0, -1, CREAM), (.10, 1, (206, 214, 206))):
+    for off, n, col in ((0, -1, CREAM), (.10, 1, (206, 238, 230))):
         p.panel((x0, 0, z0 + off), (ix1 - x0, 0, 0), (0, H, 0), (0, 0, n), "plaster", col, step=.6, lines_v=(.1, .35))
     m.solid(((x0 + ix1) / 2, H / 2, z0 + .05), (ix1 - x0, H, .10), tag="Wall")
-    teal = (150, 178, 176)
+    teal = (120, 206, 200)
     p.panel((ix1 - .012, 0, z0 + .1), (0, 0, iz1 - z0 - .1), (0, 1.35, 0), (-1, 0, 0), "tile", teal, step=.6)
     p.panel((x0 + .1, 0, iz1 - .012), (ix1 - x0 - .1, 0, 0), (0, 1.35, 0), (0, 0, -1), "tile", teal, step=.6)
-    p.box((ix1 - .014, 1.365, (z0 + iz1) / 2 + .05), (.028, .03, iz1 - z0 - .1), "glaze", (92, 128, 128), .006)
-    p.box(((x0 + ix1) / 2 + .05, 1.365, iz1 - .014), (ix1 - x0 - .1, .03, .028), "glaze", (92, 128, 128), .006)
+    p.box((ix1 - .014, 1.365, (z0 + iz1) / 2 + .05), (.028, .03, iz1 - z0 - .1), "glaze", (47, 150, 144), .006)
+    p.box(((x0 + ix1) / 2 + .05, 1.365, iz1 - .014), (ix1 - x0 - .1, .03, .028), "glaze", (47, 150, 144), .006)
     tx, tz, tw, td, th = ix1 - .84, iz1 - .40, 1.62, .70, .56
     for s in (-1, 1):
-        p.box((tx, th / 2 + .03, tz + s * (td / 2 - .03)), (tw, th - .06, .06), "glaze", (232, 230, 222), .025)
-        p.box((tx + s * (tw / 2 - .03), th / 2 + .03, tz), (.06, th - .06, td - .06), "glaze", (232, 230, 222), .025)
-    p.box((tx, .13, tz), (tw - .08, .04, td - .08), "glaze", (232, 230, 222), .01)
+        p.box((tx, th / 2 + .03, tz + s * (td / 2 - .03)), (tw, th - .06, .06), "glaze", (255, 252, 244), .025)
+        p.box((tx + s * (tw / 2 - .03), th / 2 + .03, tz), (.06, th - .06, td - .06), "glaze", (255, 252, 244), .025)
+    p.box((tx, .13, tz), (tw - .08, .04, td - .08), "glaze", (255, 252, 244), .01)
     sx = tx + .55
     p.tube([(sx, 1.0, iz1 - .02), (sx, 1.0, iz1 - .12), (sx, .93, iz1 - .15)], .014, "chrome", n=8)
     p.tube([(sx, 1.05, iz1 - .03), (sx, 2.02, iz1 - .03), (sx, 2.06, iz1 - .10), (sx, 2.04, iz1 - .22)], .008, "chrome", n=8)
     p.lathe([(0, .04), (.055, .036), (.055, .03), (.01, 0)][::-1], "chrome", at=(sx, 2.0, iz1 - .24), n=16)
     m.solid((tx, .29, tz), (tw, .58, td), tag="tub")
-    b, white = z0 + .10, (234, 232, 224)
+    b, white = z0 + .10, (255, 252, 244)
     p.push((4.65, 0, b))
     p.lathe([(.05, 0), (.10, 0), (.07, .1), (.06, .6), (.09, .68)], "glaze", white, at=(0, 0, .20), n=18)
     p.lathe([(.08, .66), (.21, .74), (.24, .82), (.235, .835), (.21, .83), (.17, .75), (.03, .71), (0, .71)], "glaze", white, at=(0, 0, .22), n=26, squash=np.array([1.1, 1, .85]))
@@ -234,28 +235,28 @@ def wash(m, ix1, iz1):
     p.pop()
     m.solid((4.65, .42, b + .2), (.5, .84, .42), tag="basin")
     shelf(p, (3.80, 1.40, b), .45, .13, WOOD)
-    bottle(p, (3.68, 1.40, b + .06), .026, .17, (120, 158, 140), "gloss", .25)
-    bottle(p, (3.78, 1.40, b + .06), .022, .14, (222, 196, 150), "gloss", .25)
+    bottle(p, (3.68, 1.40, b + .06), .026, .17, (84, 190, 150), "gloss", .25)
+    bottle(p, (3.78, 1.40, b + .06), .022, .14, (255, 190, 110), "gloss", .25)
     p.cyl((3.53, 1.12, b + .05), (4.08, 1.12, b + .05), .007, "chrome", n=8)
-    towel(p, (3.70, 1.12, b + .05), .26, .50, (214, 206, 186))
-    towel(p, (3.94, 1.12, b + .05), .18, .36, (92, 128, 132))
-    pendant(m, "lamp_wash", (4.1, H - .001, 2.8), .22, .11, (226, 222, 210))
+    towel(p, (3.70, 1.12, b + .05), .26, .50, (255, 226, 150))
+    towel(p, (3.94, 1.12, b + .05), .18, .36, (240, 112, 88))
+    pendant(m, "lamp_wash", (4.1, H - .001, 2.8), .22, .11, (255, 250, 238))
 
 
 def outside(m, p):
     """Porch, step, pots, logs and the things that gather round a house."""
     z = Z1
-    p.box((0, -.10, z + .30), (1.9, .18, .72), "stone", (168, 160, 146), .015)
+    p.box((0, -.10, z + .30), (1.9, .18, .72), "stone", (236, 216, 184), .034)
     for s in (-1, 1):
-        p.box((s * .95, 1.18, z + .33), (.09, 2.36, .09), "paint", TRIM, .006)
-        p.tube([(s * .95, 1.85, z + .33), (s * .70, 2.20, z + .33)], .022, "paint", TRIM, n=6)
+        p.box((s * .95, 1.18, z + .33), (.14, 2.36, .14), "paint", FRAME, .03)
+        p.tube([(s * .95, 1.85, z + .33), (s * .70, 2.20, z + .33)], .034, "paint", FRAME, n=7)
         m.solid((s * .95, 1.2, z + .33), (.09, 2.4, .09), tag="post")
-    p.box((0, 2.37, z + .33), (2.1, .10, .09), "paint", TRIM, .006)
-    pot_plant(p, (-.78, 0, z + .17), .13, .24, 4, .42, n=12)
-    pot_plant(p, (.80, 0, z + .16), .11, .20, 15, .46, (150, 146, 136), n=10)
-    p.box((-2.9, .72, z + .10), (1.4, .16, .17), "paint", TRIM, .006)
+    p.box((0, 2.37, z + .33), (2.3, .15, .15), "paint", FRAME, .03)
+    pot_plant(p, (-.78, 0, z + .17), .15, .26, 4, .50, n=10)
+    pot_plant(p, (.80, 0, z + .16), .11, .20, 15, .50, (72, 160, 170), n=12)
+    p.box((-2.9, .72, z + .10), (1.6, .20, .22), "paint", TRIM, .03)
     p.box((-2.9, .79, z + .10), (1.34, .02, .13), "soil", None, 0)
     flowers_in_box(p, -3.55, -2.25, .78, z + .10)
-    logs(p, -4.7, -.02, Z0 - .36, 13, 5)
+    logs(p, -4.7, -.02, Z0 - .36, 10, 4)
     m.solid((-3.9, .3, Z0 - .20), (1.9, .62, .34), tag="logs")
     barrel(m, p, (5.28, 0, Z0 - .30))

@@ -67,6 +67,15 @@ def rgb(*c):
     return np.array(c, float) / 255.0
 
 
+def rich(c, k=0.30, lift=0.94):
+    """Cleaner, warmer paint: pushes a colour (0-1) away from grey, more where it is only a little coloured."""
+    c = np.asarray(c, float)
+    top, low = c.max(-1, keepdims=True), c.min(-1, keepdims=True)
+    s = (top - low) / np.maximum(top, 1e-6)
+    t = s + k * s * (1 - s) * np.clip(s / 0.12, 0, 1)
+    return np.clip((top - (top - c) * t / np.maximum(s, 1e-6)) / np.maximum(top, 1e-6) * top ** lift, 0, 1)
+
+
 def ramp(t, stops):
     """Colour from a value: stops = [(position, rgb), ...]."""
     xs = [s[0] for s in stops]
