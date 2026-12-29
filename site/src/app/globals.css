@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-DEFAULT: 4px;
+  --radius-full: 9999px;
+  --shadow-*: initial;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-head);
+}
+
+/* Morning. One accent, the red of the tomatoes on Omar's stall. */
+:root {
+  --background: #fffaf0;
+  --card: #fbefdb;
+  --foreground: #2a1d18;
+  --muted-foreground: #66534a;
+  --border: #e6d5ba;
+  --primary: #c93b16;
+  --primary-strong: #a82e0e;
+  --primary-foreground: #fffaf0;
+  --ring: #2a1d18;
+}
+
+/* After the lamps are lit. */
+.night {
+  --background: #161c46;
+  --card: #1f2758;
+  --foreground: #fff3dc;
+  --muted-foreground: #c5c4df;
+  --border: #3a4380;
+  --primary: #ff8a5c;
+  --primary-strong: #ffa27c;
+  --primary-foreground: #2a1210;
+  --ring: #fff3dc;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; background: #161c46; }
+  body { background: transparent; color: var(--foreground); font-family: var(--font-body), system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-head), system-ui, sans-serif; font-weight: 700; text-wrap: balance; }
+  h1 { font-size: clamp(3.6rem, 13vw, 9.5rem); line-height: 0.86; letter-spacing: -0.035em; }
+  h2 { font-size: clamp(1.9rem, 4.4vw, 3.1rem); line-height: 1.04; letter-spacing: -0.02em; }
+  h3 { font-size: clamp(1.15rem, 1.8vw, 1.35rem); line-height: 1.25; }
+  p { max-width: 62ch; text-wrap: pretty; }
+  ::selection { background: var(--primary); color: var(--primary-foreground); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
