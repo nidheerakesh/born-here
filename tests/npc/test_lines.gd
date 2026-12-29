@@ -69,3 +69,10 @@ func test_nobody_says_the_same_twice_in_a_row() -> void:
 			var line: String = n.mind(p).said[-1]
 			check(line != last, "%s twice: %s" % [g, line])
 			last = line
+
+
+## With one line only, somebody asked twice would have to say it twice.
+func test_no_group_has_a_single_line() -> void:
+	for part: String in ["say", "tails"]:
+		for group: String in Data.dict("lines")[part]:
+			check((Data.dict("lines")[part][group] as Array).size() >= 2, "more than one way to say: " + group)

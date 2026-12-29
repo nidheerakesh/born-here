@@ -22,10 +22,9 @@ static func _from(n: NpcSystem, sim: Sim, p: Person, lines: Array, vars: Diction
 		return ""
 	var mine: Array = n.mind(p).said
 	var fresh: Array = lines.filter(func(s: String) -> bool: return s not in mine and s not in n.lately)
-	if fresh.is_empty():
-		fresh = lines.filter(func(s: String) -> bool: return mine.is_empty() or s != mine[-1])
-	if fresh.is_empty():
-		fresh = lines
+	if fresh.is_empty():  # all of them are known by now: the one said longest ago
+		var oldest: int = lines.map(func(s: String) -> int: return mine.rfind(s)).min()
+		fresh = lines.filter(func(s: String) -> bool: return mine.rfind(s) == oldest)
 	var line: String = fresh[sim.rng.randi_range(0, fresh.size() - 1)]
 	mine.append(line)
 	if mine.size() > int(_t.remember_lines):

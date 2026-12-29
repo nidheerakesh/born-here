@@ -49,13 +49,6 @@ func test_days_are_not_all_the_same_nor_in_step() -> void:
 	check(first.size() >= 6, "they get up at %d different times" % first.size())
 
 
-func test_the_miser_keeps_his_money() -> void:
-	_week()
-	var kenji: int = _w.sim.person(9).money
-	check(kenji > _w.sim.person(3).money, "Kenji %d, Omar in the same job %d" % [kenji, _w.sim.person(3).money])
-	check(kenji > 3 * _w.sim.person(7).money, "Jonah, who saves nothing, %d" % _w.sim.person(7).money)
-
-
 func test_the_gossip_carries_news() -> void:
 	_week()
 	var most: int = 0

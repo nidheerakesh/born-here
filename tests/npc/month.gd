@@ -23,6 +23,9 @@ func month(seed_value: int, days: int = 30) -> void:
 		poorest = mini(poorest, p.money)
 		richest = maxi(richest, p.money)
 	check(richest < 5000, "nobody grows absurdly rich: %d" % richest)
+	var kenji: int = w.sim.person(9).money
+	check(kenji > w.sim.person(3).money, "the miser has more than Omar in the same job: %d, %d" % [kenji, w.sim.person(3).money])
+	check(kenji > 3 * w.sim.person(7).money, "and far more than Jonah, who saves nothing: %d" % w.sim.person(7).money)
 	for shop: String in w.staffed_days:
 		var row: Dictionary = Data.dict("shops").stores[shop]
 		var hours: float = float(row.to) - float(row.from)
