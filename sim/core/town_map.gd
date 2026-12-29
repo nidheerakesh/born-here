@@ -1,10 +1,18 @@
 class_name TownMap extends RefCounted
 ## Where places, fixtures and paths are. Read only, from data/places.json.
 
+## Places without walls, which can be walked across.
+const OPEN: Array[String] = ["farm", "pond", "green", "cemetery"]
+## How far from a wall people go round a corner, in metres.
+const AROUND: float = 0.7
+
 var places: Dictionary
 var fixtures: Dictionary = {}
 var _graph: AStar3D = AStar3D.new()
 var _node_of: Dictionary = {}
+var _edges: Array[PackedInt64Array] = []
+var _walls: Array[AABB] = []
+var _way_out: Dictionary[Vector3, Array] = {}
 
 
 func _init() -> void:
@@ -20,6 +28,13 @@ func _init() -> void:
 		_graph.add_point(_node_of[n], Data.vec(nodes[n]))
 	for e: Array in d.paths.edges:
 		_graph.connect_points(_node_of[e[0]], _node_of[e[1]])
+		_edges.append(PackedInt64Array([_node_of[e[0]], _node_of[e[1]]]))
+	for id: String in places:
+		if places[id].kind not in OPEN:
+			var size: Vector3 = Data.vec(places[id].size)
+			# A little smaller, so that a door on the edge can be reached.
+			_walls.append(AABB(centre(id) - size * 0.5, size).grow(-0.05))
+	_find_ways_out()
 
 
 func centre(place: String) -> Vector3:
@@ -46,9 +61,101 @@ func route(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var b: String = place_at(to)
 	var out: Array[Vector3] = []
 	if a != b:
-		var start: int = _node_of["door_" + a] if a != "street" else _graph.get_closest_point(from)
-		var end: int = _node_of["door_" + b] if b != "street" else _graph.get_closest_point(to)
-		for p: Vector3 in _graph.get_point_path(start, end):
-			out.append(p)
+		var best: float = INF
+		for s: Array in _joins(a, from):
+			for e: Array in _joins(b, to):
+				var way: Array[Vector3] = s[0].duplicate()
+				if s[2] != e[2]:
+					way.append_array(_graph.get_point_path(s[1], e[1]))
+				var back: Array[Vector3] = e[0].duplicate()
+				back.reverse()
+				way.append_array(back)
+				var far: float = _length(from, way)
+				if far < best:
+					best = far
+					out = way
 	out.append(to)
+	var clean: Array[Vector3] = []
+	for p: Vector3 in out:
+		if clean.is_empty() or clean.back().distance_to(p) > 0.01:
+			clean.append(p)
+	return clean
+
+
+## Ways to get onto the paths, each [points up to the path, path node to go on from, which
+## path]. From a place that is its door. From the street it is the nearest spot on a path,
+## round the corners of buildings where one stands in the way.
+func _joins(place: String, pos: Vector3) -> Array[Array]:
+	if place != "street":
+		var n: int = _node_of["door_" + place]
+		return [[[_graph.get_point_position(n)] as Array[Vector3], n, -1 - n]]
+	var on: Array = _nearest(pos)
+	var way: Array[Vector3] = []
+	if on.is_empty():
+		var best: float = INF
+		for c: Vector3 in _way_out:
+			if pos.distance_to(c) < best and _clear(pos, c):
+				var far: float = _length(pos, _way_out[c])
+				if far < best:
+					best = far
+					way = _way_out[c].duplicate()
+		on = _nearest(pos, false) if way.is_empty() else _nearest(way.back())
+	way.append(on[0])
+	var e: PackedInt64Array = _edges[on[1]]
+	return [[way, e[0], on[1]], [way, e[1], on[1]]]
+
+
+## The nearest spot on a path as [spot, which path]. Empty when `clear` is asked for and
+## buildings stand in front of every path.
+func _nearest(pos: Vector3, clear: bool = true) -> Array:
+	var best: float = INF
+	var out: Array = []
+	for i: int in _edges.size():
+		var q: Vector3 = Geometry3D.get_closest_point_to_segment(pos, _graph.get_point_position(_edges[i][0]), _graph.get_point_position(_edges[i][1]))
+		if pos.distance_to(q) < best and (not clear or _clear(pos, q)):
+			best = pos.distance_to(q)
+			out = [q, i]
 	return out
+
+
+## For every corner of every building, the shortest way round to where a path is in sight.
+func _find_ways_out() -> void:
+	var corners: Array[Vector3] = []
+	for b: AABB in _walls:
+		for x: float in [b.position.x - AROUND, b.end.x + AROUND]:
+			for z: float in [b.position.z - AROUND, b.end.z + AROUND]:
+				if place_at(Vector3(x, 0, z)) == "street":
+					corners.append(Vector3(x, 0, z))
+	var round_them: AStar3D = AStar3D.new()
+	var open: Array[int] = []
+	for i: int in corners.size():
+		round_them.add_point(i, corners[i])
+		if not _nearest(corners[i]).is_empty():
+			open.append(i)
+		for j: int in i:
+			if _clear(corners[i], corners[j]):
+				round_them.connect_points(i, j)
+	for i: int in corners.size():
+		var best: float = INF
+		for j: int in open:
+			var way: Array[Vector3] = []
+			way.assign(round_them.get_point_path(i, j))
+			if not way.is_empty() and _length(corners[i], way) < best:
+				best = _length(corners[i], way)
+				_way_out[corners[i]] = way
+
+
+func _length(from: Vector3, way: Array[Vector3]) -> float:
+	var far: float = 0.0
+	for p: Vector3 in way:
+		far += from.distance_to(p)
+		from = p
+	return far
+
+
+## Whether a straight walk between two points stays out of every building.
+func _clear(from: Vector3, to: Vector3) -> bool:
+	for b: AABB in _walls:
+		if b.intersects_segment(Vector3(from.x, 1.0, from.z), Vector3(to.x, 1.0, to.z)):
+			return false
+	return true
