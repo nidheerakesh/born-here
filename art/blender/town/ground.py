@@ -37,7 +37,7 @@ SPURS = {"home": (-36, -8.85, 1.3, "flags"), "house_1": (-16, -8.6, 1.3, "gravel
 # other ways: points, width, material, colour, height above the grass paths' level
 TRACKS = [([(-52.2, 0), (-46.8, 0)], 2.6, "gravel", (240, 212, 156), .012), ([(46.8, 0), (49.3, 0)], 2.6, "soil", (214, 164, 112), .012),
           ([(-46, 3.6), (-40, 6), (-37.5, 12), (-38, 20), (-34, 24)], .7, "soil", (214, 170, 116), .008),       # a short cut people have worn
-          ([(-1.6, 2.5), (-2.8, 6.4)], 1.5, "gravel", (240, 212, 156), .012)]
+          ([(-1.6, 2.85), (-2.8, 6.4)], 1.5, "gravel", (240, 212, 156), .012)]
 
 
 def tone(x, z):
@@ -159,7 +159,7 @@ def path(p, name, x, end, wide, kind):
     """One path from the road to a door."""
     from places import path_patch
     side = 1 if end > 0 else -1
-    z0 = side * (ROAD_Z + (.12 if side > 0 else 1.40))
+    z0 = side * (ROAD_Z + (.45 if side > 0 else 1.40))
     seed = abs(x) * .7
     q = np.random.default_rng(int(abs(x) * 10))
     if kind in ("gravel", "soil"):
@@ -194,12 +194,12 @@ def puddles(m):
     q = np.random.default_rng(77)
     spots = [(-41, 1.75, 1.6, .42), (-28, -1.8, 1.9, .38), (-19.5, 1.7, 1.2, .45), (-9, -1.75, 2.1, .42), (1, 1.8, 1.5, .36), (11, 1.5, 1.1, .6), (19, -1.75, 1.7, .4), (29, 1.75, 1.4, .42), (39, -1.6, 1.8, .5), (-49.5, .4, 1.0, .6), (47.8, -.5, .9, .5), (12.6, 5.2, .9, .6), (-22.2, 12.5, .5, 1.0), (43.9, -8, .5, .9), (-15.8, -5.6, .42, .7)]
     for x, z, a, b in spots:
-        n = 18
+        n = 32
         ph = q.random() * 6
         y = PATH + .013 if abs(x) > 47.2 or abs(z) > 3 else ROAD + .007
-        ring = [(x + a * math.cos(t) * (1 + .18 * math.sin(2 * t + ph) + .12 * math.sin(5 * t + ph)), y, z + b * math.sin(t) * (1 + .15 * math.sin(3 * t + ph) + .10 * math.sin(4 * t))) for t in np.arange(n) / n * 2 * math.pi]
+        ring = [(x + a * math.cos(t) * (1 + .18 * math.sin(2 * t + ph) + .05 * math.sin(3 * t + ph)), y, z + b * math.sin(t) * (1 + .15 * math.sin(3 * t + ph) + .05 * math.sin(4 * t))) for t in np.arange(n) / n * 2 * math.pi]
         pts = [(x, y, z)] + ring
-        w.add(pts, [(0, 1, 0)] * (n + 1), [(p[0] / 3, p[2] / 3) for p in pts], [[0, 1 + (i + 1) % n, 1 + i] for i in range(n)], "pond", np.ones((n + 1, 3)))
+        w.add(pts, [(0, 1, 0)] * (n + 1), [(p[0] / 3, p[2] / 3) for p in pts], [[0, 1 + (i + 1) % n, 1 + i] for i in range(n)], "water", np.full((n + 1, 3), .45))
 
 
 def build(name):

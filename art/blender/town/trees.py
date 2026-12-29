@@ -193,9 +193,9 @@ def tree_willow():
 def tree_apple():
     """A low orchard tree with big bright fruit."""
     def fruit(m, c, q):
-        for i in range(40):
+        for i in range(110):
             o, r = c.balls[1 + i % (len(c.balls) - 1)]
-            a, h = i * 2.4, -.55 + .9 * q.random()
+            a, h = i * 2.4, -.65 + 1.0 * q.random()
             w = math.sqrt(1 - h * h)
             p = o + np.array([w * math.cos(a), h, w * math.sin(a)]) * r * 1.03
             if any(np.sum(((p - c2) / r2) ** 2) < .97 for c2, r2 in c.balls if c2 is not o):
@@ -348,7 +348,7 @@ LAWN = (.98, 1.04, .90)
 TUFTS = {
     "grass_short": ([(0, 4, .34, .19, .35, LAWN)], 1),
     "grass_tall": ([(1, 4, .40, .48, .38, LAWN), (0, 3, .36, .26, .4, LAWN)], 2),
-    "flowers_white": ([(2, 2, .36, .32, .35, (1, 1, 1)), (0, 2, .32, .18, .4, LAWN)], 3, (WHITE_, 4)),
+    "flowers_white": ([(0, 3, .34, .22, .4, LAWN)], 3, (WHITE_, 6)),
     "flowers_yellow": ([(4, 2, .36, .32, .35, (1, 1, 1)), (0, 2, .32, .18, .4, LAWN)], 4, (SUN, 4)),
     "flowers_blue": ([(5, 2, .36, .34, .35, (1, 1, 1)), (0, 2, .32, .20, .4, LAWN)], 5, ((112, 140, 246), 4)),
     "flowers_pink": ([(3, 2, .36, .34, .35, (1, 1, 1)), (0, 2, .32, .20, .4, LAWN)], 6, (PINK, 4)),

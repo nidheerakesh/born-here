@@ -68,7 +68,7 @@ def truss(p, x, z0, z1, eave, pitch, colour=POST):
 def sign(p, at, name, w=.70, colour=(255, 248, 232), frame=IRONRED, yaw=0.0):
     """A hanging board with a painted picture, so anyone can read it."""
     p.push(at, yaw=yaw)
-    p.box((0, 0, 0), (w, w * .72, .022), "paint", colour, .004)
+    p.box((0, 0, 0), (w, w * .72, .022), "plain", colour, 0)
     for s in (-1, 1):
         p.box((0, s * w * .37, 0), (w + .05, .035, .034), "paint", frame, .005)
         p.box((s * (w / 2 + .008), 0, 0), (.035, w * .74, .034), "paint", frame, .005)

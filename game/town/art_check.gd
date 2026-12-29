@@ -17,7 +17,6 @@ func _ready() -> void:
 
 func shot(o: Dictionary) -> void:
 	_book = JSON.parse_string(FileAccess.get_file_as_string(DIR + "models.json"))
-	_sky(String(o.get("time", "day")), o.get("low", "0") == "1")
 	if o.has("row"):
 		var rows: PackedStringArray = String(o.row).split(";")
 		for i: int in rows.size():
@@ -29,6 +28,7 @@ func shot(o: Dictionary) -> void:
 			_place(n, Vector3.ZERO)
 	if o.get("ground", "1") == "1" and (o.has("row") or o.get("model", "town") != "town"):
 		_floor(String(o.get("floor", "grass")))
+	_sky(String(o.get("time", "day")), o.get("low", "0") == "1")
 	if o.has("figure"):
 		_figure(_vec(o.figure))
 	for l: Node in find_children("*", "OmniLight3D", true, false):

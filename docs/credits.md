@@ -2,3 +2,4 @@
 
 - **Human bodies:** MakeHuman and MPFB asset data by the MakeHuman community, released under CC0.
 - **Motion capture:** The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne, cgspeed.com.
+- **Town, furniture, food and props:** Modelled and painted for this game by the scripts in `art/blender/town`, with Blender. No outside models or textures. Five props (pan, steamer tray, chopping board, hoe head, spatula) were shaped with Sculta; only the shapes it made are kept here.

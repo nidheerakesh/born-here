@@ -605,14 +605,14 @@
  },
  "flowers_white": {
   "file": "green/flowers_white.glb",
-  "triangles": 56,
+  "triangles": 78,
   "far_triangles": 0,
   "materials": [
    "plain",
    "plants"
   ],
   "parts": 1,
-  "kb": 7
+  "kb": 9
  },
  "flowers_yellow": {
   "file": "green/flowers_yellow.glb",
@@ -733,7 +733,7 @@
  },
  "ground": {
   "file": "ground.glb",
-  "triangles": 22177,
+  "triangles": 22317,
   "far_triangles": 0,
   "materials": [
    "asphalt",
@@ -743,12 +743,12 @@
    "gravel",
    "iron",
    "plain",
-   "pond",
    "soil",
-   "stone"
+   "stone",
+   "water"
   ],
   "parts": 7,
-  "kb": 889
+  "kb": 894
  },
  "guitar": {
   "file": "props/guitar.glb",
@@ -1494,7 +1494,7 @@
  },
  "tree_apple": {
   "file": "green/tree_apple.glb",
-  "triangles": 5046,
+  "triangles": 7854,
   "far_triangles": 500,
   "materials": [
    "bark",
@@ -1503,7 +1503,7 @@
    "leaves"
   ],
   "parts": 3,
-  "kb": 212
+  "kb": 300
  },
  "tree_birch": {
   "file": "green/tree_birch.glb",
