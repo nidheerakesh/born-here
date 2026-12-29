@@ -1,5 +1,6 @@
 extends TestCase
 ## The port against numbers recorded from the prototype: its own 22 dishes and 500 random recipes.
+## Dish names are in plain English here, where the prototype used regional ones; no number was changed.
 ## Recorded with three corrections: sugar cooks from 99 °C, as 100 divides by zero in boiling water;
 ## an emptied vessel forgets when it was last stirred; and a big cold piece of food cannot cool a hot
 ## pan below room temperature (400 g of fish took it to -4 °C).

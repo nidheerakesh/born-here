@@ -286,4 +286,4 @@ func test_cooking_with_a_strangers_food_is_noticed() -> void:
 	check(not heard.any(func(e: Dictionary) -> bool: return e.type == &"theft"), "the family's rice is shared")
 	_do(&"cook", {"op": "add", "vessel": bowl, "item": shops, "amount": 10.0})
 	var seen: Array = heard.filter(func(e: Dictionary) -> bool: return e.type == &"theft")
-	check(seen.size() == 1 and seen[0].data.seen_by == [2] and seen[0].data.owner == "shop:market", "seen by Amma")
+	check(seen.size() == 1 and seen[0].data.seen_by == [2] and seen[0].data.owner == "shop:market", "seen by her mother")

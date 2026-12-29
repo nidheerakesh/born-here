@@ -5,7 +5,7 @@ If you need a change, stop and say why.
 
 ## Units
 
-Grams, millilitres, metres, °C, game minutes, whole rupees. Needs, health and food scores run 0 to 100, and more is always better.
+Grams, millilitres, metres, °C, game minutes, whole coins. Needs, health and food scores run 0 to 100, and more is always better.
 Time: 1 real second = 0.4 game minutes, a day = 1440 game minutes = 1 real hour, a year = 24 days. `sim.clock` has `t`, `day()`, `hour()`, `between(from, to)`.
 
 ## The simulation

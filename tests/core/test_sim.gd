@@ -5,7 +5,7 @@ func test_new_game_has_the_start_of_the_story() -> void:
 	var sim: Sim = Sim.new_game()
 	same(sim.people.size(), 11, "the player and ten others")
 	same(sim.person(1).money, 140, "player money")
-	check(sim.person(2).health < 80.0 and not sim.person(2).conditions.is_empty(), "Amma is ill")
+	check(sim.person(2).health < 80.0 and not sim.person(2).conditions.is_empty(), "mother is ill")
 	var kinds: Array = sim.items.values().filter(func(i: Item) -> bool: return sim.item_place(i) == "home").map(func(i: Item) -> String: return i.kind)
 	check("rice" in kinds and "salt" in kinds, "rice and salt at home")
 
