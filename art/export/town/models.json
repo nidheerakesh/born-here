@@ -294,7 +294,7 @@
  },
  "clinic": {
   "file": "clinic.glb",
-  "triangles": 32275,
+  "triangles": 32559,
   "far_triangles": 312,
   "materials": [
    "brick",
@@ -322,7 +322,7 @@
    "wood"
   ],
   "parts": 32,
-  "kb": 1492
+  "kb": 1499
  },
  "clipboard": {
   "file": "props/clipboard.glb",
@@ -470,7 +470,7 @@
  },
  "farm": {
   "file": "farm.glb",
-  "triangles": 40630,
+  "triangles": 40558,
   "far_triangles": 0,
   "materials": [
    "cloth",
@@ -492,7 +492,7 @@
    "wood"
   ],
   "parts": 15,
-  "kb": 1861
+  "kb": 1858
  },
  "fence_picket": {
   "file": "street/fence_picket.glb",
@@ -730,7 +730,7 @@
  },
  "ground": {
   "file": "ground.glb",
-  "triangles": 22743,
+  "triangles": 22797,
   "far_triangles": 0,
   "materials": [
    "asphalt",
@@ -745,7 +745,7 @@
    "stone"
   ],
   "parts": 7,
-  "kb": 937
+  "kb": 941
  },
  "guitar": {
   "file": "props/guitar.glb",
@@ -817,7 +817,7 @@
  },
  "home": {
   "file": "home.glb",
-  "triangles": 44040,
+  "triangles": 44298,
   "far_triangles": 316,
   "materials": [
    "bark",
@@ -848,11 +848,11 @@
    "wood"
   ],
   "parts": 43,
-  "kb": 2105
+  "kb": 2112
  },
  "house_1": {
   "file": "house_1.glb",
-  "triangles": 33508,
+  "triangles": 33870,
   "far_triangles": 316,
   "materials": [
    "brick",
@@ -883,11 +883,11 @@
    "wood"
   ],
   "parts": 37,
-  "kb": 1584
+  "kb": 1594
  },
  "house_2": {
   "file": "house_2.glb",
-  "triangles": 37272,
+  "triangles": 37376,
   "far_triangles": 272,
   "materials": [
    "chrome",
@@ -916,11 +916,11 @@
    "wood"
   ],
   "parts": 39,
-  "kb": 1770
+  "kb": 1758
  },
  "house_3": {
   "file": "house_3.glb",
-  "triangles": 33384,
+  "triangles": 33696,
   "far_triangles": 252,
   "materials": [
    "chrome",
@@ -949,11 +949,11 @@
    "wood"
   ],
   "parts": 37,
-  "kb": 1632
+  "kb": 1640
  },
  "house_4": {
   "file": "house_4.glb",
-  "triangles": 33702,
+  "triangles": 34056,
   "far_triangles": 316,
   "materials": [
    "bark",
@@ -982,7 +982,7 @@
    "wood"
   ],
   "parts": 37,
-  "kb": 1622
+  "kb": 1631
  },
  "kettle": {
   "file": "props/kettle.glb",
@@ -1252,7 +1252,7 @@
  },
  "public_well": {
   "file": "street/public_well.glb",
-  "triangles": 4184,
+  "triangles": 4112,
   "far_triangles": 0,
   "materials": [
    "iron",
@@ -1265,7 +1265,7 @@
    "wood"
   ],
   "parts": 3,
-  "kb": 142
+  "kb": 139
  },
  "rice": {
   "file": "food/rice.glb",

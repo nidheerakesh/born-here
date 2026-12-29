@@ -31,8 +31,13 @@ HALF_X, HALF_Z, STEP = 124, 84, 4
 GRASS, ROAD, PATH = -.030, -.006, -.010
 ROAD_X, ROAD_Z = (-47.0, 47.0), 2.3
 # x, end z, width, what it is made of
-SPURS = {"home": (-36, -8.4, 1.3, "flags"), "house_1": (-16, -8.6, 1.3, "gravel"), "house_2": (4, -8.6, 1.3, "brick"), "clinic": (26, -8.5, 2.0, "concrete"), "house_3": (-32, 8.8, 1.3, "gravel"),
+SPURS = {"home": (-36, -8.85, 1.3, "flags"), "house_1": (-16, -8.6, 1.3, "gravel"), "house_2": (4, -8.6, 1.3, "brick"), "clinic": (26, -8.5, 2.0, "concrete"), "house_3": (-32, 9.0, 1.3, "gravel"),
          "house_4": (-12, 8.8, 1.3, "flags"), "market": (14, 12.9, 9.0, "gravel"), "tea_stall": (36, 9.0, 1.8, "brick"), "green": (-22, 22.2, 1.6, "soil"), "cemetery": (44, -19.2, 1.5, "gravel")}
+
+# other ways: points, width, material, colour, height above the grass paths' level
+TRACKS = [([(-52.2, 0), (-46.8, 0)], 2.6, "gravel", (176, 166, 146), .012), ([(46.8, 0), (49.3, 0)], 2.6, "soil", (150, 128, 98), .012),
+          ([(-46, 3.6), (-40, 6), (-37.5, 12), (-38, 20), (-34, 24)], .7, "soil", (146, 130, 98), .008),       # a short cut people have worn
+          ([(-1.6, 2.5), (-2.8, 6.4)], 1.5, "gravel", (176, 166, 146), .012)]
 
 
 def tone(x, z):
@@ -64,11 +69,8 @@ def ground(m):
     for n, spur in SPURS.items():
         path(m.part("paths", shade=False), n, *spur)
     from places import path_patch
-    q = m.part("paths")
-    path_patch(q, [(-52.2, 0), (-46.8, 0)], 2.6, "gravel", (176, 166, 146), PATH + .012, 5)
-    path_patch(q, [(46.8, 0), (49.3, 0)], 2.6, "soil", (150, 128, 98), PATH + .012, 6)
-    path_patch(q, [(-46, 3.6), (-40, 6), (-37.5, 12), (-38, 20), (-34, 24)], .7, "soil", (146, 130, 98), PATH + .008, 7)     # a short cut people have worn
-    path_patch(q, [(-1.6, 4.0), (-2.6, 6.2)], 1.5, "gravel", (176, 166, 146), PATH + .012, 8)
+    for i, (pts, wide, mat, colour, lift) in enumerate(TRACKS):
+        path_patch(m.part("paths"), pts, wide, mat, colour, PATH + lift, 5 + i)
     puddles(m)
     m.note(ends={"kerb": 90.0}, hidden=["puddles"], no_shadow=["grass", "hills", "road", "paths"])
 
@@ -171,7 +173,7 @@ def path(p, name, x, end, wide, kind):
             p.box((x, PATH - .02, z0 + (end - z0) * (i + .5) / n), (wide, .05, abs(end - z0) / n - .014), "concrete", np.array((186, 182, 172)) * (.90 + .14 * q.random()), 0, skip=("-y",))
     elif kind == "flags":
         z = 0
-        while z < abs(end - z0) - .2:
+        while z < abs(end - z0) - .04:
             d = min(.44 + .22 * q.random(), abs(end - z0) - z)
             cut = (.38 + .26 * q.random()) * wide
             for a, b in ((0, cut), (cut, wide)):

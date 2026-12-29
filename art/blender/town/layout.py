@@ -3,7 +3,7 @@ import json
 import math
 import os
 import numpy as np
-from ground import SPURS, hill
+from ground import SPURS, TRACKS, hill
 from kit import _soft
 from paths import OUT, ROOT
 
@@ -33,6 +33,12 @@ def write():
     def paved(x, z):
         if abs(x) < 47.4 and -3.9 < z < 2.6:
             return True
+        for pts, wide, *_ in TRACKS:
+            for a, b in zip(pts, pts[1:]):
+                a, d = np.array(a, float), np.subtract(b, a)
+                t = np.clip((np.array((x, z)) - a) @ d / (d @ d), 0, 1)
+                if np.linalg.norm(a + d * t - (x, z)) < wide / 2 + .3:
+                    return True
         return any(abs(x - s[0]) < s[2] / 2 + .25 and min(0, s[1]) - .3 < z < max(0, s[1]) + .3 for s in SPURS.values())
     M = {}
     put = lambda n, x, z, yaw=0.0, s=1.0, y=0.0: M.setdefault(n, []).append([round(float(v), 3) for v in (x, y, z, yaw, s)])

@@ -55,7 +55,7 @@ func shot(o: Dictionary) -> void:
 		var v: PackedStringArray = views[i].split(">")
 		cam.look_at_from_position(_vec(v[0]), _vec(v[1]))
 		cam.fov = float(v[2]) if v.size() > 2 else 60.0
-		for n: int in (8 if i == 0 else 3):
+		for n: int in (8 if i == 0 else 5):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s_%d.png" % [o.out, i + 1])
@@ -201,6 +201,8 @@ func _sky(time: String, low: bool) -> void:
 	env.ssao_enabled = not low
 	env.ssao_intensity = 1.4
 	if time == "rain":
+		for p: Node in find_children("puddles", "MeshInstance3D", true, false):
+			(p as MeshInstance3D).visible = true
 		env.fog_enabled = true
 		env.fog_density = 0.006
 		env.fog_light_color = Color(0.6, 0.63, 0.66)

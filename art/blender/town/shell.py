@@ -30,7 +30,7 @@ class Wall:
         hs = [(a + L / 2, b + L / 2, c + .3, d + .3) for a, b, c, d in self.holes]
         self.on(out)
         near = [.06, .3, L - .3, L - .06] + self.beside(L)
-        out.panel((-L / 2, -.3, 0), (L, 0, 0), (0, (H if self.top is None else self.top_max()) + .3, 0), (0, 0, 1), mat, colour, hs, step * 1.4, near, (.3, .36, .55, .95),
+        out.panel((-L / 2, -.3, 0), (L, 0, 0), (0, (H if self.top is None else self.top_max()) + .3, 0), (0, 0, 1), mat, colour, hs, step * 1.4, near, [.3, .36, .55, .95] + self.above(.3),
                   None if self.top is None else (lambda a: self.top(a - L / 2) + .3), wear, damp)
         rm, rc = ("brick", None) if mat == "brick" else (mat, colour)
         for a, b, c, d in self.holes:       # the depth of the opening
@@ -54,7 +54,7 @@ class Wall:
             self.on(inn)
             li = L - 2 * t
             inn.panel((-li / 2, 0, -t), (li, 0, 0), (0, H, 0), (0, 0, -1), mat_in, colour_in, [(a + li / 2, b + li / 2, c, d) for a, b, c, d in self.holes], step * 1.25,
-                      [.12, .4, li - .4, li - .12] + self.beside(li), (.10, .35, H - .25), wear=.04)
+                      [.12, .4, li - .4, li - .12] + self.beside(li), [.10, .35, H - .25] + self.above(0), wear=.04)
             x = -li / 2
             for a, b in self.doorways() + [(li / 2, None)]:
                 if skirting and a - x > .05:
@@ -67,6 +67,10 @@ class Wall:
         spots = [e + length / 2 for a, b, c, d in self.holes for e in (a - .17, b + .17)]
         inside = lambda q: any(a - .02 < q - length / 2 < b + .02 for a, b, c, d in self.holes)
         return [q for q in spots if .1 < q < length - .1 and not inside(q)]
+
+    def above(self, up):
+        """The same just over each opening's head."""
+        return sorted({round(d + up + .20, 2) for a, b, c, d in self.holes if d + .3 < self.H})
 
     def doorways(self):
         return sorted((a, b) for a, b, c, d in self.holes if c < .05)
@@ -199,7 +203,7 @@ def weatherboards(p, w, y0, y1, colour, step=.165):
                     continue
                 a, b = max(a, on[0]), min(b, on[-1])
             if b - a > .05:
-                p.box(((a + b) / 2, y, .006), (b - a, .016, .014), "paint", colour, 0, skip=("-z", "-x", "+x"))
+                p.box(((a + b) / 2, y, .006), (b - a, .016, .014), "paint", colour, 0, skip=("-z", "-x", "+x", "-y"))      # no underside: a lamp indoors would light it
     p.pop()
 
 
