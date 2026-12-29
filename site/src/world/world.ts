@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { makeRenderer } from "./gl";
+import { opener, textures } from "./load";
 import { random } from "./build";
 import { Sky } from "./sky";
 import { buildTown, groundY, SOLIDS, SPOT, type Town } from "./town";
-import { Actor, LOOKS, type Tex } from "./people";
+import { Actor, LOOKS } from "./people";
 import { CHAPTERS, type Shot } from "./story";
 import Cook from "./cook.js";
 
@@ -57,7 +57,7 @@ export class World {
 
   constructor(canvas: HTMLCanvasElement, private opts: { low?: boolean; film?: boolean } = {}) {
     this.low = !!opts.low;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: !!opts.film });
+    this.renderer = makeRenderer(canvas, { preserveDrawingBuffer: !!opts.film });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -75,24 +75,8 @@ export class World {
 
   async load(base: string, onProgress: (share: number) => void) {
     const names = Object.keys(LOOKS), files = [...names, "clips", "props"], total = 5.3e6;
-    let got = 0;
-    const loader = new GLTFLoader();
-    // Some hosts forbid WebAssembly. The plain script decoder is slower and gives the same result.
-    const decoder = await MeshoptDecoder.ready.then(() => MeshoptDecoder, async () => (await import("../../node_modules/meshoptimizer/meshopt_decoder_reference.js")).MeshoptDecoder);
-    loader.setMeshoptDecoder(decoder as unknown as typeof MeshoptDecoder);
-    const one = async (n: string): Promise<GLTF> => {
-      const res = await fetch(`${base}/${n}.glb`);
-      if (!res.ok) throw new Error(`${n}: ${res.status}`);
-      let buf = await res.arrayBuffer();
-      // Packed for hosts that only serve text: a quoted base64 string.
-      if (new Uint8Array(buf, 0, 1)[0] === 34) buf = Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(buf))), (c) => c.charCodeAt(0)).buffer;
-      got += buf.byteLength; onProgress(Math.min(0.97, got / total));
-      return loader.parseAsync(buf, "");
-    };
-    const texs = new THREE.TextureLoader();
-    const tex = async (n: string, srgb = false) => { const t = await texs.loadAsync(`${base}/${n}.webp`); t.flipY = false; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
-    const [models, detail, brows, hair, eyes] = await Promise.all([Promise.all(files.map(one)), tex("skin_detail"), tex("skin_hair"), tex("hair"), tex("eyes", true)]);
-    const T: Tex = { detail, brows, hair, eyes };
+    const one = await opener(base, (got) => onProgress(Math.min(0.97, got / total)));
+    const [models, T] = await Promise.all([Promise.all(files.map(one)), textures(base)]);
     const clipFile = models[names.length], clips = new Map(clipFile.animations.map((a) => [a.name, a]));
     const hips = clipFile.scene.getObjectByName("hips")!.position.y;
     names.forEach((n, i) => { const a = new Actor(n, models[i], clips, T, hips, i); this.cast[n] = a; this.scene.add(a.group); });
@@ -336,6 +320,12 @@ export class World {
       case "bed": this.sleep(); break;
     }
     this.push(true);
+  }
+
+  /** Straight to the stove with everything in the kitchen, for trying the cooking alone. */
+  toStove() {
+    this.toPlay(); const h = this.hud; h.bag = { rice: 400, salt: 20, onion: 4, egg: 6, bun: 0 };
+    this.cast.you.at(SPOT.cook.x, 0.3, SPOT.cook.z, -Math.PI / 2); this.act();
   }
 
   buy(what: "onion" | "egg" | "bun") { const h = this.hud; if (h.coins >= PRICE[what]) { h.coins -= PRICE[what]; h.bag[what]++; } this.push(true); }
