@@ -516,6 +516,117 @@
      ]
     }
    }
+  },
+  "pond": {
+   "name": "Pond",
+   "kind": "pond",
+   "pos": [
+    -64,
+    0,
+    0
+   ],
+   "size": [
+    24,
+    4,
+    24
+   ],
+   "door": [
+    -52.0,
+    0,
+    0
+   ],
+   "fixtures": {
+    "pond/bench_1": {
+     "kind": "seat",
+     "pos": [
+      -54,
+      0,
+      -5
+     ]
+    },
+    "pond/bank_1": {
+     "kind": "water",
+     "pos": [
+      -55,
+      0,
+      4
+     ]
+    },
+    "pond/jetty": {
+     "kind": "water",
+     "pos": [
+      -58,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "green": {
+   "name": "Green",
+   "kind": "green",
+   "pos": [
+    -22,
+    0,
+    32
+   ],
+   "size": [
+    24,
+    4,
+    20
+   ],
+   "door": [
+    -22,
+    0,
+    22.0
+   ],
+   "fixtures": {
+    "green/bench_1": {
+     "kind": "seat",
+     "pos": [
+      -31,
+      0,
+      24
+     ]
+    },
+    "green/bench_2": {
+     "kind": "seat",
+     "pos": [
+      -13,
+      0,
+      24
+     ]
+    }
+   }
+  },
+  "cemetery": {
+   "name": "Cemetery",
+   "kind": "cemetery",
+   "pos": [
+    44,
+    0,
+    -26
+   ],
+   "size": [
+    16,
+    4,
+    14
+   ],
+   "door": [
+    44,
+    0,
+    -19.0
+   ],
+   "fixtures": {
+    "cemetery/bench_1": {
+     "kind": "seat",
+     "pos": [
+      38,
+      0,
+      -21
+     ]
+    }
+   }
   }
  },
  "paths": {
@@ -609,6 +720,36 @@
     46.0,
     0,
     0
+   ],
+   "door_pond": [
+    -52.0,
+    0,
+    0
+   ],
+   "road_pond": [
+    -49.0,
+    0,
+    0
+   ],
+   "door_green": [
+    -22,
+    0,
+    22.0
+   ],
+   "road_green": [
+    -22,
+    0,
+    0
+   ],
+   "door_cemetery": [
+    44,
+    0,
+    -19.0
+   ],
+   "road_cemetery": [
+    44,
+    0,
+    0
    ]
   },
   "edges": [
@@ -653,10 +794,6 @@
     "road_house_3"
    ],
    [
-    "road_house_3",
-    "road_house_1"
-   ],
-   [
     "road_house_1",
     "road_house_4"
    ],
@@ -677,7 +814,35 @@
     "road_tea_stall"
    ],
    [
+    "door_pond",
+    "road_pond"
+   ],
+   [
+    "door_green",
+    "road_green"
+   ],
+   [
+    "door_cemetery",
+    "road_cemetery"
+   ],
+   [
+    "road_home",
+    "road_pond"
+   ],
+   [
+    "road_house_3",
+    "road_green"
+   ],
+   [
+    "road_green",
+    "road_house_1"
+   ],
+   [
     "road_tea_stall",
+    "road_cemetery"
+   ],
+   [
+    "road_cemetery",
     "road_farm"
    ]
   ]

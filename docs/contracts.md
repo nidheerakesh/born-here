@@ -63,7 +63,7 @@ On `sim.system(&"economy")`: `price_of(sim, item, amount)`, `stock(sim, shop)`, 
 
 ## Fixtures
 
-Fixed objects such as `home/stove` are in `sim.map.fixtures` as `{kind, place, pos}`. Kinds: stove, counter, tap, bed, desk, stall, field. What changes about one is in `sim.fixture_state[id]`, for example `{"heat": 2, "vessel": 14}`.
+Fixed objects such as `home/stove` are in `sim.map.fixtures` as `{kind, place, pos}`. Kinds: stove, counter, tap, bed, desk, stall, field, seat, water (where you can swim or fish). What changes about one is in `sim.fixture_state[id]`, for example `{"heat": 2, "vessel": 14}`.
 
 ## Verbs
 
