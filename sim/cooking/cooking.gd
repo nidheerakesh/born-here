@@ -375,8 +375,7 @@ func _notice_theft(sim: Sim, actor: Person, from: Item, to: Item) -> void:
 	var seen: Array[int] = []
 	for p: Person in sim.witnesses(actor):
 		seen.append(p.id)
-	if not seen.is_empty():
-		sim.emit_event(&"theft", actor.id, {"item": from.id, "kind": from.kind, "owner": from.owner, "seen_by": seen})
+	sim.emit_event(&"theft", actor.id, {"item": from.id, "kind": from.kind, "owner": from.owner, "seen_by": seen})
 
 
 ## Food bought ready to eat, described by its `ready` row in data/items.json.
