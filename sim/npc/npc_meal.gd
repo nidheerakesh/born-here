@@ -85,16 +85,18 @@ static func eat(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary)
 static func _spoon(sim: Sim, p: Person, m: Dictionary, t: Dictionary, from: Item) -> bool:
 	if from.where.in != "person" and not NpcWalk.reach(sim, p, sim.item_pos(from)):
 		return true
-	var f: Dictionary = sim.system(&"cooking").call("facts", sim, from)
-	if f.is_empty():
+	if not NpcHome.has_food(from):
 		return false
-	if f.temp_c > float(_d.cool_c):
+	if NpcHome.temp_c(from) > float(_d.cool_c):
 		if from.where.in == "person" and not t.has("seat"):
 			t.seat = NpcWalk.wander_spot(sim, p, p.place) if p.place != "street" else p.pos
 		if t.has("seat") and not NpcWalk.go(sim, p, t.seat):
 			return true
 		NpcMind.wait(sim, m, 2.0)
 		return true
+	var f: Dictionary = sim.system(&"cooking").call("facts", sim, from)
+	if f.is_empty():
+		return false
 	var share: float = 1.0 if from.where.in == "person" else minf(1.0, float(_d.want_kcal) / f.kcal)
 	var r: Dictionary = sim.submit(p.id, &"eat", {"item": from.id, "share": share})
 	if r.ok:
@@ -155,7 +157,7 @@ static func scraps(sim: Sim, p: Person, m: Dictionary) -> bool:
 		return put_back(sim, p, m)
 	if i.where.in != "person" and not NpcWalk.reach(sim, p, sim.item_pos(i)):
 		return true
-	if sim.system(&"cooking").call("facts", sim, i).temp_c > float(_d.cool_c):
+	if NpcHome.temp_c(i) > float(_d.cool_c):
 		NpcMind.wait(sim, m, 2.0)
 		return true
 	if not sim.submit(p.id, &"eat", {"item": i.id, "share": 1.0}).ok:

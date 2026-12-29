@@ -30,27 +30,19 @@ static func shelf(sim: Sim, home: String) -> Item:
 	return null
 
 
-## True for things of one's own household and for what belongs to nobody.
-static func ours(sim: Sim, p: Person, owner: String) -> bool:
-	if owner == "" or owner == p.key():
-		return true
-	if not owner.begins_with("p:"):
-		return false
-	var o: Person = sim.person(int(owner.substr(2)))
-	return o != null and o.home == p.home
-
-
 ## Everything of the household that lies at home, on the shelf, or is with this person.
 static func things(sim: Sim, p: Person) -> Array[Item]:
-	var out: Array[Item] = []
-	for i: Item in sim.carried(p.id):
-		out.append(i)
+	var keys: Dictionary = {"": true}  # looked at often, so no words are taken apart here
+	for o: Person in sim.people.values():
+		if o.home == p.home:
+			keys[o.key()] = true
+	var out: Array[Item] = sim.carried(p.id)
 	for i: Item in sim.lying_in(p.home):
-		if i.kind == "shelf" or i.def().has("holds_g"):
+		if i.kind in ["shelf", "basket"]:
 			for o: Item in sim.contents(i.id):
-				if ours(sim, p, o.owner):
+				if keys.has(o.owner):
 					out.append(o)
-		elif ours(sim, p, i.owner):
+		if i.kind != "shelf" and keys.has(i.owner):
 			out.append(i)
 	return out
 
@@ -91,7 +83,7 @@ static func scraps(sim: Sim, p: Person) -> Item:
 	var most: float = float(Data.dict("npc").home.scraps_kcal)
 	var hot: int = on_fire(sim, p.home)
 	for i: Item in things(sim, p):
-		if i.id != hot and has_food(i) and (i.where.in != "person" or i.where.id == p.id):
+		if i.id != hot and has_food(i) and KitchenRules.mass(i.state.vessel) < float(Data.dict("npc").home.scraps_g) and (i.where.in != "person" or i.where.id == p.id):
 			var f: Dictionary = sim.system(&"cooking").call("facts", sim, i)
 			if not f.is_empty() and f.kcal < most and f.safe >= float(Data.dict("npc").home.clean_safe):
 				return i
@@ -142,6 +134,8 @@ static func meal_seen(n: NpcSystem, sim: Sim, p: Person, gentle: bool = false) -
 ## 0 when it is no meal: raw, spoiled, burnt or only a spoonful.
 static func worth_eating(sim: Sim, i: Item, starving: bool) -> float:
 	var d: Dictionary = Data.dict("npc").home
+	if KitchenRules.mass(i.state.vessel) < 40.0:
+		return 0.0
 	var f: Dictionary = sim.system(&"cooking").call("facts", sim, i)
 	if f.is_empty() or f.kcal < float(d.scraps_kcal) or f.safe < float(d.clean_safe) or f.taste < float(d.taste_least) and not starving:
 		return 0.0
@@ -149,6 +143,10 @@ static func worth_eating(sim: Sim, i: Item, starving: bool) -> float:
 		if f.raw[k] < 0.8:
 			return 0.0
 	return f.taste + minf(f.kcal / 20.0, 40.0)
+
+
+static func temp_c(i: Item) -> float:
+	return float(i.state.vessel.T)
 
 
 ## Something that can be eaten as it is: {item, grams}.

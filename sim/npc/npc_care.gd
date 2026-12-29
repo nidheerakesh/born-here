@@ -118,10 +118,9 @@ static func feed(n: NpcSystem, sim: Sim, p: Person, m: Dictionary, t: Dictionary
 		var all: Dictionary = sim.system(&"cooking").call("facts", sim, pot)
 		sim.submit(p.id, &"cook", {"op": "pour", "vessel": pot.id, "into": bowl.id, "share": clampf(420.0 / all.kcal, 0.05, 1.0)})
 		return true
-	var f: Dictionary = sim.system(&"cooking").call("facts", sim, bowl)
 	if not NpcWalk.reach(sim, p, o.pos):
 		return true
-	if f.get("temp_c", 0.0) > 60.0:
+	if NpcHome.temp_c(bowl) > 60.0:
 		NpcMind.wait(sim, m, 2.0)
 		return true
 	var r: Dictionary = sim.submit(p.id, &"eat", {"item": bowl.id, "eater": o.id, "share": 1.0})

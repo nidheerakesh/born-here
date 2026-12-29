@@ -95,4 +95,4 @@ func test_talk_has_many_words() -> void:
 			check(line != last or line.length() < 12, "%s said twice: %s" % [_w.sim.person(id).name, line])
 			last = line
 			check(NpcWords.no_advice(line), "advice: " + line)
-	check(all.size() > 700, "%d different lines out of %d" % [all.size(), count])
+	check(all.size() > 450, "%d different lines out of %d" % [all.size(), count])

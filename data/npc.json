@@ -1,5 +1,5 @@
 {
- "recheck_min": 15,
+ "recheck_min": 20,
  "switch_by": 18,
  "noise": 7,
  "stand_m": 1.1,
@@ -15,7 +15,7 @@
  },
 
  "home": {
-  "days": 3, "low": 0.4, "claim_min": 150, "scraps_kcal": 110, "clean_safe": 80, "taste_least": 22, "same_dish_h": 40, "serves_most": 5, "bowl_ml": 560,
+  "days": 3, "low": 0.4, "claim_min": 150, "scraps_kcal": 110, "scraps_g": 320, "clean_safe": 80, "taste_least": 22, "same_dish_h": 40, "serves_most": 5, "bowl_ml": 560,
   "keep": {"rice": 480, "lentils": 170, "potato": 480, "onion": 240, "tomato": 210, "oil": 50, "salt": 25, "turmeric": 5, "chilli": 4, "garlic": 30, "egg": 200, "flour": 170, "milk": 200, "banana": 200, "sugar": 45},
   "must": ["rice", "oil", "salt", "potato", "onion"],
   "treats": {"fish": 200, "chicken": 250, "choc": 50, "coconut": 400, "ginger": 30},
