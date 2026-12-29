@@ -12,6 +12,7 @@ const Food: GDScript = preload("res://sim/needs/food.gd")
 const Rest: GDScript = preload("res://sim/needs/rest.gd")
 const Clinic: GDScript = preload("res://sim/needs/clinic.gd")
 const Mood: GDScript = preload("res://sim/needs/mood.gd")
+const Rescue: GDScript = preload("res://sim/needs/rescue.gd")
 const Vital: GDScript = preload("res://sim/needs/vital.gd")
 ## Time is counted in tenths of a minute here, the shortest tick there is.
 const TENTHS: float = 10.0
@@ -87,6 +88,10 @@ func _tenth(t: float) -> int:
 
 func on_event(sim: Sim, e: Dictionary) -> void:
 	Mood.feel(sim, self, e)
+	if e.type == &"paid" and e.data.get("why", "") == "wage":
+		var p: Person = sim.person(e.actor)
+		if p != null and float(inner(p).bill) > 0.0:
+			Rescue.on_paid(sim, p, inner(p), int(e.data.amount))
 
 
 func to_dict() -> Dictionary:
@@ -105,6 +110,7 @@ func _live(sim: Sim, p: Person, now: float) -> void:
 	Illness.pass_time(sim, p, s, now, hours)
 	Vital.pass_time(sim, p, s, now, hours)
 	Rest.pass_time(sim, p, s, now, hours)
+	Rescue.pass_time(sim, p, s, now)
 
 
 func _wash(sim: Sim, actor: Person, args: Dictionary) -> Dictionary:

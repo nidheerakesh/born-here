@@ -17,4 +17,36 @@ Contracts are in `contracts.md`. Each task has its own branch and touches only i
 | 10 | Save and bot | `sim/core/save*`, `tools/bot`, `tests/world` | 1-4 | 50 bot lives, identical load | wave 2 |
 | 11 | Final checks | - | all | Section 9 story, Linux build | last |
 
+## Added to milestone 1
+
+| Piece | What it is | Where |
+| --- | --- | --- |
+| Collapse instead of death for players | Nursed at the clinic, at a cost | Body and health |
+| Name and look | One screen: name, sex, face, skin, hair, clothes. Your mother looks related | 7, with 6 |
+| Built-in replies | Short lines from mood, memory and what is near, with the AI off | 4 |
+| Funerals | People who cared gather, and a grave stays | 4, 5, 9 |
+| New neighbours | A new person moves in some days after a home falls empty, so the town never dies out | 4 |
+| Practice | Work done raises quality and wage a little. Cooking stays in your own hands | 3 |
+| Rain | Rain in the rules: wet people get cold, fields grow better | Its own system, 9 |
+| Fun | Sitting together, a ball, music, swimming and fishing at a pond | 4, 5, 6, 9 |
+
 After each task: run its tests, fresh reviewer, fix, merge, full test run.
+
+# Later, needs a yes: milestone 2, the shared town
+
+A friend creates a town and invites up to 20 people. The creator sets its rules and can remove someone.
+
+- Time runs while anyone is playing. Whoever is away is safe at home.
+- New players are born to NPC parents and grow up in about a week, with school, games, small jobs and mischief. Then they stay adult.
+- Love, marriage and divorce between adults, and NPC children.
+- Buying and wearing clothes, moving home, growing food, keeping animals.
+- Private invitations, backups of the town, and a way to block someone.
+
+# Later, needs a yes: milestone 3, building the town
+
+- A town hall with a catalogue of what can be built: homes, shops, a cafe, a petrol station, a car dealership and more, each with its price and size.
+- Owners stock their business, set prices, hire players or NPCs, and keep what it earns. Every business brings new jobs.
+- Cars, which the petrol station and dealership need.
+- Land, snap-together building, elections, crime, police and jail.
+
+Still open for milestone 3: what an elected leader may decide when the creator sets the town's rules.

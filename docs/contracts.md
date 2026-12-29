@@ -40,7 +40,7 @@ Fields are in `sim/core/person.gd` and `sim/core/item.gd`. Notes:
 - `needs`: hunger, thirst, energy, hygiene, mood (0 bad, 100 good) and temp_c. Owned by needs. Others change mood only through events.
 - `conditions`: `{id, severity 0-100, since, signs: [..], seen_since}`. Signs are plain words the client can show and play: cough, shiver, sweat, vomit, limp, faint, pale, wince.
 - Condition ids: cold, fever, food_poisoning, exhaustion, burn, cut, starvation, dehydration. Cause one with `sim.system(&"needs").harm(sim, person, id, severity, why)`.
-- `activity`: `{verb, since, ...}` while busy with sleep, faint or work, else empty.
+- `activity`: `{verb, since, ...}` while busy with sleep, faint, nursed or work, else empty.
 - `relations`: `{person_id: {kind, warmth -100..100, ...}}`. `memories`: `{t, what, who, feeling, ...}`. Owned by npc, for players too.
 - An item is always in exactly one place. `amount` is in the unit given in `data/items.json`.
 
@@ -107,6 +107,7 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | `fell_ill`, `got_worse`, `got_better`, `recovered` | condition |
 | `fainted`, `died` | cause |
 | `slept`, `woke` | none / slept_min |
+| `rescued` | cause, bill, owed. A player who would have died is nursed at the clinic for a day (`activity.verb` is `nursed`) and `woke` follows |
 | `treated` | condition, fee, paid_by. The actor is the patient |
 | `said`, `gestured` | text or kind, to |
 

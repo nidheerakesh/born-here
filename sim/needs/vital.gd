@@ -4,6 +4,7 @@ extends RefCounted
 
 const Body: GDScript = preload("res://sim/needs/body.gd")
 const Illness: GDScript = preload("res://sim/needs/illness.gd")
+const Rescue: GDScript = preload("res://sim/needs/rescue.gd")
 const Rest: GDScript = preload("res://sim/needs/rest.gd")
 
 static var _n: Dictionary = Data.dict("needs")
@@ -11,6 +12,8 @@ static var _ill: Dictionary = Data.dict("illness")
 
 
 static func pass_time(sim: Sim, p: Person, s: Dictionary, now: float, hours: float) -> void:
+	if p.activity.get("verb", "") == "nursed":
+		return
 	var g: Dictionary = _n.grave
 	var worst: Dictionary = {}
 	var harm: float = 0.0
@@ -29,7 +32,10 @@ static func pass_time(sim: Sim, p: Person, s: Dictionary, now: float, hours: flo
 	if p.health > 0.0:
 		_faint_if_weak(sim, p, s, now)
 	elif _may_die(s, worst, g, now):
-		die(sim, p, worst.id)
+		if p.is_player:
+			Rescue.nurse(sim, p, s, worst.id, now)
+		else:
+			die(sim, p, worst.id)
 	else:
 		p.health = float(g.hanging_on)
 		if p.activity.get("verb", "") != "faint" and float(s.fainted_at) < float(s.grave_since):
