@@ -56,7 +56,7 @@ func _mesh(m: MeshInstance3D, info: Dictionary) -> void:
 
 func _solids(scene: Node, info: Dictionary) -> void:
 	var boxes: Array = info.get("boxes", [])
-	if boxes.is_empty():
+	if boxes.is_empty() and not info.has("sphere"):
 		return
 	var body: Node = scene
 	if scene is RigidBody3D:
@@ -66,6 +66,13 @@ func _solids(scene: Node, info: Dictionary) -> void:
 		body = StaticBody3D.new()
 		body.name = "Solid"
 		_add(scene, body as Node3D, [0, 0, 0])
+	if info.has("sphere"):
+		var round_shape: CollisionShape3D = CollisionShape3D.new()
+		var ball: SphereShape3D = SphereShape3D.new()
+		ball.radius = float(info.sphere.radius)
+		round_shape.shape = ball
+		round_shape.name = "Ball"
+		_add_under(body, round_shape, scene, info.sphere.at)
 	for b: Dictionary in boxes:
 		var shape: CollisionShape3D = CollisionShape3D.new()
 		var box: BoxShape3D = BoxShape3D.new()
@@ -77,6 +84,12 @@ func _solids(scene: Node, info: Dictionary) -> void:
 		shape.position = _vec(b.at)
 		if b.has("turn"):
 			shape.rotation_degrees = _vec(b.turn)
+
+
+func _add_under(body: Node, node: Node3D, scene: Node, at: Array) -> void:
+	body.add_child(node, true)
+	node.owner = scene
+	node.position = _vec(at)
 
 
 func _light(scene: Node, l: Dictionary) -> void:

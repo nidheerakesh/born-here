@@ -15,7 +15,7 @@ import glb          # noqa: E402
 import materials    # noqa: E402
 from paths import OUT   # noqa: E402
 
-MODULES = ["home"]      # each has NAMES and build(name)
+MODULES = ["home", "props", "food"]      # each has NAMES and build(name)
 
 
 def main(args):
@@ -35,6 +35,11 @@ def main(args):
             book[name] = {"file": f"{folder}/{name}.glb".lstrip("/"), **glb.write(m, folder)}
             print(f"  {time.time() - t:.1f} s", flush=True)
             json.dump(dict(sorted(book.items())), open(path, "w"), indent=1)
+            sizes = getattr(mod, "VESSELS", None)
+            if sizes:
+                p = os.path.join(OUT, "vessels.json")
+                old = json.load(open(p)) if os.path.exists(p) else {}
+                json.dump(dict(sorted({**old, **sizes}.items())), open(p, "w"), indent=1)
 
 
 if __name__ == "__main__":

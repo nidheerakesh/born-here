@@ -15,7 +15,7 @@ BUMP = {"brick": 0.8, "stone": 0.7, "roof": 0.55, "gravel": 0.6, "soil": 0.7, "b
 # Materials without their own textures, or that reuse some. Values are Godot StandardMaterial3D settings.
 EXTRA = {
     "glass": {"transparency": 1, "albedo_color": "Color(0.72, 0.8, 0.8, 0.16)", "roughness": 0.04, "metallic_specular": 0.8, "cull_mode": 2},
-    "jar": {"transparency": 1, "albedo_color": "Color(0.8, 0.88, 0.85, 0.2)", "roughness": 0.05, "metallic_specular": 0.7},
+    "jar": {"transparency": 1, "albedo_color": "Color(0.8, 0.88, 0.85, 0.11)", "roughness": 0.05, "metallic_specular": 0.7},
     "water": {"transparency": 1, "albedo_color": "Color(0.3, 0.38, 0.36, 0.72)", "roughness": 0.03, "metallic_specular": 0.6},
     "flame": {"transparency": 1, "blend_mode": 1, "shading_mode": 0, "cull_mode": 2, "albedo_color": "Color(0.25, 0.5, 1, 0.55)"},
     "glow": {"albedo_color": "Color(1, 0.93, 0.8, 1)", "emission_enabled": "true", "emission": "Color(1, 0.82, 0.55, 1)", "emission_energy_multiplier": 1.0, "roughness": 0.4},

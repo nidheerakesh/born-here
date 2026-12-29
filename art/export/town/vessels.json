@@ -1,0 +1,97 @@
+{
+ "basket": {
+  "inner_radius_bottom": 0.14,
+  "inner_radius_top": 0.175,
+  "inner_height": 0.18,
+  "wall": 0.01,
+  "floor_y": 0.014,
+  "rim_y": 0.194,
+  "holds_ml": 14085
+ },
+ "board": {
+  "flat": true,
+  "size": [
+   0.36,
+   0.24
+  ],
+  "floor_y": 0.02,
+  "holds_ml": 1000
+ },
+ "bowl": {
+  "inner_radius_bottom": 0.04,
+  "inner_radius_top": 0.076,
+  "inner_height": 0.054,
+  "wall": 0.0035,
+  "floor_y": 0.012,
+  "rim_y": 0.066,
+  "holds_ml": 589
+ },
+ "bucket": {
+  "inner_radius_bottom": 0.108,
+  "inner_radius_top": 0.142,
+  "inner_height": 0.262,
+  "wall": 0.002,
+  "floor_y": 0.012,
+  "rim_y": 0.274,
+  "holds_ml": 12940
+ },
+ "cup": {
+  "inner_radius_bottom": 0.033,
+  "inner_radius_top": 0.037,
+  "inner_height": 0.077,
+  "wall": 0.003,
+  "floor_y": 0.0068,
+  "rim_y": 0.0838,
+  "holds_ml": 297
+ },
+ "kettle": {
+  "inner_radius_bottom": 0.092,
+  "inner_radius_top": 0.06,
+  "inner_height": 0.115,
+  "wall": 0.002,
+  "floor_y": 0.003,
+  "rim_y": 0.118,
+  "holds_ml": 2118
+ },
+ "pan": {
+  "inner_radius_bottom": 0.103,
+  "inner_radius_top": 0.131,
+  "inner_height": 0.045,
+  "wall": 0.004,
+  "floor_y": 0.0045,
+  "rim_y": 0.0495,
+  "holds_ml": 1944
+ },
+ "plate": {
+  "inner_radius_bottom": 0.078,
+  "inner_radius_top": 0.118,
+  "inner_height": 0.017,
+  "wall": 0.004,
+  "floor_y": 0.0064,
+  "rim_y": 0.0234,
+  "holds_ml": 520
+ },
+ "pot": {
+  "inner_radius_bottom": 0.1,
+  "inner_radius_top": 0.1,
+  "inner_height": 0.124,
+  "wall": 0.0025,
+  "floor_y": 0.004,
+  "rim_y": 0.128,
+  "holds_ml": 3896
+ },
+ "steam": {
+  "inner_radius_bottom": 0.112,
+  "inner_radius_top": 0.112,
+  "inner_height": 0.088,
+  "wall": 0.002,
+  "floor_y": 0.003,
+  "rim_y": 0.091,
+  "holds_ml": 3468,
+  "tray": {
+   "floor_y": 0.0765,
+   "inner_radius": 0.1105,
+   "inner_height": 0.057
+  }
+ }
+}

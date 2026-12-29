@@ -2,7 +2,7 @@ extends Node3D
 ## A viewing room for the town's models. Nothing in the game uses it.
 ## shot options: model=home or town, eye=x,y,z  look=x,y,z  fov=60  time=day|dusk|night|rain  lamps=1  figure=x,y,z
 ## many pictures in one run: out=/path/name  views=ex,ey,ez>lx,ly,lz>fov|...   saves name_1.png, name_2.png ...
-## also row=pot,pan,bowl gap=0.4 for props side by side, open=door for a part turned open, flames=1, hide=name
+## also row=pot,pan;bowl,cup gap=0.4 deep=0.4 for props in rows, open=door for a part turned open, flames=1, hide=name
 
 const DIR: String = "res://art/export/town/"
 
@@ -19,13 +19,15 @@ func shot(o: Dictionary) -> void:
 	_book = JSON.parse_string(FileAccess.get_file_as_string(DIR + "models.json"))
 	_sky(String(o.get("time", "day")), o.get("low", "0") == "1")
 	if o.has("row"):
-		_row(String(o.row).split(","), float(o.get("gap", "0.4")))
+		var rows: PackedStringArray = String(o.row).split(";")
+		for i: int in rows.size():
+			_row(rows[i].split(","), float(o.get("gap", "0.4")), i * float(o.get("deep", "0.4")))
 	elif o.get("model", "town") == "town":
 		_town()
 	else:
 		for n: String in String(o.model).split(","):
 			_place(n, Vector3.ZERO)
-	if o.get("ground", "1") == "1" and o.get("model", "town") != "town":
+	if o.get("ground", "1") == "1" and (o.has("row") or o.get("model", "town") != "town"):
 		_floor(String(o.get("floor", "grass")))
 	if o.has("figure"):
 		_figure(_vec(o.figure))
@@ -115,9 +117,9 @@ func _many(n: String, spots: Array) -> void:
 	src.free()
 
 
-func _row(names: PackedStringArray, gap: float) -> void:
+func _row(names: PackedStringArray, gap: float, back: float) -> void:
 	for i: int in names.size():
-		_place(names[i], Vector3((i - (names.size() - 1) * 0.5) * gap, 0, 0))
+		_place(names[i], Vector3((i - (names.size() - 1) * 0.5) * gap, 0, -back))
 
 
 func _floor(kind: String) -> void:

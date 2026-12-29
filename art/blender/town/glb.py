@@ -53,7 +53,7 @@ def shade(model, near=0.9, far=7.0, rays=40, strength=0.85, room=0.35, ground=Tr
             if k is None:
                 x = np.cross(n, (0, 1, 0) if abs(n[1]) < 0.9 else (1, 0, 0)); x /= np.linalg.norm(x)
                 D = dirs @ np.stack([x, np.cross(n, x), n])
-                at = Vector(P[i] + n * 0.004)
+                at = Vector(P[i] + n * min(0.004, near * 0.03))
                 a = b = 0.0
                 for d in D:
                     hit = tree.ray_cast(at, Vector(d), far)[3]
