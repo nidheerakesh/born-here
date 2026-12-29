@@ -32,6 +32,8 @@ static func usual(i: Item) -> float:
 ## Weight of the food inside a pot or bowl.
 static func food_in(i: Item) -> float:
 	var v: Dictionary = i.state.get("vessel", {})
+	if v.is_empty():
+		return 0.0
 	var sum: float = float(v.get("water", 0.0)) + float(v.get("oil", 0.0))
 	for lot: Dictionary in v.get("items", []):
 		sum += float(lot.get("g", 0.0)) * (1.0 + float(lot.get("hyd", 0.0)))
@@ -79,8 +81,9 @@ static func load_on(sim: Sim, p: Person, slot: String) -> float:
 
 static func _sum(sim: Sim, things: Array[Item]) -> float:
 	var sum: float = 0.0
-	for i: Item in things:
-		sum += weight(sim, i)
+	var defs: Dictionary = Data.dict("items")
+	for i: Item in things:  # loose food is most of it, and weighs what it says
+		sum += i.amount if defs[i.kind].unit != "count" else weight(sim, i)
 	return sum
 
 

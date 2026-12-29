@@ -194,6 +194,11 @@ func test_work_ends_when_ill_or_somewhere_else() -> void:
 	sim.step(60.0)
 	sim.person(5).health = 10.0
 	Kit.stand(sim, 7, sim.map.centre("house_2"))
+	sim.tick_min = 0.1
+	var before: float = sim.system(&"economy").jobs.unpaid_min[7]
+	sim.step(0.5)
+	close(sim.system(&"economy").jobs.unpaid_min[7], before, 0.0001, "not a moment is paid at home")
+	sim.tick_min = 1.0
 	sim.step(120.0)
 	var min_worked: Dictionary = sim.system(&"economy").jobs.unpaid_min
 	close(min_worked[5], 61.0, 1.0, "he fell ill after an hour")
