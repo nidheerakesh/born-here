@@ -153,7 +153,7 @@ func test_a_bed_is_better_than_the_floor_and_people_wake_rested() -> void:
 func test_no_sleep_makes_people_faint_and_worn_out() -> void:
 	var sim: Sim = world()
 	var p: Person = sim.person(3)
-	p.needs.energy = 14.0
+	p.needs.energy = 7.0
 	var causes: Array = []
 	sim.event.connect(func(e: Dictionary) -> void:
 		if e.type == &"fainted":
