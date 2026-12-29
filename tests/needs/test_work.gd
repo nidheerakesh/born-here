@@ -40,11 +40,11 @@ func working(seed_value: int, hours: int, from: int, to: int, id: int = 3) -> Di
 func test_eight_hours_of_work_and_sleep_is_a_healthy_life() -> void:
 	for id: int in [3, 6]:
 		for seed_value: int in 4:
-			for shift: Array in [[7, 15], [9, 17]]:
+			for shift: Array in [[7, 15], [9, 17], [8, 18]]:
 				var l: Dictionary = working(seed_value + 1, 8, shift[0], shift[1], id)
 				check(l.low > 80.0 and l.faints == 0, "seed %d, person %d: %s" % [seed_value, id, l])
 				if seed_value == 0 and id == 3:
-					print("    8 h sleep, 8 h work from %d: %s" % [shift[0], l])
+					print("    8 h sleep, work %s: %s" % [shift, l])
 
 
 func test_short_nights_wear_people_down_but_do_not_kill() -> void:

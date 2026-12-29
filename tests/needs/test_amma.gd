@@ -4,7 +4,7 @@ extends NeedsLab
 
 const SEEDS: int = 5
 const RECIPE: Dictionary = {"rice": 50.0, "salt": 3.0}
-const FRIED: Dictionary = {"potato": 150.0, "oil": 10.0, "chilli": 2.5, "salt": 2.0}
+const FRIED: Dictionary = {"egg": 100.0, "oil": 12.0, "chilli": 1.6, "salt": 1.2}
 
 
 func town(seed_value: int) -> Sim:
@@ -71,7 +71,7 @@ func one_day(sim: Sim, how: String, day: int) -> void:
 		if how in ["kanji", "clinic"] and h in [1, 6, 12]:
 			pot = cook(sim, RECIPE, 520.0, 30.0)
 		elif how == "fiery" and h in [1, 6, 12]:
-			pot = cook(sim, FRIED, 0.0, 15.0)
+			pot = cook(sim, FRIED, 0.0, 6.0)
 		put_at(sim, 1, "home/bed_1")
 		put_at(sim, 2, "home/bed_1")
 		if h in [0, 4, 8, 12, 15]:
@@ -161,8 +161,8 @@ func test_the_clinic_makes_it_quicker() -> void:
 
 func test_gentle_food_helps_clearly_more_than_fiery_food() -> void:
 	var sim: Sim = town(1)
-	print("    fried: ", sim.system(&"cooking").call("facts", sim, sim.item(cook(sim, FRIED, 0.0, 15.0))))
-	show_life("fiery fried potato, water and rest", life(1, "fiery", 7))
+	print("    fried: ", sim.system(&"cooking").call("facts", sim, sim.item(cook(sim, FRIED, 0.0, 6.0))))
+	show_life("fiery fried egg, water and rest", life(1, "fiery", 7))
 	for n: int in range(1, SEEDS + 1):
 		var a: Dictionary = life(n, "kanji", 3).rows[2]
 		var b: Dictionary = life(n, "fiery", 3).rows[2]
