@@ -282,13 +282,13 @@ def gable_roof(m, p, x0, x1, z0, z1, eave, pitch, mat, colour, trim, ridge_colou
     return [a + [mat, colour], b + [mat, colour]]
 
 
-def board(p, a, b, h, t, mat, colour, bevel=None):
+def board(p, a, b, h, t, mat, colour, bevel=None, skip=()):
     """A straight board from a to b, standing on edge."""
     d = np.asarray(b, float) - a
     L = np.linalg.norm(d)
     x = d / L
     z = np.cross(x, (0, 1, 0)); z /= np.linalg.norm(z)
-    p.box((np.asarray(a) + b) / 2, (L, h, t), mat, colour, bevel, rot=np.stack([x, np.cross(z, x), z], 1))
+    p.box((np.asarray(a) + b) / 2, (L, h, t), mat, colour, bevel, rot=np.stack([x, np.cross(z, x), z], 1), skip=skip)
 
 
 def ridge(p, a, b, colour, r=.10, seg=.36, mat="plaster"):
@@ -304,7 +304,9 @@ def ridge(p, a, b, colour, r=.10, seg=.36, mat="plaster"):
         lift = lambda v: np.array([0, -.03 + .010 * (1 - v) + .003 * j[0], 0])
         p0, p1 = q - d * .02, q + d * (L / n + .02)
         p.grid(lambda u, v: p0 * (1 - v) + p1 * v + arch(u * math.pi) * (r0 * (1 - v) + r1 * v) + lift(v), 6, 1, mat, col, flip=True)
-        p.add([p0 + arch(t) * r0 * k + lift(0) for k in (1, .86) for t in np.linspace(0, math.pi, 7)], [-d] * 14, [(0, 0)] * 14, [[k, k + 1, k + 8, k + 7] for k in range(6)], mat, tint(mat, col) * .35)
+        for s, e, r_ in ((-1, p0, r0), (1, p1, r1)):
+            if s < 0 or i == n - 1:
+                p.add([e + lift(0)] + [e + arch(t) * r_ + lift(0) for t in np.linspace(0, math.pi, 7)], [d * s] * 8, [(0, 0)] * 8, [[0, k, k + 1] for k in range(1, 7)], mat, tint(mat, col) * .80)
 
 
 def gutter(p, a, b, down=(), colour=(92, 96, 94), r=.070):

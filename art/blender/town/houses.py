@@ -16,16 +16,16 @@ X0, X1, H, T = -4.65, 4.65, 2.5, .22
 
 CREAM, WARM = (255, 246, 226), (255, 236, 200)
 STYLE = {
-    "house_1": dict(out=("plaster", (244, 142, 118)), base=("brick", None, .40, .06), roof=("roof", (72, 112, 178)), pitch=25, trim=CREAM, frame=CREAM, door=((47, 150, 144), "panel", True), shutters=(72, 112, 178),
+    "house_1": dict(out=("plaster", (252, 156, 126)), base=("brick", None, .40, .06), roof=("roof", (72, 112, 178)), pitch=25, trim=CREAM, frame=CREAM, door=((47, 150, 144), "panel", True), shutters=(72, 112, 178),
                     inside=(255, 232, 216), kit=(84, 146, 204), kit2=(255, 226, 170), top=("stone", (250, 236, 210)), hob=(255, 250, 240), curtain=(76, 140, 206), floor=("floor", None), lintel=None,
                     tiles=((255, 250, 240), (84, 146, 204)), lamp=(64, 124, 196), gutter=CREAM),
     "house_2": dict(out=("paint", (124, 196, 232)), base=("stone", (240, 222, 190), .40, .06), roof=("roof", (226, 112, 58)), pitch=24, trim=CREAM, frame=CREAM, door=((232, 84, 47), "boards", False), shutters=None,
                     inside=(255, 226, 164), kit=(240, 146, 62), kit2=(238, 104, 72), top=("wood", (206, 140, 84)), hob=(255, 214, 92), curtain=(236, 96, 60), floor=("floor", None), lintel=None,
                     tiles=((255, 214, 104), (54, 168, 164)), lamp=(250, 170, 56), axis="z", gutter=CREAM),
-    "house_3": dict(out=("plaster", (184, 222, 150)), base=("stone", (232, 220, 200), .34, .06), roof=("roof", (146, 72, 112)), pitch=20, trim=(150, 92, 66), frame=CREAM, door=((246, 180, 62), "boards", True), shutters=None,
+    "house_3": dict(out=("plaster", (184, 222, 150)), base=("stone", (232, 220, 200), .34, .06), roof=("roof", (136, 62, 100)), pitch=20, trim=(150, 92, 66), frame=CREAM, door=((246, 180, 62), "boards", True), shutters=None,
                     inside=(240, 244, 214), kit=(122, 176, 112), kit2=(190, 214, 140), top=("wood", (176, 112, 72)), hob=(255, 248, 232), curtain=(222, 130, 160), floor=("floor", None), lintel=None,
                     tiles=((250, 250, 226), (122, 186, 130)), lamp=(255, 232, 170), gutter=(150, 92, 66)),
-    "house_4": dict(out=("plaster", (246, 172, 192)), base=("stone", (244, 226, 200), .80, .08), roof=("roof", (72, 150, 132)), pitch=25, trim=CREAM, frame=CREAM, door=((84, 116, 214), "boards", False), shutters=(84, 116, 214),
+    "house_4": dict(out=("plaster", (255, 176, 176)), base=("stone", (244, 226, 200), .80, .08), roof=("roof", (72, 150, 132)), pitch=25, trim=CREAM, frame=CREAM, door=((84, 116, 214), "boards", False), shutters=(84, 116, 214),
                     inside=(255, 236, 224), kit=(255, 240, 206), kit2=(120, 196, 172), top=("wood", (206, 144, 92)), hob=(250, 150, 170), curtain=(120, 186, 140), floor=("tile", (250, 204, 156)), lintel=None,
                     tiles=((255, 246, 230), (244, 130, 120)), lamp=(120, 186, 140), gutter=CREAM),
 }

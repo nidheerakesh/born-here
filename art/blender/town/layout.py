@@ -111,7 +111,7 @@ def write():
     green = [i for i, k in enumerate(data["places"]) if k in ("green", "farm", "pond", "cemetery")]
     q = np.random.default_rng(3)
     count = 0
-    while count < 5200:
+    while count < 5400:
         x, z = -78 + 158 * q.random(), -36 + 82 * q.random()
         if paved(x, z) or inside(x, z, .25):
             continue
@@ -122,7 +122,7 @@ def write():
             continue
         f = _soft((x * .16 + 9, 2, z * .17))
         kind = "grass_tall" if (n > .30 or edge and q.random() < .3) and near > 2 else "grass_short"
-        if f > .30 and q.random() < .55:
+        if f > .16 and q.random() < .35 + 1.6 * f:
             kind = ("flowers_white", "flowers_yellow", "flowers_blue", "flowers_pink")[int((_soft((x * .07, 7, z * .08)) + 1) * 2) % 4]
         I.setdefault(kind, []).append([round(x, 2), G, round(z, 2), round(q.random() * 360), round(.7 + .6 * q.random(), 2)])
         count += 1

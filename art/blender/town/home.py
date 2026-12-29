@@ -8,7 +8,7 @@ from shell import Wall, ceiling, far_shell, floor, gable_roof, partition
 
 NAMES = ["home"]
 X0, X1, Z0, Z1, H, T = -5.6, 5.6, -4.86, 4.58, 2.5, .24      # outside faces of the walls
-CREAM, SAGE, OUT, TRIM, ROOF = (255, 236, 206), (47, 150, 144), (255, 200, 104), (47, 143, 138), (226, 98, 62)
+CREAM, SAGE, OUT, TRIM, ROOF = (255, 236, 206), (47, 150, 144), (255, 208, 118), (47, 143, 138), (226, 98, 62)
 FRAME, RED, BLUE, ORANGE = (255, 247, 230), (236, 92, 66), (96, 170, 214), (238, 142, 58)
 WASHROOM = (3.0, 1.45)      # its inner corner
 

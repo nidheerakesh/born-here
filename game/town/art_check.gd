@@ -189,7 +189,7 @@ func _sky(time: String, low: bool) -> void:
 			sky.sky_top_color = Color(0.36, 0.60, 0.88)
 			sky.sky_horizon_color = Color(1.0, 0.88, 0.74)
 			sky.ground_horizon_color = Color(0.62, 0.62, 0.46)
-			ambient = 0.75
+			ambient = 0.82
 		"noon":
 			sun.rotation_degrees = Vector3(-66, 24, 0)
 			sun.light_color = Color(1.0, 0.97, 0.90)
@@ -197,7 +197,7 @@ func _sky(time: String, low: bool) -> void:
 			sky.sky_top_color = Color(0.22, 0.52, 0.90)
 			sky.sky_horizon_color = Color(0.74, 0.89, 1.0)
 			sky.ground_horizon_color = Color(0.56, 0.66, 0.46)
-			ambient = 0.75
+			ambient = 0.82
 		_:
 			sun.rotation_degrees = Vector3(-46, 32, 0)
 			sun.light_color = Color(1.0, 0.94, 0.82)
@@ -205,7 +205,7 @@ func _sky(time: String, low: bool) -> void:
 			sky.sky_top_color = Color(0.25, 0.53, 0.88)
 			sky.sky_horizon_color = Color(0.80, 0.90, 0.97)
 			sky.ground_horizon_color = Color(0.56, 0.64, 0.46)
-			ambient = 0.75
+			ambient = 0.82
 	sky.ground_bottom_color = Color(0.22, 0.21, 0.17)
 	sky.sun_angle_max = 3.0
 	env.sky = Sky.new()
@@ -213,6 +213,9 @@ func _sky(time: String, low: bool) -> void:
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = ambient
+	# Half of the fill light is a warm cream, so shade stays rich instead of turning blue.
+	env.ambient_light_color = Color(1.0, 0.90, 0.78) if time != "night" else Color(0.30, 0.38, 0.62)
+	env.ambient_light_sky_contribution = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 3.0

@@ -57,8 +57,8 @@ def stove(m, x, z, name="stove", colour=WHITE, w=0.6, top=0.9, worn=True, y=0.0)
     for i, (bx, bz) in enumerate(spots, 1):
         r = (.042, .034, .050, .034)[i - 1]
         s.push((bx, top - .006, bz))
-        s.lathe([(0, .0), (r + .022, .0), (r + .018, .006), (r + .004, .008), (r + .002, .018), (r - .004, .020), (0, .020)], "metal", (120, 116, 110), n=20)
-        s.lathe([(0, .020), (r - .002, .020), (r, .024), (r - .006, .029), (0, .030)], "iron", BLACK, n=20)
+        s.lathe([(0, .0), (r + .022, .0), (r + .018, .006), (r + .004, .008), (r + .002, .018), (r - .004, .020), (0, .020)], "metal", (120, 116, 110), n=14)
+        s.lathe([(0, .020), (r - .002, .020), (r, .024), (r - .006, .029), (0, .030)], "iron", BLACK, n=14)
         s.pop()
         fl = m.part(f"{name}_flame_{i}", (x + bx, y + top + .012, z + bz))
         fl.push((x + bx, y + top + .012, z + bz))
@@ -438,7 +438,7 @@ def pendant(m, name, at, drop, r=.16, colour=(70, 92, 84), style="dome"):
     p.lathe(out + [(r - .012, 0)] + [(max(a - .012, .01), b - .010) for a, b in out[::-1][1:]], "cloth" if style != "dome" else "glaze", colour, n=14, crease=50)
     p.pop(); p.pop()
     b = m.part(name + "_bulb", (at[0], at[1] - drop + .04, at[2]), name)
-    b.lathe([(0, -.038), (.024, -.033), (.040, -.006), (.034, .022), (.017, .048), (.017, .066)], "glow", None, at=(at[0], at[1] - drop + .035, at[2]), n=14)
+    b.lathe([(0, -.038), (.024, -.033), (.040, -.006), (.034, .022), (.017, .048), (.017, .066)], "glow", None, at=(at[0], at[1] - drop + .035, at[2]), n=10)
     m.info.setdefault("lights", []).append({"name": name + "_light", "at": [at[0], at[1] - drop - .06, at[2]], "range": 7.5, "energy": 1.6})
 
 
@@ -454,8 +454,8 @@ def books(p, at, w, h=.24, yaw=0.0, name="books", d=.15):
 def pot_plant(p, at, r=.09, h=.15, leaf=5, tall=.34, colour=(214, 112, 72), n=9, wide=.8, mat="stone"):
     """A plant in a clay pot. `leaf` is a cell of the plants sheet."""
     p.push(at)
-    p.lathe([(0, 0), (r * .74, 0), (r * .84, h * .10), (r * 1.02, h * .70), (r * 1.20, h * .72), (r * 1.24, h * .80), (r * 1.22, h * .97), (r * 1.14, h), (r * .98, h * .98), (r * .94, h * .86), (0, h * .84)], "plaster", colour, n=14)
-    p.lathe([(0, h * .86), (r * .93, h * .85)], "soil", None, n=12)
+    p.lathe([(0, 0), (r * .74, 0), (r * .84, h * .10), (r * 1.02, h * .70), (r * 1.20, h * .72), (r * 1.24, h * .80), (r * 1.22, h * .97), (r * 1.14, h), (r * .98, h * .98), (r * .94, h * .86), (0, h * .84)], "plaster", colour, n=12)
+    p.lathe([(0, h * .86), (r * .93, h * .85)], "soil", None, n=9)
     c = cell(leaf)
     for k in range(n):
         a = k * 2.4 + p.rng.random() * .5
@@ -502,9 +502,9 @@ def coat(p, at, colour, L=.85, w=.40, yaw=0.0, seed=0):
         dd = .075 * (.35 + .65 * min(1, k * 4)) * (1 + .35 * k)
         fold = 1 + .10 * math.sin(t * 5 + seed + k * 2) * min(1, k * 2)
         return np.array([math.cos(t) * ww / 2 * fold, -L * k + .012 * math.sin(t * 3) * k, .06 + math.sin(t) * dd * fold])
-    p.grid(fn, 16, 5, "cloth", colour, flip=True)
+    p.grid(fn, 13, 4, "cloth", colour, flip=True)
     for s in (-1, 1):
-        p.tube([(s * w * .36, -.13, .07), (s * w * .52, -.32, .085), (s * w * .50, -.55, .10), (s * w * .47, -.66, .11)], [.05, .05, .044, .040], "cloth", colour, n=7)
+        p.tube([(s * w * .36, -.13, .07), (s * w * .52, -.32, .085), (s * w * .50, -.55, .10), (s * w * .47, -.66, .11)], [.05, .05, .044, .040], "cloth", colour, n=6)
     p.pop()
 
 
@@ -512,10 +512,10 @@ def shoes(p, at, colour, yaw=0.0, size=.26):
     p.push(at, yaw=yaw)
     for s in (-1, 1):
         p.push((s * .055, 0, s * .012), yaw=s * 5)
-        p.pillow((0, .014, 0), (.088, .028, size), "plain", (255, 240, 214), power=3.5, nu=8, nv=3)
-        p.pillow((0, .048, size * .12), (.082, .075, size * .72), "cloth", colour, power=2.6, nu=8, nv=4)
-        p.pillow((0, .070, -size * .27), (.078, .105, size * .42), "cloth", colour, power=2.8, nu=8, nv=4)
-        p.pillow((0, .118, -size * .26), (.052, .022, size * .30), "plain", (58, 50, 52), power=2.6, nu=8, nv=3)
+        p.pillow((0, .014, 0), (.088, .028, size), "plain", (255, 240, 214), power=3.5, nu=8, nv=2)
+        p.pillow((0, .048, size * .12), (.082, .075, size * .72), "cloth", colour, power=2.6, nu=8, nv=3)
+        p.pillow((0, .070, -size * .27), (.078, .105, size * .42), "cloth", colour, power=2.8, nu=7, nv=3)
+        p.pillow((0, .118, -size * .26), (.052, .022, size * .30), "plain", (58, 50, 52), power=2.6, nu=6, nv=2)
         p.pop()
     p.pop()
 

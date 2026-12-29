@@ -193,14 +193,14 @@ def tree_willow():
 def tree_apple():
     """A low orchard tree with big bright fruit."""
     def fruit(m, c, q):
-        for i in range(30):
+        for i in range(40):
             o, r = c.balls[1 + i % (len(c.balls) - 1)]
             a, h = i * 2.4, -.55 + .9 * q.random()
             w = math.sqrt(1 - h * h)
             p = o + np.array([w * math.cos(a), h, w * math.sin(a)]) * r * 1.03
             if any(np.sum(((p - c2) / r2) ** 2) < .97 for c2, r2 in c.balls if c2 is not o):
                 continue
-            m.part("leaves").ball(p, (.088, .080, .088), "gloss", ((232, 52, 40), (240, 84, 44), (246, 176, 52))[i % 3], 9, 6)
+            m.part("leaves").ball(p, (.105, .097, .105), "gloss", ((232, 52, 40), (240, 84, 44), (246, 176, 52))[i % 3], 9, 6)
     return tree("tree_apple", 21, (150, 108, 80), .17, 1.9, (0, 2.75, 0), (1.65, 1.15, 1.6), 9, .80, (.92, 1.02, .86), leaves=70, size=.32, solid=.16, after=fruit,
                 boughs=((.6, (.9, 2.3, .3), .6), (.7, (-.9, 2.4, .1), .55), (.8, (.1, 2.5, -.8), .5)))
 
@@ -307,7 +307,7 @@ def hedge():
     return m
 
 
-def tuft(name, spec, seed):
+def tuft(name, spec, seed, heads=None):
     """One small mesh to be drawn many times. `spec` = (cell, how many, width, height, lean, colour)."""
     m, q = Model(name), np.random.default_rng(seed)
     p = m.part(name + "_mesh", shade=False)
@@ -317,14 +317,29 @@ def tuft(name, spec, seed):
             at = np.array([math.cos(a), 0, math.sin(a)]) * .10 * q.random() * (2 if n > 4 else 1)
             s = .8 + .4 * q.random()
             p.card(at - (0, .02, 0), (lean * math.cos(a), 1, lean * math.sin(a)), w * s, h * s, "plants", cell(index), (0, 1, .15), col=np.array(col) * (.94 + .12 * q.random()), up=(-math.sin(a), 0, math.cos(a)))
+    for i in range(heads[1] if heads else 0):       # open flowers that look up, so a patch shows its colour from any side
+        a = i * 2.4 + q.random()
+        head(p, (.17 * math.cos(a) * (.4 + .6 * q.random()), .20 + .10 * q.random(), .17 * math.sin(a)), (.5 * math.cos(a), 1, .5 * math.sin(a)), .062 + .016 * q.random(), heads[0])
     m.note(instanced=True)
     return m
+
+
+def head(p, at, n, r, colour):
+    """A flower made of very few triangles: five petals and a button."""
+    n = np.asarray(n, float) / np.linalg.norm(n)
+    x = np.cross(n, (0, 0, 1)); x /= np.linalg.norm(x)
+    y, col = np.cross(n, x), tint("plain", colour)
+    ray = lambda a, d: x * math.cos(a) * d + y * math.sin(a) * d
+    for k in range(5):
+        a = k * 1.2566
+        p.add([at + q for q in (n * 0, ray(a - .52, r * .8) + n * r * .2, ray(a, r * 1.12) + n * r * .25, ray(a + .52, r * .8) + n * r * .2)], [n] * 4, [(0, 0)] * 4, [[0, 1, 2, 3]], "plain", np.array([col * .75, col, col, col]))
+    p.add([at + ray(k * 1.571, r * .36) + n * r * .28 for k in range(4)], [n] * 4, [(0, 0)] * 4, [[0, 1, 2, 3]], "plain", tint("plain", (255, 206, 72) if colour != SUN else (240, 130, 50)))
 
 
 PINK, WHITE_, SUN = (255, 120, 150), (255, 246, 236), (255, 208, 72)
 BUSHES = {
     "bush_round": lambda: bush("bush_round", (1.0, 1.06, .80), [((0, .46, 0), (.60, .50, .58)), ((.32, .32, .22), (.34, .32, .34)), ((-.34, .30, .12), (.32, .30, .34))], .26, 1, solid=(.78, .8, .78)),
-    "bush_flower": lambda: bush("bush_flower", (.80, .98, .84), [((0, .62, 0), (.62, .54, .60)), ((.36, .36, .20), (.40, .36, .40)), ((-.38, .38, -.06), (.38, .36, .40)), ((.02, .34, -.34), (.40, .34, .36))], .28, 2, BROAD, blossom=((PINK, PINK, WHITE_), 54, .075), solid=(.9, .97, .9)),
+    "bush_flower": lambda: bush("bush_flower", (.80, .98, .84), [((0, .62, 0), (.62, .54, .60)), ((.36, .36, .20), (.40, .36, .40)), ((-.38, .38, -.06), (.38, .36, .40)), ((.02, .34, -.34), (.40, .34, .36))], .28, 2, BROAD, blossom=((PINK, PINK, WHITE_), 60, .105), solid=(.9, .97, .9)),
     "bush_tall": lambda: bush("bush_tall", (.86, 1.02, .82), [((0, .50, 0), (.50, .54, .50)), ((.04, 1.02, .02), (.44, .48, .44)), ((-.03, 1.50, 0), (.32, .42, .32))], .28, 3, NARROW, 46, solid=(.75, 1.6, .75)),
     "bush_fern": lambda: rosette("bush_fern", 6, (.92, 1.04, .80), 24, .36, .78, 1.15, 5),
     "bush_lavender": lambda: rosette("bush_lavender", 15, (1.0, 1.0, 1.0), 34, .34, .60, .85, 6),
@@ -333,10 +348,10 @@ LAWN = (.98, 1.04, .90)
 TUFTS = {
     "grass_short": ([(0, 4, .34, .19, .35, LAWN)], 1),
     "grass_tall": ([(1, 4, .40, .48, .38, LAWN), (0, 3, .36, .26, .4, LAWN)], 2),
-    "flowers_white": ([(2, 3, .36, .36, .35, (1, 1, 1)), (0, 2, .32, .18, .4, LAWN)], 3),
-    "flowers_yellow": ([(4, 3, .36, .36, .35, (1, 1, 1)), (0, 2, .32, .18, .4, LAWN)], 4),
-    "flowers_blue": ([(5, 3, .36, .40, .35, (1, 1, 1)), (0, 2, .32, .20, .4, LAWN)], 5),
-    "flowers_pink": ([(3, 3, .36, .40, .35, (1, 1, 1)), (0, 2, .32, .20, .4, LAWN)], 6),
+    "flowers_white": ([(2, 2, .36, .32, .35, (1, 1, 1)), (0, 2, .32, .18, .4, LAWN)], 3, (WHITE_, 4)),
+    "flowers_yellow": ([(4, 2, .36, .32, .35, (1, 1, 1)), (0, 2, .32, .18, .4, LAWN)], 4, (SUN, 4)),
+    "flowers_blue": ([(5, 2, .36, .34, .35, (1, 1, 1)), (0, 2, .32, .20, .4, LAWN)], 5, ((112, 140, 246), 4)),
+    "flowers_pink": ([(3, 2, .36, .34, .35, (1, 1, 1)), (0, 2, .32, .20, .4, LAWN)], 6, (PINK, 4)),
 }
 
 

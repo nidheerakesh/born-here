@@ -37,7 +37,7 @@ def tint(mat, colour):
 
 def plump(r, mat):
     """Bars, legs and handles are drawn a third thicker than real ones, so they read from across a room."""
-    return np.where(np.asarray(r) < .032, np.maximum(np.asarray(r) * 1.34, .003), r) if mat in PLUMP else r
+    return np.where(np.asarray(r) < .032, np.maximum(np.asarray(r) * 1.34, np.minimum(np.asarray(r) * 2.2, .003)), r) if mat in PLUMP else r
 
 
 def turn(yaw=0.0, pitch=0.0, roll=0.0):

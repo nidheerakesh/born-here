@@ -19,7 +19,7 @@ def _rays(n):
     return np.stack([r * np.cos(a), r * np.sin(a), np.sqrt(1 - i / n)], 1)
 
 
-WARM = np.array([.80, 1.02, 1.06])       # corners go warm and rich, not grey
+WARM = np.array([.88, 1.01, 1.05])       # corners go warm and rich, not grey
 
 
 def shade(model, near=0.9, far=7.0, rays=40, strength=0.70, room=0.28, ground=True):

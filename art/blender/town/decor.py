@@ -19,13 +19,13 @@ def calendar(p, at, yaw=0.0, name="hills"):
 def armchair(m, name, at, yaw, colour, cushion=(196, 140, 72), wide=.70):
     p = m.part(name, at)
     p.push(at, yaw=yaw)
-    p.pillow((0, .27, 0), (wide, .22, .66), "cloth", colour, power=6, nu=16, nv=5)
+    p.pillow((0, .27, 0), (wide, .22, .66), "cloth", colour, power=6, nu=14, nv=4)
     seats = 1 if wide < 1 else 2
     sw = (wide - .16) / seats
     for i in range(seats):
         x = (i - (seats - 1) / 2) * sw
-        p.pillow((x, .43, .05), (sw, .17, .58), "cloth", np.minimum(np.array(colour) * 1.06, 255), power=4, sag=.03, nu=16)
-        p.pillow((x, .68, -.27), (sw + .06, .66, .20), "cloth", colour, power=4.5, nu=16, nv=8, pitch=-10)
+        p.pillow((x, .43, .05), (sw, .17, .58), "cloth", np.minimum(np.array(colour) * 1.06, 255), power=4, sag=.03, nu=14, nv=5)
+        p.pillow((x, .68, -.27), (sw + .06, .66, .20), "cloth", colour, power=4.5, nu=14, nv=6, pitch=-10)
     for s in (-1, 1):
         p.pillow((s * (wide / 2 - .01), .45, .0), (.15, .32, .68), "cloth", colour, power=4, nu=14)
         for z in (-.25, .27):

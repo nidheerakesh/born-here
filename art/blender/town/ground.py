@@ -35,16 +35,16 @@ SPURS = {"home": (-36, -8.85, 1.3, "flags"), "house_1": (-16, -8.6, 1.3, "gravel
          "house_4": (-12, 8.8, 1.3, "flags"), "market": (14, 12.9, 9.0, "gravel"), "tea_stall": (36, 9.0, 1.8, "brick"), "green": (-22, 22.2, 1.6, "soil"), "cemetery": (44, -19.2, 1.5, "gravel")}
 
 # other ways: points, width, material, colour, height above the grass paths' level
-TRACKS = [([(-52.2, 0), (-46.8, 0)], 2.6, "gravel", (176, 166, 146), .012), ([(46.8, 0), (49.3, 0)], 2.6, "soil", (150, 128, 98), .012),
-          ([(-46, 3.6), (-40, 6), (-37.5, 12), (-38, 20), (-34, 24)], .7, "soil", (146, 130, 98), .008),       # a short cut people have worn
-          ([(-1.6, 2.5), (-2.8, 6.4)], 1.5, "gravel", (176, 166, 146), .012)]
+TRACKS = [([(-52.2, 0), (-46.8, 0)], 2.6, "gravel", (240, 212, 156), .012), ([(46.8, 0), (49.3, 0)], 2.6, "soil", (214, 164, 112), .012),
+          ([(-46, 3.6), (-40, 6), (-37.5, 12), (-38, 20), (-34, 24)], .7, "soil", (214, 170, 116), .008),       # a short cut people have worn
+          ([(-1.6, 2.5), (-2.8, 6.4)], 1.5, "gravel", (240, 212, 156), .012)]
 
 
 def tone(x, z):
     """Slow changes of green over the fields, so the grass never repeats to the eye."""
     a, b = _soft((x * .043, 0, z * .051)), _soft((x * .13 + 7, 1, z * .15))
-    c = np.array([.96, 1.0, .90]) * (.94 + .10 * a + .06 * b)
-    return np.clip(c * (1 + .10 * max(b, 0), 1, 1 - .14 * max(b, 0)), 0, 1)
+    k = min(max(.55 + .75 * a + .45 * b, 0), 1)                 # deep green hollows, sunlit yellow-green rises
+    return np.array([.66, .84, .74]) * (1 - k) + np.array([1.0, 1.0, .84]) * k
 
 
 def ground(m):
@@ -140,19 +140,19 @@ def road(m):
             x = x0 + (i + .5) * L
             drop = any(a < x < b for a, b in gaps[side])
             h = .012 if drop else .050 + .008 * q.random()
-            k.box((x, h - .06, side * (w + .07 + .008 * q.random())), (L - .012, .12, .14), "stone", np.array((176, 172, 162)) * (.86 + .2 * q.random()), .012 if not drop else 0, yaw=(q.random() - .5) * .8, skip=("-y",))
+            k.box((x, h - .06, side * (w + .07 + .008 * q.random())), (L - .012, .12, .14), "stone", np.array((250, 238, 214)) * (.90 + .12 * q.random()), .022 if not drop else 0, yaw=(q.random() - .5) * .8, skip=("-y",))
     f = m.part("footway", shade=False)              # flagged footway along the houses' side
-    for i in range(int((x1 - x0) / .75)):
-        x = x0 + (i + .5) * .75
+    for i in range(int((x1 - x0) / 1.0)):
+        x = x0 + (i + .5) * 1.0
         for j in range(2):
-            c = np.array((184, 180, 170)) * (.84 + .22 * q.random())
+            c = np.array((255, 220, 170)) * (.88 + .14 * q.random())
             y = .004 + .006 * q.random()
-            f.box((x + (.37 if j else 0), y - .03, -w - .14 - .33 - .64 * j), (.738, .06, .628), "concrete", c, 0, skip=("-y",))
-    f.panel((x0, -.012, -w - 1.42), (x1 - x0, 0, 0), (0, 0, 1.30), (0, 1, 0), "concrete", (120, 114, 100), step=4)
+            f.box((x + (.5 if j else 0), y - .03, -w - .14 - .33 - .64 * j), (.988, .06, .632), "concrete", c, 0, skip=("-y",))
+    f.panel((x0, -.012, -w - 1.42), (x1 - x0, 0, 0), (0, 0, 1.30), (0, 1, 0), "concrete", (206, 176, 132), step=4)
     for x, side in ((-26, 1), (-7, -1), (10, -1), (31, 1), (-43, -1)):          # drains
-        k.box((x, ROAD + .004, side * (w - .16)), (.44, .012, .30), "iron", (60, 62, 62), 0)
+        k.box((x, ROAD + .004, side * (w - .16)), (.44, .012, .30), "iron", (66, 64, 82), 0)
         for e in range(7):
-            k.box((x - .18 + e * .06, ROAD + .012, side * (w - .16)), (.022, .006, .24), "plain", (14, 15, 16), 0, vary=0)
+            k.box((x - .18 + e * .06, ROAD + .012, side * (w - .16)), (.022, .006, .24), "plain", (38, 42, 46), 0, vary=0)
 
 
 def path(p, name, x, end, wide, kind):
@@ -164,20 +164,20 @@ def path(p, name, x, end, wide, kind):
     q = np.random.default_rng(int(abs(x) * 10))
     if kind in ("gravel", "soil"):
         pts = [(x, z0), (x + .12, z0 + (end - z0) * .35), (x - .10, z0 + (end - z0) * .7), (x, end)]
-        path_patch(p, pts, wide * 1.08, kind, (176, 166, 146) if kind == "gravel" else (150, 130, 98), PATH + .012, seed)
+        path_patch(p, pts, wide * 1.08, kind, (240, 212, 156) if kind == "gravel" else (214, 170, 116), PATH + .012, seed)
         return
-    p.panel((x - wide / 2 - .06, PATH - .006, min(z0, end)), (wide + .12, 0, 0), (0, 0, abs(end - z0)), (0, 1, 0), "soil", (140, 124, 98), step=1.2)
+    p.panel((x - wide / 2 - .06, PATH - .006, min(z0, end)), (wide + .12, 0, 0), (0, 0, abs(end - z0)), (0, 1, 0), "soil", (176, 149, 105), step=1.2)
     if kind == "concrete":
         n = round(abs(end - z0) / 1.5)
         for i in range(n):
-            p.box((x, PATH - .02, z0 + (end - z0) * (i + .5) / n), (wide, .05, abs(end - z0) / n - .014), "concrete", np.array((186, 182, 172)) * (.90 + .14 * q.random()), 0, skip=("-y",))
+            p.box((x, PATH - .02, z0 + (end - z0) * (i + .5) / n), (wide, .05, abs(end - z0) / n - .014), "concrete", np.array((244, 238, 224)) * (.92 + .14 * q.random()), 0, skip=("-y",))
     elif kind == "flags":
         z = 0
         while z < abs(end - z0) - .04:
             d = min(.44 + .22 * q.random(), abs(end - z0) - z)
             cut = (.38 + .26 * q.random()) * wide
             for a, b in ((0, cut), (cut, wide)):
-                p.box((x - wide / 2 + (a + b) / 2, PATH - .022 + .006 * q.random(), z0 + side * (z + d / 2)), (b - a - .025, .05, d - .025), "stone", np.array((178, 172, 158)) * (.80 + .30 * q.random()), 0, yaw=(q.random() - .5) * 2, skip=("-y",))
+                p.box((x - wide / 2 + (a + b) / 2, PATH - .022 + .006 * q.random(), z0 + side * (z + d / 2)), (b - a - .025, .05, d - .025), "stone", np.array((255, 222, 172)) * (.86 + .16 * q.random()), 0, yaw=(q.random() - .5) * 2, skip=("-y",))
             z += d
     else:
         L, n = abs(end - z0), int(abs(end - z0) / .24)
@@ -185,7 +185,7 @@ def path(p, name, x, end, wide, kind):
             for j in range(int(wide / .45) + 1):
                 a = max(-wide / 2, -wide / 2 + (j - .5 * (i % 2)) * .45); b = min(wide / 2, -wide / 2 + (j + 1 - .5 * (i % 2)) * .45)
                 if b - a > .06:
-                    p.box((x + (a + b) / 2, PATH - .022 + .005 * q.random(), z0 + side * L * (i + .5) / n), (b - a - .012, .05, L / n - .012), "brick", np.array((178, 108, 84)) * (.76 + .36 * q.random()), 0, skip=("-y", "+x", "-x"), vary=.1)
+                    p.box((x + (a + b) / 2, PATH - .022 + .005 * q.random(), z0 + side * L * (i + .5) / n), (b - a - .012, .05, L / n - .012), "brick", np.array((238, 140, 98)) * (.82 + .24 * q.random()), 0, skip=("-y", "+x", "-x"), vary=.1)
 
 
 def puddles(m):
