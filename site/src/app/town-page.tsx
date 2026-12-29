@@ -24,6 +24,7 @@ export function TownPage({ only }: { only?: "stove" | "walk" }) {
   const world = useRef<World | null>(null);
   const [share, setShare] = useState(0);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const [why, setWhy] = useState("");
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState(false);
   const [film, setFilm] = useState(false);
@@ -63,9 +64,9 @@ export function TownPage({ only }: { only?: "stove" | "walk" }) {
       if (only) { if (only === "stove") w.toStove(); else w.toPlay(); setPlaying(true); }
       w.tick(0.016); setState("ready"); frame = requestAnimationFrame(loop);
     };
-    start().catch((e) => { console.error(e); if (!gone) setState("failed"); });
+    start().catch((e) => { console.error(e); if (!gone) { setWhy(/WebGL/.test(String(e?.message)) ? "3D graphics are switched off in this browser." : `It did not start (${String(e?.message ?? e).slice(0, 90)}).`); setState("failed"); } });
     addEventListener("resize", fit);
-    return () => { gone = true; cancelAnimationFrame(frame); removeEventListener("resize", fit); w?.renderer.dispose(); };
+    return () => { gone = true; cancelAnimationFrame(frame); removeEventListener("resize", fit); w?.renderer.dispose(); w?.renderer.forceContextLoss(); };
   }, [only]);
 
   const enter = useCallback(() => {
@@ -115,7 +116,7 @@ export function TownPage({ only }: { only?: "stove" | "walk" }) {
       <audio ref={song} src="tune.mp3" loop preload="none" />
 
       {playing && hud && world.current && <PlayHud hud={hud} world={world.current} onLeave={only ? again : leave} leaveLabel={only ? "Start again" : "Leave town"} />}
-      {only && state !== "ready" && <p className="fixed inset-x-0 bottom-8 z-20 mx-auto w-fit rounded bg-background px-4 py-2">{state === "failed" ? "3D could not start here" : `Opening, ${Math.round(share * 100)}%`}</p>}
+      {only && state !== "ready" && <p className="fixed inset-x-0 bottom-8 z-20 mx-auto w-fit max-w-[88%] rounded bg-background px-4 py-2">{state === "failed" ? `This part needs 3D. ${why}` : `Opening, ${Math.round(share * 100)}%`}</p>}
 
       {!only && <div inert={playing} className={cn("relative z-10", playing && "invisible")}>
         <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-end gap-2 p-3 sm:fixed sm:p-5">
@@ -130,7 +131,7 @@ export function TownPage({ only }: { only?: "stove" | "walk" }) {
                 <div className="mt-5 max-w-md rounded border border-border bg-background p-5">
                   <p className="text-lg leading-snug">A shared 3D town where you live one ordinary life. Cook, work, look after your mother, know your neighbours. Nobody tells you what to do next.</p>
                   <div className="mt-4 flex flex-wrap gap-2.5">{playButton}<Button asChild variant="outline"><a href="#film">Watch the story</a></Button></div>
-                  {state === "failed" && <p id="load" className="mt-3 text-sm text-muted-foreground">This browser didn&apos;t open the 3D town. The film below shows the same day.</p>}
+                  {state === "failed" && <p id="load" className="mt-3 text-sm text-muted-foreground">{why} The film below shows the same day.</p>}
                 </div>
               </div>
             </section>
