@@ -89,8 +89,9 @@ static func has_food(i: Item) -> bool:
 ## The last spoonfuls in a pot or bowl: too little for a meal, but good, and in the way.
 static func scraps(sim: Sim, p: Person) -> Item:
 	var most: float = float(Data.dict("npc").home.scraps_kcal)
+	var hot: int = on_fire(sim, p.home)
 	for i: Item in things(sim, p):
-		if has_food(i) and (i.where.in != "person" or i.where.id == p.id):
+		if i.id != hot and has_food(i) and (i.where.in != "person" or i.where.id == p.id):
 			var f: Dictionary = sim.system(&"cooking").call("facts", sim, i)
 			if not f.is_empty() and f.kcal < most and f.safe >= float(Data.dict("npc").home.clean_safe):
 				return i
@@ -106,14 +107,21 @@ static func empty_vessel(sim: Sim, p: Person, kinds: Array) -> Item:
 	return null
 
 
+## What stands on a lit stove is still being cooked by somebody.
+static func on_fire(sim: Sim, home: String) -> int:
+	var f: Dictionary = sim.fixture_state.get(home + "/stove", {})
+	return int(f.get("vessel", 0)) if int(f.get("heat", 0)) > 0 else 0
+
+
 ## The best cooked food at home, or null. `gentle` first when they are ill.
 static func meal(n: NpcSystem, sim: Sim, p: Person, gentle: bool = false) -> Item:
 	var cooking: Dictionary = n.homes.get(p.home, {}).get("cook", {})
 	var busy: int = int(cooking.get("vessel", 0)) if float(cooking.get("until", 0.0)) > sim.clock.t else 0
+	var hot: int = on_fire(sim, p.home)
 	var best: Item = null
 	var most: float = 0.0
 	for i: Item in things(sim, p):
-		if i.id == busy or not has_food(i) or i.where.in == "person" and i.where.id != p.id:
+		if i.id in [busy, hot] or not has_food(i) or i.where.in == "person" and i.where.id != p.id:
 			continue
 		var worth: float = worth_eating(sim, i, float(p.needs.hunger) < 25.0)
 		if gentle and worth > 0.0:
