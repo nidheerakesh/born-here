@@ -51,7 +51,7 @@ function Panel({ title, onClose, closeLabel, children }: { title: string; onClos
   );
 }
 
-export function PlayHud({ hud: h, world, onLeave }: { hud: Hud; world: World; onLeave: () => void }) {
+export function PlayHud({ hud: h, world, onLeave, leaveLabel = "Leave town" }: { hud: Hud; world: World; onLeave: () => void; leaveLabel?: string }) {
   const b = h.bag, c = h.cooking;
   const things: [Parameters<World["addToPot"]>[0], string, string, boolean][] = [
     ["rice", "Rice, 50 g", `${b.rice} g left`, b.rice >= 50],
@@ -69,7 +69,7 @@ export function PlayHud({ hud: h, world, onLeave }: { hud: Hud; world: World; on
           <Fact name="You" value={hunger(h.food)} share={h.food} />
           <Fact name="Rosa" value={well(h.rosa)} share={h.rosa} />
         </dl>
-        <Button variant="outline" size="sm" className="pointer-events-auto" onClick={onLeave}>Leave town</Button>
+        <Button variant="outline" size="sm" className="pointer-events-auto" onClick={onLeave}>{leaveLabel}</Button>
       </div>
 
       <p aria-live="polite" className="absolute inset-x-0 top-28 mx-auto w-fit max-w-[90vw] sm:top-24">
@@ -128,7 +128,7 @@ export function PlayHud({ hud: h, world, onLeave }: { hud: Hud; world: World; on
               <dt className="text-muted-foreground">Hours worked</dt><dd>{h.worked}</dd>
               <dt className="text-muted-foreground">Rosa had a meal</dt><dd>{h.rosaFed ? "Yes" : "No"}</dd>
             </dl>
-            <div className="flex flex-wrap gap-3"><Button autoFocus onClick={() => world.wake()}>Wake up</Button><Button variant="outline" onClick={onLeave}>Leave town</Button></div>
+            <div className="flex flex-wrap gap-3"><Button autoFocus onClick={() => world.wake()}>Wake up</Button><Button variant="outline" onClick={onLeave}>{leaveLabel}</Button></div>
           </div>
         </div>
       )}
