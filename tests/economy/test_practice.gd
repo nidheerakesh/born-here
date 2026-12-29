@@ -69,6 +69,12 @@ func test_it_fades_very_slowly_when_unused() -> void:
 	for n: int in 5:
 		Kit.work_day(sim, ["shopkeeper"])
 		check(_skill(sim, 5) > 50.0, "but not for someone who uses it")
+	Kit.to_hour(sim, 7.0)
+	Kit.at_work(sim, 5)
+	Kit.to_hour(sim, 16.0)
+	var evening: float = _skill(sim, 5)
+	Kit.to_hour(sim, 6.0)
+	same(_skill(sim, 5), evening, "a day of work does not fade overnight")
 
 
 func test_a_skilled_hand_earns_and_makes_a_little_more() -> void:
