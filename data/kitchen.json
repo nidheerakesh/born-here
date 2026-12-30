@@ -38,7 +38,7 @@
 "tap": {"ml_s": 130.0},
 "sip": {"ml_s": 90.0, "low_edge": 0.9},
 
-"look_at": {"eye_y": 1.66, "eye_out": 1.02, "aim_y": 0.93, "aim_in": 0.02, "fov": 46.0, "lean_s": 0.7, "glide": 4.0, "pan_m": 0.5, "edge": 0.16, "up_deg": 34.0, "closer_m": 0.52, "from_stove_m": 0.62, "ahead_m": 0.42, "body_out_m": 0.62},
+"look_at": {"eye_y": 1.66, "eye_out": 1.02, "eye_out_close": 0.68, "eye_y_close": 1.78, "aim_y": 0.93, "aim_in": 0.02, "fov": 46.0, "lean_s": 0.7, "glide": 4.0, "pan_m": 0.5, "edge": 0.16, "up_deg": 34.0, "closer_m": 0.52, "from_stove_m": 0.62, "ahead_m": 0.42, "body_out_m": 0.74},
 "counter": {"y": 0.9, "left_m": 1.1, "right_m": 1.4, "deep_m": 0.24, "inset_m": 0.05},
 
 "physics": {"scale": 10.0, "gravity": 7.5, "drag": 1.1, "spin_drag": 2.6, "water_drag": 7.0, "bounce": 0.12, "rub": 0.55, "slot_m": 60.0, "boil_push": 1.5, "wall_m": 0.32, "stir_push": 0.55},

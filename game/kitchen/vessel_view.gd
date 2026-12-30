@@ -15,6 +15,9 @@ var fry: float = 0.0
 var smoke: float = 0.0
 
 var _many: Dictionary = {}
+## The numbers last given to each of them, and whether all of them must be written again.
+var _rows: Dictionary = {}
+var _all_new: bool = true
 var _liquid: MeshInstance3D
 var _oil: MeshInstance3D
 var _bed: MeshInstance3D
@@ -48,6 +51,7 @@ func refresh() -> void:
 		_seen_mix = heights
 	_seen = food.changed
 	_dirty = true
+	_all_new = true
 	var hot: bool = food.temp_c > 93.0 and food.heat > 0
 	var wet: bool = food.water > 3.0
 	boil = clampf((food.temp_c - 92.0) / 8.0, 0.0, 1.0) * [0.0, 0.3, 0.7, 1.0][food.heat] if hot and food.water > 8.0 and food.kind != "steam" else 0.0
@@ -79,6 +83,7 @@ func draw() -> void:
 			(_many[key] as MultiMeshInstance3D).visible = false
 	for key: String in rows:
 		_draw_many(key, rows[key])
+	_all_new = false
 
 
 func touch() -> void:
@@ -106,10 +111,16 @@ func _draw_many(key: String, some: Array[FoodPieces.Piece]) -> void:
 		node.multimesh.instance_count = nearest_po2(some.size())
 	node.multimesh.visible_instance_count = some.size()
 	var gloss: float = 0.85 if food.oil > 2.0 or food.water > 5.0 else 0.35
-	var out: PackedFloat32Array = PackedFloat32Array()
+	var out: PackedFloat32Array = _rows.get(key, PackedFloat32Array())
+	var fresh: bool = _all_new or out.size() != node.multimesh.instance_count * 20 or int(node.get_meta("n", -1)) != some.size()
 	out.resize(node.multimesh.instance_count * 20)
+	node.set_meta("n", some.size())
 	for n: int in some.size():
 		var p: FoodPieces.Piece = some[n]
+		if not fresh and p.at == p.drawn_at and p.turn == p.drawn_turn:
+			continue
+		p.drawn_at = p.at
+		p.drawn_turn = p.turn
 		var t: Transform3D = place_of(p, d)
 		var o: int = n * 20
 		var b: Basis = t.basis
@@ -119,6 +130,7 @@ func _draw_many(key: String, some: Array[FoodPieces.Piece]) -> void:
 		out[o + 12] = 1.0; out[o + 13] = 1.0; out[o + 14] = 1.0; out[o + 15] = 1.0
 		out[o + 16] = p.cook; out[o + 17] = p.brown; out[o + 18] = gloss; out[o + 19] = p.q
 	node.multimesh.buffer = out
+	_rows[key] = out
 	if some[0].form == "fried":
 		node.material_override.render_priority = -1 if float(food.mix.level) > 0.012 else 1
 
@@ -244,7 +256,7 @@ func _bed_of_grains() -> void:
 	p.set_shader_parameter("brown", float(m.bed_brown))
 	p.set_shader_parameter("mush", clampf(float(m.bed_mush), 0.0, 1.0) if kind != "flour" else 0.8)
 	p.set_shader_parameter("shine", clampf(float(m.bed_cook) * 0.7 + (0.3 if food.oil > 2.0 else 0.0), 0.0, 1.0))
-	p.set_shader_parameter("dome", float(_k.bed.dome_m) * clampf(1.0 - float(m.bed_mush), 0.2, 1.0))
+	p.set_shader_parameter("dome", 0.0 if float(m.level) > float(m.bed) else float(_k.bed.dome_m) * clampf(1.0 - float(m.bed_mush), 0.2, 1.0))
 
 
 func _vapour() -> void:

@@ -25,6 +25,9 @@ class Piece extends RefCounted:
 	var disc: Vector2
 	## Place in the vessel, in metres from the bottom of the model.
 	var at: Vector3
+	## Where it was when last drawn.
+	var drawn_at: Vector3 = Vector3.INF
+	var drawn_turn: Quaternion
 	var turn: Quaternion = Quaternion.IDENTITY
 	var speed: Vector3
 	var goal: Vector3
@@ -308,10 +311,12 @@ func _mixture(v: Dictionary, dough: int) -> Dictionary:
 	_colour(v, m)
 	# Soft grains in what water is left are one thick surface with grains just under it.
 	if bed_h > 0.0 and m.bed_cook > 0.5 and v.water > 25.0:
+		var loose: float = clampf(v.water / (float(m.bed_g) * 2.5), 0.0, 1.0)
 		m.level = maxf(m.level, bed_h + 0.0012)
 		m.bed = m.level - 0.0010
-		m.thick = maxf(m.thick, clampf(0.35 + float(m.bed_mush), 0.0, 1.0))
-		m.alpha = maxf(m.alpha, 0.45)
+		m.bed_mush = maxf(m.bed_mush, loose * 0.6)
+		m.thick = maxf(m.thick, clampf(0.45 + float(m.bed_mush), 0.0, 1.0))
+		m.alpha = maxf(m.alpha, 0.35 + 0.4 * loose)
 	return m
 
 

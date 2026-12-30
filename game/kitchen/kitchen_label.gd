@@ -77,10 +77,10 @@ func step(kitchen: Kitchen, delta: float) -> void:
 			_box.reset_size()
 		_box.visible = now != ""
 	var size: Vector2 = kitchen.get_viewport().get_visible_rect().size
-	_box.position = (kitchen.input.at * size + Vector2(34, 26)).min(size - _box.size - Vector2(8, 8)).max(Vector2(8, 8))
+	_box.position = (kitchen.input.at * size + Vector2(36, -78)).min(size - _box.size - Vector2(8, 8)).max(Vector2(8, 8))
 	_fact_left -= delta
 	_fact.visible = _fact_left > 0.0
-	_fact.position = (_box.position + Vector2(0, 42)).min(size - _fact.size - Vector2(8, 8))
+	_fact.position = (_box.position + Vector2(0, -44)).min(size - _fact.size - Vector2(8, 8))
 
 
 func _about(kitchen: Kitchen) -> Dictionary:

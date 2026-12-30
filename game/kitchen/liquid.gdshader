@@ -63,6 +63,7 @@ void fragment() {
 		vec2 b2 = bubbles(p + 0.37, mix(0.007, 0.021, thick), mix(3.4, 1.0, thick), 0.44 * smoothstep(0.1, 0.8, boil));
 		vec2 b = b1.x > b2.x ? b1 : b2;
 		n.xz += (vec2(dFdx(b.x), dFdy(b.x))) * mix(4.0, 5.5, thick);
+		c *= 1.0 - thick * (0.22 * b.y - 0.05 * step(0.001, b.x));
 		foam = b.y * mix(0.26, 0.10, thick) + step(0.001, b.x) * mix(0.10, 0.03, thick);
 	}
 	// round drops of oil on top

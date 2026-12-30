@@ -37,7 +37,7 @@ func cook(minutes: float) -> void:
 	k.look_again()
 
 
-func save(aim: Vector2 = Vector2(0.42, 0.5)) -> void:
+func save(aim: Vector2 = Vector2(0.80, 0.74)) -> void:
 	k.input.at = aim
 	k.camera.look = aim
 	k.camera.arrive(k._want_along)
@@ -60,6 +60,7 @@ func save(aim: Vector2 = Vector2(0.42, 0.5)) -> void:
 func view(along: float, closer: float) -> void:
 	k.camera.closer = closer
 	k.camera.focus = along
+	k.camera.focus_in = k.plan.towards(k.plan.burner) - 0.02 if along < 0.3 else 0.0
 	k.stand_at(maxf(along, 0.3))
 
 
@@ -122,7 +123,7 @@ func eggs() -> void:
 	cook(2.0)
 	set_on(item("egg"), into(pan, -0.045, 0.02))
 	set_on(item("egg"), into(pan, 0.045, -0.015))
-	view(0.0, 1.0)
+	view(k.plan.along(k.plan.burner) - 0.06, 1.0)
 	await quiet(0.8)
 	await save()
 	cook(4.2)
@@ -134,7 +135,7 @@ func eggs() -> void:
 	view(0.34, 0.5)
 	await quiet(0.6)
 	await save(Vector2(0.55, 0.6))
-	view(0.0, 1.0)
+	view(k.plan.along(k.plan.burner) - 0.06, 1.0)
 	heat(3)
 	cook(12.0)
 	await quiet(0.2)
@@ -145,9 +146,9 @@ func eggs() -> void:
 func porridge() -> void:
 	var pot: int = item("pot")
 	set_on(pot, {"on": "stove"})
-	water(pot, 750.0)
+	water(pot, 1000.0)
 	pour(item("rice"), pot, 90.0)
-	view(0.0, 1.0)
+	view(k.plan.along(k.plan.burner) - 0.06, 1.0)
 	await quiet(0.5)
 	await save()
 	heat(3)
@@ -171,7 +172,7 @@ func rice() -> void:
 	var pot: int = item("pot")
 	set_on(pot, {"on": "stove"})
 	pour(item("rice"), pot, 150.0)
-	view(0.0, 1.0)
+	view(k.plan.along(k.plan.burner) - 0.06, 1.0)
 	await quiet(0.3)
 	await save()
 	water(pot, 260.0)
@@ -225,7 +226,7 @@ func curry() -> void:
 		k.look_again()
 		cook(2.0)
 		World.sim.submit(1, &"cook", {"op": "stir", "vessel": pan})
-	view(0.0, 1.0)
+	view(k.plan.along(k.plan.burner) - 0.06, 1.0)
 	await quiet(0.8)
 	await quiet(0.1)
 	await save()
@@ -240,3 +241,77 @@ func curry() -> void:
 	k.look_again()
 	await quiet(0.8)
 	await save()
+
+
+## Every way the hands hold something.
+func hands() -> void:
+	set_on(item("pan"), {"on": "stove"})
+	set_on(item("board"), {"on": "counter", "at": k.plan.spot(0.62, 0.04)})
+	set_on(item("onion"), into(item("board")))
+	set_on(item("egg"), into(item("pan")))
+	view(0.35, 0.35)
+	await quiet(0.4)
+	await hold({}, Vector2(0.5, 0.6))
+	await hold({"on": "thing", "item": item("egg")}, Vector2(0.35, 0.55))
+	var pan: int = item("pan")
+	await hold({"on": "piece", "item": pan, "piece": k.bench.food[pan].pieces[0]}, Vector2(0.4, 0.5))
+	await hold({"on": "vessel", "item": pan}, Vector2(0.45, 0.5))
+	await hold({"on": "thing", "item": item("knife")}, Vector2(0.62, 0.55))
+	await hold({"on": "thing", "item": item("spoon")}, Vector2(0.22, 0.6))
+	await hold({"on": "thing", "item": item("rice")}, Vector2(0.3, 0.55), 50.0)
+	await hold({"on": "vessel", "item": item("pot")}, Vector2(0.5, 0.5))
+
+
+func hold(t: Dictionary, aim: Vector2, tip: float = 0.0) -> void:
+	k.input.at = aim
+	if not t.is_empty():
+		k.bench.grab(t)
+	k._wheel_tilt = tip
+	await quiet(0.4)
+	await save(aim)
+	k._wheel_tilt = 0.0
+	k.tilt = 0.0
+	k.bench.let_go()
+	k.look_again()
+	await quiet(0.4)
+
+
+## As much as it must bear: three hundred grains and forty pieces in one pan, under the spoon.
+func crowd() -> void:
+	var pan: int = item("pan")
+	set_on(pan, {"on": "stove"})
+	var v: Dictionary = World.sim.item(pan).state.vessel
+	for row: Array in [["rice", 110.0, 1.0], ["lentils", 90.0, 1.0], ["salt", 7.0, 1.0], ["potato", 210.0, 0.25], ["tomato", 190.0, 0.25], ["onion", 160.0, 0.25], ["egg", 100.0, 1.0]]:
+		KitchenRules.add(v, row[0], row[1])
+		(v.items.back() as Dictionary).size = row[2]
+	KitchenRules.add(v, "oil", 15.0)
+	heat(2)
+	view(k.plan.along(k.plan.burner) - 0.06, 1.0)
+	k.bench.grab({"on": "thing", "item": item("spoon")})
+	k.look_again()
+	k.input.at = Vector2(0.45, 0.55)
+	await quiet(1.0)
+	if out != "":
+		await save(Vector2(0.45, 0.55))
+
+
+## The first look, up to the shelf, along to the tap, and the pot under it.
+func round() -> void:
+	await quiet(0.3)
+	await save(Vector2(0.5, 0.55))
+	await save(Vector2(0.45, 0.02))
+	k.bench.grab({"on": "thing", "item": item("pot")})
+	k.camera.focus = 3.6
+	k.stand_at(3.6)
+	cook(1.5)
+	k.bench.turn_tap()
+	k.input.at = Vector2(0.5, 0.5)
+	await frames(2)
+	k.input.at = k.camera.unproject_position(k.plan.basin) / k.get_viewport().get_visible_rect().size
+	await quiet(1.5)
+	await save(k.input.at)
+	k.bench.release({"on": "sink"})
+	k.look_again()
+	await quiet(0.8)
+	await save(Vector2(0.8, 0.8))
+	k.bench.turn_tap()

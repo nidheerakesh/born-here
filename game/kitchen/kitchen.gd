@@ -7,6 +7,14 @@ signal closed()
 ## A plain fact for the screen, such as "Too far away".
 signal told(text: String)
 
+## The skin and the sleeve of the hands.
+var skin: Color:
+	set(c): _hands.skin = c
+	get: return _hands.skin
+var cloth: Color:
+	set(c): _hands.cloth = c
+	get: return _hands.cloth
+
 ## Who asks the simulation. Left empty, it is the World of the game; tests give their own.
 var sim: Sim
 var me_id: int = 1
@@ -35,6 +43,8 @@ var chop_left: float = 0.0
 var _things: Dictionary = {}
 var _held_view: HeldView = HeldView.new()
 var _extra: KitchenExtras = KitchenExtras.new()
+var _hands: KitchenHands = KitchenHands.new()
+var sound: KitchenSound = KitchenSound.new()
 var _wheel_tilt: float = 0.0
 var _seen_t: float = -1.0
 var _seen_asks: int = -1
@@ -55,6 +65,8 @@ func _ready() -> void:
 	add_child(camera)
 	add_child(_held_view)
 	add_child(_extra)
+	add_child(_hands)
+	add_child(sound)
 	_extra.setup(self)
 	input.took.connect(_take)
 	input.let_go.connect(_let_go)
@@ -137,6 +149,8 @@ func close() -> void:
 	_things.clear()
 	pointer.boxes.clear()
 	_held_view.clear()
+	_hands.hide_all()
+	sound.hush()
 	_extra.close()
 	visible = false
 	set_process(false)
@@ -153,7 +167,9 @@ func _exit_tree() -> void:
 		_land_all()
 		bench.let_go()
 		physics.stop(bench.food)
+		sound.hush()
 		is_open = false
+	FoodMeshes.forget()
 
 
 ## Ids of the things drawn here, so that the town can hide its own pictures of them meanwhile.
@@ -192,11 +208,13 @@ func _process(delta: float) -> void:
 	_point()
 	_work(delta)
 	_move_views(delta)
+	_hands.step(HandPlaces.of(self, _held_view), delta)
 	for v: VesselView in views.values():
 		if LooseMotion.step(v.food, delta) > 0:
 			v.touch()
 		v.draw()
 	_extra.step(delta)
+	sound.step(self, delta)
 	input.moved = Vector2.ZERO
 
 
@@ -413,6 +431,7 @@ func _press() -> void:
 			bench.scoop(target)
 			look_again()
 		"":
+			_hands.press()
 			if bench.press(target):
 				look_again()
 
@@ -429,6 +448,7 @@ func _wheel(by: int) -> void:
 	else:
 		if by > 0 and target.has("at"):
 			camera.focus = plan.along(target.at)
+			camera.focus_in = clampf(plan.towards(target.at), -0.2, 0.25)
 		camera.closer = clampf(camera.closer + by * 0.25, 0.0, 1.0)
 
 
@@ -528,7 +548,13 @@ func _goal_of_hand() -> Vector3:
 	var at: Vector3 = target.get("at", hand_at)
 	var up: float = 0.0
 	match String(bench.held.get("is", "")):
-		"", "tool": return at
+		"":
+			if target.get("inside", false):  # an empty hand stays above the rim, on the line of sight
+				var rim: float = (views[target.item] as Node3D).global_position.y + bench.food[target.item].shape.rim_y() + 0.012
+				var eye: Vector3 = camera.global_position
+				return at.lerp(eye, clampf((rim - at.y) / maxf(eye.y - at.y, 0.01), 0.0, 0.8))
+			return at
+		"tool": return at
 		"pieces", "lump": up = _k.hand.lift_m
 		"vessel": up = _k.hand.vessel_lift_m if tilt < 10.0 else _k.hand.pour_lift_m
 		"stuff": up = _k.hand.pour_lift_m
@@ -619,6 +645,7 @@ func _show_tool(soft: float) -> void:
 
 func _did(what: String, about: Dictionary) -> void:
 	_extra.did(what, about)
+	sound.did(what, about, self)
 
 
 # --- The model of the building ---

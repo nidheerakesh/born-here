@@ -560,7 +560,8 @@ func run_tap(under: int, delta: float) -> void:
 func walk(along: float) -> void:
 	var goal: Vector3 = plan.spot(along, 0.0) + plan.out * float(_k.look_at.body_out_m)
 	goal.y = 0.0
-	if sim.map.can_stand(goal) and me().pos.distance_to(goal) > 0.08:
+	goal = sim.map.standing(goal)
+	if me().pos.distance_to(goal) > 0.08:
 		ask(&"move_to", {"pos": goal}, true)
 
 

@@ -5,8 +5,9 @@ var plan: CounterPlan
 ## Where it is along the worktop, and how close it leans in (0 to 1).
 var along: float = 0.0
 var closer: float = 0.0
-## Where along the worktop it leans in to.
+## Where along the worktop it leans in to, and how far from the wall.
 var focus: float = 0.0
+var focus_in: float = 0.0
 var look: Vector2 = Vector2(0.5, 0.5)
 var on_way: float = 0.0
 var _from: Transform3D
@@ -58,11 +59,11 @@ func arrive(to_x: float) -> void:
 
 func _set_view() -> void:
 	var side: float = (_look_now.x - 0.5) * 2.0
-	var mid: float = lerpf(along, _focus_now, _closer_now)
-	var aim: Vector3 = plan.spot(mid + side * lerpf(0.26, 0.12, _closer_now), lerpf(float(_k.aim_in), 0.0, _closer_now))
+	var x: float = mid()
+	var aim: Vector3 = plan.spot(x + side * lerpf(0.26, 0.12, _closer_now), lerpf(float(_k.aim_in), focus_in, _closer_now))
 	aim.y = float(_k.aim_y) + (plan.top_y - 0.9) + 0.06 * _closer_now
-	var eye: Vector3 = plan.spot(mid + side * 0.12, float(_k.eye_out))
-	eye.y = float(_k.eye_y) + (plan.top_y - 0.9)
+	var eye: Vector3 = plan.spot(x + side * 0.12, lerpf(float(_k.eye_out), float(_k.eye_out_close), _closer_now))
+	eye.y = lerpf(float(_k.eye_y), float(_k.eye_y_close), _closer_now) + (plan.top_y - 0.9)
 	eye = eye.lerp(aim, _closer_now * float(_k.closer_m))
 	var t: Transform3D = Transform3D(Basis.IDENTITY, eye).looking_at(aim)
 	# High up the screen means looking up to the shelf, low down means the near edge.
@@ -76,3 +77,8 @@ func _set_view() -> void:
 	else:
 		global_transform = t
 		fov = float(_k.fov)
+
+
+## Where along the worktop it looks now.
+func mid() -> float:
+	return lerpf(along, _focus_now, _closer_now)
