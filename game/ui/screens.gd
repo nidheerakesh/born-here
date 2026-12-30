@@ -1,0 +1,209 @@
+class_name Screens extends CanvasLayer
+## Every screen, one at a time, and the picture-darkening behind them. main.gd says which part of the game it is.
+
+var main: Node3D
+var hud: Hud
+var speech: SpeechLayer
+var page: Control
+var _root: Control = Control.new()
+var _dark: ColorRect = ColorRect.new()
+var _frames: Label
+var _bill: PanelContainer
+var _bill_left: float = 0.0
+var _player: Player
+var _night: float = 0.0
+
+
+func setup(the_main: Node3D) -> void:
+	main = the_main
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_root.theme = Look.theme()
+	_fill(_root)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	speech = SpeechLayer.new()
+	speech.town = main.town
+	_put(speech)
+	_dark.color = Color(Look.INK, 0.0)
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_put(_dark)
+	hud = Hud.new()
+	_put(hud)
+	hud.visible = false
+	_frames = Look.label("", 20, Look.INK, true)
+	_frames.add_theme_stylebox_override("normal", Look.box(Look.CREAM))
+	_frames.position = Vector2(1560, 24)
+	_frames.visible = false
+	_root.add_child(_frames)
+
+
+static func _fill(c: Control) -> void:
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _put(c: Control) -> void:
+	_root.add_child(c)
+	_fill(c)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+# --- Which screen ---
+
+func show_start() -> void:
+	_player = null
+	hud.visible = false
+	speech.visible = false
+	_dark.color.a = 0.0
+	_drop_bill()
+	_open(StartPage.new())
+
+
+func show_make() -> void:
+	_open(MakePage.new())
+
+
+func show_settings(back: Callable) -> void:
+	var p: SettingsPage = SettingsPage.new()
+	p.back = back
+	_open(p)
+
+
+func show_pause() -> void:
+	main.pause(true)
+	_listen(false)
+	_open(PausePage.new())
+
+
+func show_play(player: Player) -> void:
+	_close()
+	_player = player
+	hud.setup(main.town, player)
+	hud.visible = true
+	speech.visible = true
+	_night = 1.0
+	_dark.color.a = 1.0
+	player.told.connect(hud.tell)
+	player.wants_talk.connect(show_talk)
+	_listen(true)
+
+
+func resume() -> void:
+	_close()
+	main.pause(false)
+	_listen(true)
+
+
+## One line to type. The world goes on meanwhile.
+func show_talk(to: int) -> void:
+	var t: TalkLine = TalkLine.new()
+	t.to = to
+	_listen(false)
+	_open(t)
+
+
+func _open(p: Control) -> void:
+	_close()
+	page = p
+	p.set("screens", self)
+	_root.add_child(p)
+	_fill(p)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_root.move_child(_frames, -1)
+
+
+func _close() -> void:
+	if page != null and is_instance_valid(page):
+		_root.remove_child(page)
+		page.queue_free()
+	page = null
+
+
+func close_talk() -> void:
+	_close()
+	_listen(true)
+
+
+func _listen(on: bool) -> void:
+	if _player != null:
+		_player.listening = on
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("frames"):
+		_frames.visible = not _frames.visible
+	elif e.is_action_pressed("pause") and main.playing:
+		get_viewport().set_input_as_handled()
+		if page == null:
+			show_pause()
+		elif page is TalkLine:
+			close_talk()
+		elif page is SettingsPage:
+			(page as SettingsPage).back.call()
+		else:
+			resume()
+	elif e.is_action_pressed("pause") and page != null and not page is StartPage:
+		show_start()
+
+
+# --- Asleep, fainted, nursed ---
+
+## The clinic took care of them. What it cost is a fact on the wall.
+func nursed(d: Dictionary) -> void:
+	_drop_bill()
+	_bill = PanelContainer.new()
+	_bill.add_theme_stylebox_override("panel", Look.box(Look.CREAM, Look.EDGE, 28))
+	var rows: VBoxContainer = VBoxContainer.new()
+	rows.add_child(Look.title(Words.NURSED.title, 40))
+	var why: String = String(Words.CONDITIONS.get(d.get("cause", ""), ""))
+	if why != "":
+		rows.add_child(Look.label(why.capitalize(), 24))
+	rows.add_child(Look.label(Words.NURSED.bill % int(d.bill), 24, Look.INK, true))
+	if int(d.get("owed", 0)) > 0:
+		rows.add_child(Look.label(Words.NURSED.owed % int(d.owed), 24))
+	_bill.add_child(rows)
+	_root.add_child(_bill)
+	_bill.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_bill.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_bill.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_bill_left = 7.0
+
+
+func _drop_bill() -> void:
+	if _bill != null:
+		_bill.queue_free()
+	_bill = null
+
+
+func _process(delta: float) -> void:
+	if _frames.visible:
+		_frames.text = "%d frames a second, %d draw calls, %s triangles" % [Engine.get_frames_per_second(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), String.num_int64(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))]
+		_frames.position.x = _root.size.x - _frames.size.x - 24.0
+	if _player == null or World.me() == null:
+		return
+	var verb: String = World.me().activity.get("verb", "")
+	var want: float = {"sleep": 0.62, "faint": 0.86, "nursed": 1.0}.get(verb, 0.0)
+	_night = move_toward(_night, want, delta * (0.45 if want < _night else 0.7))
+	_dark.color.a = _night
+	if _bill != null and verb != "nursed":
+		_bill_left -= delta
+		if _bill_left <= 0.0:
+			_drop_bill()
+
+
+## For pictures: does what a word names, such as talk, pause or say:hello.
+func act_out(what: String) -> void:
+	_night = 0.0
+	match what.get_slice(":", 0):
+		"pause": show_pause()
+		"settings": show_settings(show_start)
+		"talk":
+			_player.look()
+			show_talk(int(_player.target.get("id", 0)) if _player.target.get("type", "") == "person" else 0)
+			(page as TalkLine).line.text = what.get_slice(":", 1) if ":" in what else ""
+		"say":
+			World.ask(&"say", {"text": what.get_slice(":", 1)})
+			World.sim.step(3.0)
+		"nursed": nursed({"cause": "exhaustion", "bill": 240, "owed": 100})
+		"frames": _frames.visible = true
+		"act", "other": _player.do_act(what)

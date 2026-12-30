@@ -1,30 +1,276 @@
 extends Node3D
-## Grey-box view of the running simulation: a capsule for each person.
+## The game: the start screen over the living town, then a life in it. Holds the town, the player and the screens.
 
-var _bodies: Dictionary = {}
+const SAVE: String = "user://life.dat"
+
+var town: Town = Town.new()
+var player: Player
+var screens: Screens = Screens.new()
+## {person id: look}, kept with the save because the simulation knows no looks.
+var looks: Dictionary = {}
+var playing: bool = false
+
+var _backdrop: Camera3D = Camera3D.new()
+var _turned: float = 0.0
+var _keep_in: float = 0.0
 
 
 func _ready() -> void:
-	for p: Person in World.sim.people.values():
-		var m: MeshInstance3D = MeshInstance3D.new()
-		var c: CapsuleMesh = CapsuleMesh.new()
-		c.radius = 0.35
-		c.height = 1.7
-		m.mesh = c
-		var l: Label3D = Label3D.new()
-		l.text = p.name
-		l.font_size = 90
-		l.position.y = 1.6
-		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		m.add_child(l)
-		add_child(m)
-		_bodies[p.id] = m
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Controls.setup()
+	Settings.read()
+	if not OS.get_cmdline_user_args().size() > 0:  # tools and tests keep their own window
+		Settings.apply_window()
+	Settings.apply(get_viewport())
+	add_child(town)
+	town.build()
+	add_child(_backdrop)
+	add_child(screens)
+	screens.setup(self)
+	World.event.connect(_on_event)
+	get_tree().auto_accept_quit = false
+	to_start()
 
 
-func _process(_delta: float) -> void:
-	for id: int in _bodies:
-		_bodies[id].position = World.sim.person(id).pos + Vector3.UP * 0.85
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		leave()
 
 
-func shot(options: Dictionary) -> void:
-	World.sim.step(float(options.get("skip", "0")))
+# --- From one part of the game to another ---
+
+func to_start() -> void:
+	if playing:
+		keep()
+	playing = false
+	World.paused = false
+	World.speed = 1.0
+	if player != null:
+		player.camera.queue_free()
+		player.queue_free()
+		player = null
+	_backdrop.make_current()
+	_show_player(false)
+	screens.show_start()
+
+
+func has_life() -> bool:
+	return FileAccess.file_exists(SAVE)
+
+
+## A new town, with the player as they made themselves, waking at home on the first morning.
+func new_life(called: String, sex: String, look: Dictionary, seed_value: int = 0) -> void:
+	World.start_new(seed_value if seed_value != 0 else randi())
+	# Nothing has happened yet, so this is who was born and not a change to a life.
+	World.me().name = called
+	World.me().sex = sex
+	looks = {World.player_id: look}
+	_begin()
+	_first_morning()
+	player.stand_where_i_am()
+	town.things.sync()
+
+
+func go_on() -> bool:
+	var f: FileAccess = FileAccess.open(SAVE, FileAccess.READ)
+	if f == null:
+		return false
+	var got: Variant = f.get_var()
+	if not (got is Dictionary and (got as Dictionary).has("sim")):
+		return false
+	var s: Sim = Sim.new()
+	s.from_dict(got.sim)
+	World.use_sim(s)
+	looks = got.looks
+	_begin()
+	return true
+
+
+func _begin() -> void:
+	World.speed = 1.0
+	World.paused = false
+	playing = true
+	town.renew(looks)
+	player = Player.new()
+	add_child(player)
+	player.setup(town)
+	_show_player(true)
+	_keep_in = float(Data.dict("play").save_every_s)
+	screens.show_play(player)
+
+
+## Through the same verbs as any other day: over to the bed, a few minutes in it, and up again.
+func _first_morning() -> void:
+	var bed: String = "home/bed_2"
+	World.ask(&"move_to", {"pos": World.sim.map.standing(World.sim.map.fixtures[bed].pos)})
+	for n: int in 40:
+		if World.sim.can_reach_fixture(World.me(), bed) and World.me().path.is_empty():
+			break
+		World.sim.step(0.1)
+	World.ask(&"sleep", {"object": bed})
+
+
+## Writes the life down. The simulation is the same as if it had never stopped.
+func keep() -> bool:
+	var f: FileAccess = FileAccess.open(SAVE, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_var({"sim": World.sim.to_dict(), "looks": looks})
+	_keep_in = float(Data.dict("play").save_every_s)
+	return true
+
+
+func leave() -> void:
+	if playing:
+		keep()
+	get_tree().quit()
+
+
+func pause(on: bool) -> void:
+	World.paused = on
+	if on:
+		keep()
+
+
+func change_level() -> void:
+	Settings.apply(get_viewport())
+	town.level(Settings.level())
+
+
+# --- While it runs ---
+
+func _process(delta: float) -> void:
+	if not playing:
+		_turned += delta * 0.03
+		var middle: Vector3 = Vector3(-14, 1.8, 2)
+		_backdrop.look_at_from_position(middle + Vector3(cos(_turned + 0.5) * 17.0, 3.6, sin(_turned + 0.5) * 4.0 - 1.0), middle + Vector3(-4, 0.2, -5))
+		_backdrop.fov = 58
+		return
+	if World.paused:
+		return
+	_mind_speed(delta)
+	_keep_in -= delta
+	if _keep_in <= 0.0:
+		keep()
+
+
+## Time runs faster while the lone player sleeps or is nursed. See docs/decisions.md, 6.
+func _mind_speed(delta: float) -> void:
+	var s: Dictionary = Data.dict("play").speed
+	var want: float = 1.0
+	match World.me().activity.get("verb", ""):
+		"sleep": want = float(s.asleep)
+		"nursed": want = float(s.nursed)
+		"faint": want = float(s.fainted)
+	if want < World.speed:
+		World.speed = want  # the day begins at its own pace
+	else:
+		World.speed = lerpf(World.speed, want, 1.0 - exp(-delta * float(s.ease) * 0.5))
+
+
+func _on_event(e: Dictionary) -> void:
+	if not playing or int(e.actor) != World.player_id:
+		return
+	match e.type:
+		&"rescued":
+			screens.nursed(e.data)
+		&"woke":
+			World.speed = 1.0
+			if player != null:
+				player.stand_where_i_am.call_deferred()
+			keep.call_deferred()
+
+
+func _show_player(on: bool) -> void:
+	var v: PersonView = town.people.view(World.player_id)
+	if v != null:
+		v.visible = on
+
+
+# --- Pictures and tests ---
+
+## Sets up a view for tools/shot.sh: view=start|make|play, at=x,z  look=x,y,z  hour=12  say=text  level=low
+func shot(o: Dictionary) -> void:
+	var view: String = o.get("view", "play")
+	if o.has("level"):
+		Settings.values.level = o.level
+		change_level()
+	if view == "start":
+		return
+	if view == "make":
+		screens.show_make()
+		return
+	new_life("Ada", o.get("sex", "f"), {"tone": 0.45, "hair": "bob", "outfit": 0}, int(o.get("seed", "1")))
+	World.ask(&"sleep", {"wake": true})
+	if o.has("hour"):
+		pass_until(float(o.hour))
+	if o.has("at"):
+		var a: PackedStringArray = String(o.at).split(",")
+		put_player(Vector3(float(a[0]), 0, float(a[1])))
+	if o.has("look"):
+		var l: PackedStringArray = String(o.look).split(",")
+		player.face(Vector3(float(l[0]), 0, float(l[2])), float(o.get("pitch", "-0.12")))
+	town.light.update(true)
+	town.things.sync()
+	if o.has("then"):
+		screens.act_out(String(o.then))
+	if o.has("tour"):
+		await _tour(String(o.tour), String(o.out))
+
+
+## Many pictures in one run: tour=name@x,z>x,y,z@hour@then|name@...   out=folder. An empty part changes nothing.
+func _tour(text: String, folder: String) -> void:
+	for stop: String in text.split("|", false):
+		var s: PackedStringArray = (stop + "@@@").split("@")
+		if s[2] != "":
+			pass_until(float(s[2]))
+		if s[1] != "":
+			var way: PackedStringArray = s[1].split(">")
+			var a: PackedStringArray = way[0].split(",")
+			put_player(Vector3(float(a[0]), 0, float(a[1])))
+			var l: PackedStringArray = way[1].split(",")
+			player.face(Vector3(float(l[0]), 0, float(l[2])), float(l[1]))
+		town.light.update(true)
+		for n: int in 3:
+			await get_tree().process_frame
+		if s[3] != "":
+			_do(s[3])
+		for n: int in 6:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [folder, s[0]])
+		print("%s: %s, %d draw calls, %d triangles" % [s[0], Words.clock(World.sim.clock), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+
+
+## Lets the hours go by quickly.
+func pass_until(hour: float) -> void:
+	var want: float = floorf(World.sim.clock.t / Clock.per_day()) * Clock.per_day() + hour * 60.0
+	if want < World.sim.clock.t:
+		want += Clock.per_day()
+	var was: float = World.sim.tick_min
+	World.sim.tick_min = 0.5
+	World.sim.step(want - World.sim.clock.t)
+	World.sim.tick_min = was
+
+
+## Walks there by the paths while the clock runs fast, as anybody would.
+func put_player(at: Vector3) -> void:
+	var place: String = World.sim.map.place_at(at)
+	if place != "street" and place != World.me().place:
+		World.ask(&"move_to", {"place": place, "run": true})
+		_until_there()
+	World.ask(&"move_to", {"pos": at, "run": true})
+	_until_there()
+	player.stand_where_i_am()
+
+
+func _until_there() -> void:
+	for n: int in 2000:
+		if World.me().path.is_empty():
+			return
+		World.sim.step(0.1)
+
+
+func _do(what: String) -> void:
+	for one: String in what.split(";", false):
+		screens.act_out(one)
