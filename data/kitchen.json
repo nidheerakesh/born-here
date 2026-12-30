@@ -1,0 +1,52 @@
+{
+"sizes": [1.0, 0.5, 0.25, 0.1],
+"shapes_note": "one = grams of one whole thing, n = how many bits it is at each size, m = model at each size, at = body shape and half sizes in cm for each size, dense = floats below 1, cooked = colour it turns to, 0-255",
+"pieces": {
+  "egg":          {"one": 50, "n": [1, 1, 1, 1], "m": ["egg", "egg", "egg", "egg"], "at": [["ball", 2.3], ["ball", 2.3], ["ball", 2.3], ["ball", 2.3]], "dense": 1.05, "cooked": [255, 250, 240]},
+  "potato":       {"one": 80, "n": [1, 2, 6, 16], "m": ["potato", "potato_half", "potato_slice", "potato_dice"], "at": [["ball", 2.6], ["box", 2.7, 1.3, 2.3], ["disc", 2.2, 0.45], ["box", 0.65, 0.65, 0.65]], "dense": 1.08, "cooked": [255, 236, 186]},
+  "onion":        {"one": 60, "n": [1, 2, 6, 16], "m": ["onion", "onion_half", "onion_slice", "onion_dice"], "at": [["ball", 2.7], ["box", 2.4, 1.3, 2.4], ["disc", 2.3, 0.4], ["box", 0.9, 0.35, 0.9]], "dense": 0.97, "cooked": [250, 214, 150]},
+  "tomato":       {"one": 70, "n": [1, 2, 6, 16], "m": ["tomato", "tomato_half", "tomato_slice", "tomato_dice"], "at": [["ball", 2.6], ["box", 2.4, 1.3, 2.4], ["disc", 2.4, 0.45], ["box", 0.8, 0.5, 0.8]], "dense": 0.98, "cooked": [240, 176, 150]},
+  "fish":         {"one": 100, "n": [1, 2, 6, 14], "m": ["fish", "fish_piece", "fish_piece", "fish_dice"], "at": [["box", 8.0, 1.2, 3.0], ["box", 3.2, 1.2, 2.4], ["box", 1.8, 0.9, 1.5], ["box", 0.7, 0.6, 0.7]], "dense": 1.04, "cooked": [255, 246, 228]},
+  "chicken":      {"one": 125, "n": [1, 2, 6, 14], "m": ["chicken", "chicken_piece", "chicken_piece", "chicken_dice"], "at": [["box", 4.5, 2.4, 3.2], ["box", 3.2, 1.6, 2.4], ["box", 1.9, 1.0, 1.5], ["box", 0.7, 0.6, 0.7]], "dense": 1.05, "cooked": [255, 236, 206]},
+  "coconut":      {"one": 400, "n": [1, 2, 10, 24], "m": ["coconut", "coconut_half", "coconut_piece", "coconut_piece"], "at": [["ball", 5.2], ["box", 5.0, 2.4, 5.0], ["box", 2.0, 0.6, 1.4], ["box", 0.9, 0.3, 0.6]], "dense": 0.92, "cooked": [255, 240, 214]},
+  "banana":       {"one": 100, "n": [1, 2, 7, 14], "m": ["banana", "banana_slice", "banana_slice", "banana_slice"], "at": [["box", 7.0, 1.5, 2.0], ["disc", 2.0, 1.2], ["disc", 1.5, 0.45], ["disc", 0.8, 0.3]], "dense": 0.96, "cooked": [250, 226, 160]},
+  "garlic":       {"one": 30, "n": [1, 6, 14, 24], "m": ["garlic", "garlic_clove", "garlic_bit", "garlic_bit"], "at": [["ball", 2.0], ["box", 1.0, 0.6, 0.6], ["box", 0.5, 0.3, 0.4], ["box", 0.35, 0.2, 0.3]], "dense": 1.02, "cooked": [255, 236, 190]},
+  "ginger":       {"one": 30, "n": [1, 2, 6, 16], "m": ["ginger", "ginger_slice", "ginger_slice", "ginger_slice"], "at": [["box", 3.5, 1.2, 2.0], ["disc", 1.6, 0.9], ["disc", 1.4, 0.25], ["disc", 0.6, 0.2]], "dense": 1.02, "cooked": [255, 236, 190]},
+  "green_chilli": {"one": 5, "n": [1, 2, 5, 9], "m": ["green_chilli", "chilli_ring", "chilli_ring", "chilli_ring"], "at": [["box", 3.4, 0.5, 0.6], ["disc", 0.8, 0.5], ["disc", 0.6, 0.25], ["disc", 0.4, 0.2]], "dense": 0.94, "cooked": [220, 226, 160]},
+  "curry_leaves": {"one": 1, "n": [1, 1, 2, 4], "m": ["leaf", "leaf", "leaf", "leaf"], "at": [["disc", 1.6, 0.1], ["disc", 1.2, 0.1], ["disc", 0.8, 0.1], ["disc", 0.5, 0.1]], "dense": 0.8, "cooked": [190, 200, 120]},
+  "choc":         {"one": 50, "n": [1, 2, 6, 14], "m": ["choc", "choc_piece", "choc_piece", "choc_piece"], "at": [["box", 5.0, 0.5, 3.0], ["box", 1.8, 0.5, 1.8], ["box", 1.1, 0.5, 1.1], ["box", 0.6, 0.35, 0.6]], "dense": 1.2, "cooked": [255, 240, 230]}
+},
+"most_pieces": 24,
+"loose_note": "small things: n = how many for a gram, most = never more than this, s = half sizes in mm, col = own colour, melts = goes into water",
+"loose": {
+  "rice":      {"n": 1.5, "most": 150, "s": [3.4, 1.25, 1.25], "shape": "grain", "swell": 0.24},
+  "lentils":   {"n": 1.6, "most": 130, "s": [2.4, 1.1, 2.4], "shape": "grain", "swell": 0.2},
+  "salt":      {"n": 6.0, "most": 40, "s": [0.8, 0.7, 0.8], "shape": "crumb", "melts": true, "col": [255, 255, 255]},
+  "sugar":     {"n": 2.0, "most": 50, "s": [1.0, 0.9, 1.0], "shape": "crumb", "melts": true, "col": [255, 252, 244]},
+  "chilli":    {"n": 10.0, "most": 40, "s": [1.0, 0.5, 1.0], "shape": "crumb"},
+  "turmeric":  {"n": 10.0, "most": 40, "s": [0.9, 0.5, 0.9], "shape": "crumb"},
+  "coriander": {"n": 5.0, "most": 40, "s": [4.6, 0.5, 3.4], "shape": "crumb", "col": [74, 142, 52]},
+  "tea":       {"n": 5.0, "most": 40, "s": [1.8, 0.7, 0.9], "shape": "crumb"},
+  "flour":     {"n": 0.4, "most": 60, "s": [2.6, 1.8, 2.6], "shape": "crumb"}
+},
+"curd_g": 6.0,
+"bed": {"bulk": {"rice": 1.25, "lentils": 1.25, "flour": 1.7, "sugar": 1.2, "salt": 1.0}, "gaps": 0.32, "dome_m": 0.006, "from_g": 12.0},
+"pool": {"thin_m": 0.0022, "oil_m": 0.0011},
+
+"hand": {"handful_g": 25.0, "lift_m": 0.085, "vessel_lift_m": 0.115, "pour_lift_m": 0.15, "follow": 16.0, "path_stir_m": 0.34, "stir_every_s": 0.3, "tilt_deg_s": 75.0, "wheel_deg": 9.0, "most_tilt": 118.0, "turn_deg": 22.0, "ask_every_s": 0.16, "chop_s": 0.42, "one_by_one_ml": 8.0, "slide_s": 0.2},
+"pour": {"from_deg": 26.0, "full_deg": 80.0, "vessel_ml_s": 260.0, "g_s": {"rice": 55, "lentils": 55, "flour": 45, "sugar": 14, "salt": 2.5, "chilli": 2.0, "turmeric": 1.5, "coriander": 3.0, "tea": 3.0, "oil": 22, "milk": 90}, "else_g_s": 20},
+"tap": {"ml_s": 130.0},
+"sip": {"ml_s": 90.0, "low_edge": 0.9},
+
+"look_at": {"eye_y": 1.66, "eye_out": 1.02, "aim_y": 0.93, "aim_in": 0.02, "fov": 46.0, "lean_s": 0.7, "glide": 4.0, "pan_m": 0.5, "edge": 0.16, "up_deg": 34.0, "closer_m": 0.52, "from_stove_m": 0.62, "ahead_m": 0.42, "body_out_m": 0.62},
+"counter": {"y": 0.9, "left_m": 1.1, "right_m": 1.4, "deep_m": 0.24, "inset_m": 0.05},
+
+"physics": {"scale": 10.0, "gravity": 7.5, "drag": 1.1, "spin_drag": 2.6, "water_drag": 7.0, "bounce": 0.12, "rub": 0.55, "slot_m": 60.0, "boil_push": 1.5, "wall_m": 0.32, "stir_push": 0.55},
+
+"told": {
+  "too_far": "Too far away", "too_heavy": "Too heavy", "hands_full": "Both hands are full", "fixed": "It is fixed in place", "not_carrying": "Not in your hands",
+  "full": "No room for more", "cannot": "That does not go there", "in_use": "The flame is taken", "not_a_vessel": "Nothing there to hold it", "nothing_there": "Nothing in it",
+  "bad_op": "That does not work", "bad_args": "That does not work", "no_such_item": "It is gone", "refused": "Not thirsty", "asleep": "Asleep", "dead": "Dead", "too_solid": "It does not cut", "else": "That does not work"
+},
+"names": {"stove": "Stove", "tap": "Tap", "knob": "Stove: turn", "tap_on": "Tap: open", "tap_off": "Tap: close", "water": "Water", "milk": "Milk", "oil": "Oil"}
+}
