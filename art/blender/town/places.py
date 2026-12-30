@@ -113,7 +113,7 @@ def clinic(m):
     bench(m, out, (-3.3, 0, zf + .24), 0, 1.5, feet="stone")
     out.box((5.7, .55, zb - .22), (.8, .8, .34), "metal", (223, 219, 208), .012); m.solid((5.7, .5, zb - .20), (.8, 1.0, .36), tag="box")
     indoors(m, 70.0, "screen", "counter", "waiting_bench_2")
-    m.note(probe={"at": [0, 1.38, (za + zc) / 2], "size": [ib - ia + .1, H + .1, zc - za + .1], "colour": [.98, .88, .74], "energy": .72})
+    m.note(probe={"at": [0, 1.38, (za + zc) / 2], "size": [ib - ia + .1, H + .1, zc - za + .1], "colour": [.98, .88, .74], "energy": .86})
 
 
 def cross(p, at, yaw):
@@ -341,7 +341,7 @@ def children(m, p, ib, zc):
     shelf(p, (ib - .11, 1.66, z - .1), 1.0, .20, WOOD, yaw=-90)
     books(p, (ib - .11, 1.685, z + .14), .34, .22, -90, "books2"); pot_plant(p, (ib - .11, 1.68, z - .40), .06, .10, 9, .26, (240, 132, 84), n=7)
     pot_plant(p, (2.95, .90, -4.22), .08, .14, 5, .36, (46, 166, 158), n=8)
-    pot_plant(p, (5.75, 1.80, 3.75), .12, .18, 9, .52, (240, 132, 84), n=9)        # hangs from the ceiling by three cords
+    pot_plant(p, (5.75, 1.80, 3.75), .12, .18, 9, .54, (240, 132, 84), n=7)        # hangs from the ceiling by three cords
     for k in range(3):
         a = k * 2.094
         p.tube([(5.75 + .14 * math.cos(a), 1.96, 3.75 + .14 * math.sin(a)), (5.75, 2.75, 3.75)], .004, "cloth", (255, 236, 200), n=3, ends=False)

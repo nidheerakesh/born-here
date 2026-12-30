@@ -534,11 +534,6 @@ def four(m, p, out, za, zc):
     logs(out, -4.3, -.0, -3.88, 7, 4)
     m.solid((-3.65, .32, -3.86), (1.35, .66, .34), tag="logs")
     pot_plant(out, (-1.15, 0, -3.95), .14, .24, 11, .36, n=11); pot_plant(out, (1.28, 0, -3.95), .12, .22, 15, .44, (197, 77, 39), n=10)
-    # a patch on the roof where newer tiles went in
-    k = math.tan(math.radians(25))
-    n = np.array([0, 1, k]) / math.hypot(1, k)
-    f = lambda u, v: np.array([1.2 + 1.5 * u, H - .02 + (4.5 - (3.5 - 1.3 * v)) * k + .11, (3.5 - 1.3 * v)])
-    out.grid(f, 3, 3, "roof", (184, 84, 41), uv=lambda u, v: (u * .62 + .1, v * .6 + .2), flip=False)
 
 
 def tools(p, x, z):

@@ -51,7 +51,7 @@ def shade(model, near=0.9, far=7.0, rays=40, strength=0.70, room=0.28, ground=Tr
                 shiny[f] = True
         P, N, C = np.concatenate(part.p), np.concatenate(part.n), np.concatenate(part.c)
         seen = {}
-        tiles = {i for f, m in zip(part.f, part.m) if m == "roof" for i in f}        # a chimney must not stain the whole roof
+        tiles = {i for f, m in zip(part.f, part.m) if m in ("roof", "decor") for i in f}        # a chimney must not stain the whole roof, nor a frame its picture
         for i in np.nonzero(~skip)[0]:
             n = N[i]
             key = (*np.round(P[i], 3), *np.round(n, 1))

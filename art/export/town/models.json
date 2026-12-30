@@ -279,7 +279,7 @@
  },
  "clinic": {
   "file": "clinic.glb",
-  "triangles": 34003,
+  "triangles": 33995,
   "far_triangles": 312,
   "materials": [
    "glass",
@@ -826,7 +826,7 @@
  },
  "house_4": {
   "file": "house_4.glb",
-  "triangles": 35602,
+  "triangles": 35584,
   "far_triangles": 316,
   "materials": [
    "flame",
