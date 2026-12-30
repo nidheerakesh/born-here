@@ -5,6 +5,9 @@ extends EditorScenePostImport
 
 const MATERIALS: String = "res://art/export/town/mat/%s.tres"
 
+## Nearer than this a building's own walls and roof cast its shadow, farther off its plain far version does: a few hundred triangles, not thousands.
+const FULL_SHADOW_TO: float = 28.0
+
 
 func _post_import(scene: Node) -> Object:
 	var note: Node = scene.get_node_or_null("info")
@@ -16,6 +19,7 @@ func _post_import(scene: Node) -> Object:
 		note.free()
 	for m: Node in scene.find_children("*", "MeshInstance3D", true, false):
 		_mesh(m as MeshInstance3D, info)
+	_plain_shadow(scene)
 	_solids(scene, info)
 	for l: Dictionary in info.get("lights", []):
 		_light(scene, l)
@@ -44,14 +48,45 @@ func _mesh(m: MeshInstance3D, info: Dictionary) -> void:
 	elif info.has("far_from"):
 		m.visibility_range_end = float(info.far_from)
 		m.visibility_range_end_margin = 2.0
+	var best: String = ""                          # the longest name that fits says how far the part is drawn
 	for k: String in ends:
-		if n.begins_with(k):
-			m.visibility_range_end = float(ends[k])
-			m.visibility_range_end_margin = 1.0
-	if n in info.get("no_shadow", []) or n.contains("flame") or n.contains("glass") or n.contains("knob") or n.contains("tap") or (n.begins_with("in_") and n != "in_walls"):
+		if n.begins_with(k) and k.length() > best.length():
+			best = k
+	if ends.has(best):                            # "" stands for every part
+		m.visibility_range_end = float(ends[best])
+		m.visibility_range_end_margin = 1.0
+	var quiet: bool = n.contains("flame") or n.contains("glass")
+	for k: String in info.get("no_shadow", []):    # "bed*" means every part whose name begins with bed
+		quiet = quiet or (n == k if not k.ends_with("*") else n.begins_with(k.trim_suffix("*")))
+	if quiet:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if n in info.get("hidden", []):
 		m.visible = false
+
+
+## Two shadow-only parts take over from the shell: shell_shadow near, far_shadow beyond. Hide them too if the building must cast none.
+func _plain_shadow(scene: Node) -> void:
+	var shell: MeshInstance3D = scene.find_child("shell", true, false) as MeshInstance3D
+	var far: MeshInstance3D = scene.find_child("*_far", true, false) as MeshInstance3D
+	if shell == null or far == null or shell.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		return
+	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for from: MeshInstance3D in [shell, far]:
+		var caster: MeshInstance3D = MeshInstance3D.new()
+		caster.name = "shell_shadow" if from == shell else "far_shadow"
+		caster.mesh = from.mesh
+		caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		caster.transform = from.transform
+		if from == shell:
+			caster.visibility_range_end = FULL_SHADOW_TO
+		else:
+			caster.visibility_range_begin = FULL_SHADOW_TO
+			var mid: Vector3 = from.mesh.get_aabb().get_center()      # a little smaller, so that it never darkens the real walls
+			caster.scale = Vector3(0.97, 0.985, 0.97)
+			caster.position += Vector3(mid.x * 0.03, 0.0, mid.z * 0.03)
+		scene.add_child(caster, true)
+		caster.owner = scene
 
 
 func _solids(scene: Node, info: Dictionary) -> void:

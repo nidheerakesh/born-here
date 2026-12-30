@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://art/export/town/mat/trail.gdshader" id="1"]
+[ext_resource type="Texture2DArray" path="res://art/export/town/tex/sheet.jpg" id="2"]
+[ext_resource type="Texture2DArray" path="res://art/export/town/tex/sheet_n.jpg" id="3"]
+[ext_resource type="Texture2DArray" path="res://art/export/town/tex/sheet_r.jpg" id="4"]
+
+[resource]
+resource_name = "trail"
+shader = ExtResource("1")
+shader_parameter/colours = ExtResource("2")
+shader_parameter/bumps = ExtResource("3")
+shader_parameter/finish = ExtResource("4")

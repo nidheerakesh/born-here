@@ -4,7 +4,9 @@ import numpy as np
 from atlases import FOOD
 from decor import *
 from furniture import *
+from goods import on_shelf, on_stall
 from kit import Model, cell, tint, turn
+from merge import indoors, join
 from shell import Wall, board, far_shell, floor, gable_roof, weatherboards
 
 NAMES = ["market", "tea_stall"]
@@ -127,7 +129,7 @@ def scales(m, name, at, yaw=0.0):
     """A counter scale: iron foot, brass beam that tips, two hanging pans."""
     p = m.part(name, at)
     p.push(at, yaw=yaw)
-    p.lathe([(0, 0), (.085, 0), (.085, .012), (.030, .030), (.014, .06), (.011, .30), (.020, .31), (.010, .335), (0, .345)], "iron", (96, 139, 116), n=18)
+    p.lathe([(0, 0), (.085, 0), (.085, .012), (.030, .030), (.014, .06), (.011, .30), (.020, .31), (.010, .335), (0, .345)], "iron", (96, 139, 116), n=12)
     p.pop()
     brass = (223, 174, 65)
     b = m.part(name + "_beam", (at[0], at[1] + .30, at[2]), name)
@@ -137,11 +139,11 @@ def scales(m, name, at, yaw=0.0):
         for k in range(3):
             a = k * 2.094 + .5
             b.tube([(s * .19, .010, 0), (s * .19 + .088 * math.cos(a), -.205, .088 * math.sin(a))], .0016, "metal", brass, n=4, ends=False)
-        b.lathe([(0, -.236), (.05, -.231), (.085, -.214), (.092, -.203), (.088, -.203), (.05, -.227), (0, -.232)], "metal", brass, at=(s * .19, 0, 0), n=20)
+        b.lathe([(0, -.236), (.05, -.231), (.085, -.214), (.092, -.203), (.088, -.203), (.05, -.227), (0, -.232)], "metal", brass, at=(s * .19, 0, 0), n=12)
     b.pop()
     p.push(at, yaw=yaw)
     for k, (r, h) in enumerate(((.022, .045), (.018, .036), (.014, .028))):
-        p.lathe([(0, 0), (r, 0), (r, h * .8), (r * .5, h * .9), (r * .6, h * 1.2), (0, h * 1.25)], "metal", brass, at=(-.05 + k * .05, 0, .13), n=12)
+        p.lathe([(0, 0), (r, 0), (r, h * .8), (r * .5, h * .9), (r * .6, h * 1.2), (0, h * 1.25)], "metal", brass, at=(-.05 + k * .05, 0, .13), n=8)
     p.pop()
 
 
@@ -193,12 +195,14 @@ def stall(m, n, at, colour, stripe, yaw=0.0):
 
 def sack(p, at, colour, s=(.42, .52, .30), fill=(234, 211, 160), yaw=0.0):
     w, h, d = s
+    first = len(p.m)
     p.push(at, yaw=yaw)
     sg = lambda a, e=.6: math.copysign(abs(a) ** e, a)
     fn = lambda u, v: (sg(math.cos(u * 6.2832)) * w / 2 * (.88 + .16 * math.sin(v * 2.8)), v * h + .012 * math.sin(u * 19) * v, sg(math.sin(u * 6.2832)) * d / 2 * (.88 + .16 * math.sin(v * 2.8)))
-    p.grid(fn, 18, 5, "cloth", colour, flip=True)
-    p.tube([fn(u, 1.0) for u in np.linspace(0, 1, 19)], .022, "cloth", colour, n=6, ends=False)
+    p.grid(fn, 14, 4, "cloth", colour, flip=True)
+    p.tube([fn(u, 1.0) for u in np.linspace(0, 1, 15)], .022, "cloth", colour, n=5, ends=False)
     p.pillow((0, h - .03, 0), (w * .92, .10, d * .92), "soil" if fill is None else "gravel", fill, power=4, nu=12, nv=4)
+    p.shut(first)
     p.pop()
 
 
@@ -226,7 +230,7 @@ def hall(m, p):
 
 
 def market(m):
-    p, g = m.part("shell"), m.part("in_goods")
+    p, g = m.part("shell"), m.part("in_back")
     slopes = hall(m, p)
     floor(p, -11.6, 11.6, -3.0, 6.7, "stone", (240, 220, 186), .002, step=1.2)
     for a, b, c, d in ((-11.6, 11.6, -3.12, -3.0), (-11.6, 11.6, 6.7, 6.82)):
@@ -244,6 +248,7 @@ def market(m):
     stalls = [((-7, 0, 2), (232, 84, 47), CREAM), ((0, 0, 2), (246, 184, 66), CREAM), ((7, 0, 2), (40, 160, 154), CREAM)]
     for n, (at, c, s) in enumerate(stalls, 1):
         stall(m, n, at, c, s)
+        on_stall(m, n)
         x, z = at[0], at[2]
         scales(m, f"scales_{n}", (x + 1.30, .865, z + .12), 90 if n == 2 else 78)
         sign(g, (x, 2.50, z - .66), ("roots", "pot", "fish")[n - 1], .66, frame=c)
@@ -273,7 +278,8 @@ def market(m):
             far.add([(x, 2.80, -3.02), (x + 3.6, 2.80, -3.02), (x + 3.6, 2.26, -4.05), (x, 2.26, -4.05)], [(0, s, -.4 * s)] * 4, [(0, 0), (9, 0), (9, 3), (0, 3)], [[0, 1, 2, 3][::s]], "cloth", tint("cloth", AWNINGS[(0, 1, 2, 0)[i]]))
     for at, c, _ in stalls:
         far.box((at[0], .45, 2), (3.1, .9, 1.0), "cloth", c, 0)
-    m.note(far_from=75.0, ends={k: 48.0 for k in ("in_", "stall", "scales", "lamp")}, probe={"at": [0, 2.3, 1.85], "size": [23.4, 4.6, 9.9], "energy": 1.0, "colour": [1.0, .95, .86]})
+    join(m, "in_back", "lamp")
+    m.note(far_from=75.0, ends={"in_": 45.0, "stall": 48.0, "scales": 25.0, "lamp": 30.0, "goods": 40.0}, no_shadow=["in_*", "lamp*", "scales*", "goods*"], probe={"at": [0, 2.3, 1.85], "size": [23.4, 4.6, 9.9], "energy": 1.0, "colour": [1.0, .95, .86]})
 
 
 def dress(m, g, zb):
@@ -290,9 +296,9 @@ def dress(m, g, zb):
     on = cell(FOOD.index("onion"), inset=.02)
     for x, sk, rr in ((-8.35, skin, .028), (-8.15, on, .034), (-5.75, skin, .028)):
         g.tube([(x, 2.88, 1.45), (x, 2.10, 1.45)], .005, "weave", (219, 190, 116), n=4)
-        for k in range(11):
+        for k in range(8):
             a = k * 2.2
-            g.ball((x + .032 * math.cos(a), 2.12 + k * .055, 1.45 + .032 * math.sin(a)), (rr, rr * .9, rr), "food", None, 9, 6, cell=sk)
+            g.ball((x + .032 * math.cos(a), 2.13 + k * .072, 1.45 + .032 * math.sin(a)), (rr * 1.2, rr * 1.1, rr * 1.2), "food", None, 6, 4, cell=sk)
     # 2: household goods and dry food - shelves with jars, baskets, brooms
     for y in (.45, .95, 1.45):
         g.box((-2.05, y, 6.0), (2.3, .03, .36), "wood", WOOD, .004)
@@ -301,8 +307,8 @@ def dress(m, g, zb):
     m.solid((-2.05, .8, 6.0), (2.3, 1.6, .38), tag="shelves")
     cols = [(255, 247, 232), (223, 141, 33), (184, 69, 26), (151, 85, 36), (237, 194, 73), (118, 151, 70), (218, 87, 31)]
     for j, y in enumerate((.965, 1.465)):
-        for i in range(9):
-            jar(g, (-2.98 + i * .22 + .02 * r.random(), y, 5.98 + .05 * r.random()), .050 + .01 * (i % 3 == 0), .15 + .03 * ((i + j) % 3), cols[(i * 3 + j) % 7], ((184, 117, 51), (160, 52, 34), (114, 151, 133))[i % 3], .5 + .35 * r.random())
+        for i in range(6):
+            jar(g, (-2.92 + i * .335 + .02 * r.random(), y, 5.98 + .05 * r.random()), .062 + .01 * (i % 3 == 0), .15 + .03 * ((i + j) % 3), cols[(i * 3 + j) % 7], ((184, 117, 51), (160, 52, 34), (114, 151, 133))[i % 3], .5 + .35 * r.random())
     for i in range(3):
         basket(g, (-2.75 + i * .55, .465, 6.0), .17, .20, 20 * i)
     for i, (x, tall) in enumerate(((1.5, 0), (1.75, .1), (2.0, .04))):
@@ -431,7 +437,7 @@ def cafe(m):
         far.add([(a, 2.44, -2.44), (b, 2.44, -2.44), (b, 2.12, -2.98), (a, 2.12, -2.98)], [(0, 1, -.5)] * 4, [(0, 0), (6, 0), (6, 2), (0, 2)], [[0, 1, 2, 3]], "cloth", tint("cloth", (190, 130, 150)))
     for x in (x0 + .07, x1 - .07):
         far.box((x, 1.3, -2.3), (.13, 2.6, .13), "paint", PLUM, 0)
-    m.note(far_from=60.0, ends={k: 34.0 for k in ("in_", "stool", "stove", "tap", "counter", "lamp", "bar", "goods")})
+    indoors(m, 60.0, "bar", "stool")
     m.info["probe"] = {"at": [0, 1.5, .1], "size": [6.4, 3.1, 5.2], "energy": .8, "colour": [.93, .91, .86]}
 
 
@@ -457,13 +463,14 @@ def kitchen(m, inn, teal):
     for i, c0 in enumerate(((210, 103, 45), (223, 215, 191), (100, 142, 170), (223, 215, 191), (210, 103, 45))):
         a = i * 1.257
         g.lathe([(0, .072), (.032, .072), (.036, .068), (.037, .03), (.033, 0), (.029, 0), (.03, .01), (0, .012)][::-1], "glaze", c0, at=(-.55 + .085 * math.cos(a), .915, z + .05 + .085 * math.sin(a)), n=9)
-    jar(g, (.95, .90, z - .20), .055, .17, (160, 77, 23), level=.8)
-    jar(g, (.80, .90, z - .20), .055, .17, (234, 188, 89), level=.6)
-    jar(g, (.65, .90, z - .20), .055, .17, (223, 121, 31), level=.7)
+    gc = m.part("goods_counter")
+    jar(gc, (.95, .90, z - .20), .055, .17, (160, 77, 23), level=.8)
+    jar(gc, (.80, .90, z - .20), .055, .17, (234, 188, 89), level=.6)
+    jar(gc, (.65, .90, z - .20), .055, .17, (223, 121, 31), level=.7)
     for i, (x, col) in enumerate(((-.2, (237, 157, 44)), (.15, (203, 103, 28)))):      # covered cakes on the ledge
-        g.lathe([(0, 0), (.055, 0), (.02, .02), (.02, .06), (.115, .07), (.12, .078), (0, .076)], "glaze", (255, 247, 232), at=(x, 1.105, z - .30), n=20)
-        g.lathe([(0, .0), (.075, 0), (.082, .02), (.07, .045), (0, .052)], "food", col, at=(x, 1.183, z - .30), n=16, cell=cell(FOOD.index("bread"), inset=.03))
-        g.lathe([(.105, 0), (.105, .06), (.08, .105), (.012, .125), (.012, .14), (0, .142)], "jar", None, at=(x, 1.183, z - .30), n=18)
+        gc.lathe([(0, 0), (.055, 0), (.02, .02), (.02, .06), (.115, .07), (.12, .078), (0, .076)], "glaze", (255, 247, 232), at=(x, 1.105, z - .30), n=20)
+        gc.lathe([(0, .0), (.075, 0), (.082, .02), (.07, .045), (0, .052)], "food", col, at=(x, 1.183, z - .30), n=16, cell=cell(FOOD.index("bread"), inset=.03))
+        gc.lathe([(.105, 0), (.105, .06), (.08, .105), (.012, .125), (.012, .14), (0, .142)], "jar", None, at=(x, 1.183, z - .30), n=18)
     towel(g, (1.5, .665, z + .355), .30, .40, None, pattern="stripes")
     m.spin(k, (0, 0, z), 180)
     pts = m.info["points"]
@@ -484,6 +491,7 @@ def pantry(m, p, x0, zb):
     m.solid((-2.78, .88, 2.34), (.64, 1.76, .52), tag="shelf")
     for i in range(6):
         m.info["points"][f"shelf_slot_{i + 1}"] = [-2.93 + .30 * (i % 2), (.37, .82, 1.27)[i // 2], 2.30]
+    on_shelf(m, [f"shelf_slot_{i}" for i in (1, 2, 3, 4, 5, 6)], ("pot", "bottles", "bread", "jars", "jars", "bread"))
     q = np.random.default_rng(12)
     for w, x, y in ((2.2, -1.0, 1.35), (2.2, -1.0, 1.75), (1.7, 1.9, 1.35), (1.7, 1.9, 1.75)):
         p.push((0, 0, z), yaw=180)
