@@ -242,7 +242,7 @@ func _tour(text: String, folder: String) -> void:
 			await get_tree().process_frame
 		if s[3] != "":
 			_do(s[3])
-		for n: int in 6:
+		for n: int in 3:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [folder, s[0]])

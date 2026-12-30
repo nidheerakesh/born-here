@@ -15,7 +15,7 @@ var _spots: Dictionary[int, Dictionary] = {}
 ## Which spot each thing or kind has: {container id: {key: [group, number]}}. Kept while it is there.
 var _kept: Dictionary[int, Dictionary] = {}
 var _lifted: Dictionary[int, Array] = {}
-var _cards: Dictionary[int, Label3D] = {}
+var _cards: Dictionary[int, MeshInstance3D] = {}
 
 
 func build(town: Town) -> void:
@@ -220,7 +220,7 @@ func _price_cards() -> void:
 		var shop: String = "shop:" + me.place
 		var said: Dictionary = {}
 		for row: Dictionary in (sim.system(&"economy") as Object).call("stock", sim, shop):
-			if views.has(row.item) and not said.has(row.kind) and views[row.item].position.distance_to(me.pos) < 4.5:
+			if views.has(row.item) and not said.has(row.kind) and views[row.item].position.distance_to(me.pos) < 3.2:
 				said[row.kind] = true
 				want[row.item] = row
 	for id: int in _cards.keys():
@@ -228,20 +228,43 @@ func _price_cards() -> void:
 			_cards[id].queue_free()
 			_cards.erase(id)
 	for id: int in want:
+		var text: String = Words.price_card(want[id])
 		if not _cards.has(id):
-			var l: Label3D = Label3D.new()
-			l.font = Look.words_font(true)
-			l.font_size = 64
-			l.pixel_size = 0.0007
-			l.modulate = Look.INK
-			l.outline_modulate = Look.CREAM
-			l.outline_size = 26
-			l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			l.no_depth_test = false
-			add_child(l)
-			_cards[id] = l
-		_cards[id].text = Words.price_card(want[id])
-		_cards[id].position = views[id].position + Vector3(0, minf(views[id].size().y, 0.3) + 0.07, 0)
+			_cards[id] = _card(text)
+			add_child(_cards[id])
+		elif (_cards[id].get_child(0) as Label3D).text != text:
+			_cards[id].free()
+			_cards[id] = _card(text)
+			add_child(_cards[id])
+		_cards[id].position = views[id].position + Vector3(0, minf(views[id].size().y, 0.3) + 0.045, 0)
+
+
+## A small cream tag that turns to whoever looks.
+static func _card(text: String) -> MeshInstance3D:
+	var l: Label3D = Label3D.new()
+	l.text = text
+	l.font = Look.words_font(true)
+	l.font_size = 64
+	l.pixel_size = 0.00075
+	l.modulate = Look.INK
+	l.outline_size = 0
+	l.shaded = false
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.render_priority = 2
+	var card: MeshInstance3D = MeshInstance3D.new()
+	var face: QuadMesh = QuadMesh.new()
+	face.size = Vector2(l.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x * l.pixel_size + 0.03, 0.062)
+	card.mesh = face
+	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m: StandardMaterial3D = StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Look.CREAM
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.render_priority = 1
+	card.material_override = m
+	card.add_child(l)
+	return card
 
 
 ## A copy of a thing for somebody's hand.

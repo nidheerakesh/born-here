@@ -6,12 +6,15 @@ class_name PersonView extends Node3D
 const GESTURES: Dictionary = {"wave": "wave", "point": "point", "hug": "hug", "bow": "bow", "laugh": "laugh", "cry": "cry"}
 const SHORT: Array[String] = ["nod", "shake_head"]
 const JOBS: Dictionary = {"farm_hand": "work_farm", "shopkeeper": "work_shop", "clinic_assistant": "work_clinic", "tea_stall_cook": "work_tea"}
+## Nothing else is done with the arms meanwhile.
+const LYING: Array[String] = ["sleep", "faint", "swim"]
 const TWO_HANDS: Array[String] = ["pot", "steam", "basket", "board"]
 
 var person: Person
 var body: StandIn
 ## What was last asked of the body because of the simulation, and moments that pass.
 var _state: String = ""
+var _clip: String = ""
 var _moment: String = ""
 var _moment_left: float = 0.0
 var _town: Town
@@ -76,7 +79,7 @@ func say(seconds: float, to: PersonView) -> void:
 
 ## A thing the body does once and is done with.
 func moment(clip: String, seconds: float, targets: Dictionary = {}) -> void:
-	if _state in ["sleep", "faint"]:
+	if _clip in LYING:
 		return
 	_moment = clip
 	_moment_left = seconds
@@ -106,8 +109,12 @@ func _process(delta: float) -> void:
 	if _check > 0.0:
 		return
 	_check = 0.1
-	_hands()
 	var now: Dictionary = _doing()
+	_clip = now.clip
+	_hands()
+	if _clip in LYING and _moment != "":
+		_moment = ""
+		_state = "?"
 	var key: String = String(now.clip) + str(now.targets.get("bed", now.targets.get("seat", "")))
 	if key != _state and _moment == "":
 		_state = key if now.clip != "" else ""
@@ -166,7 +173,10 @@ func _at_stove() -> bool:
 ## Shows what the simulation says is in the hands: one big thing between them, or one in each.
 func _hands() -> void:
 	var want: Dictionary[String, Item] = {}
-	for i: Item in World.sim.carried(person.id, "hands"):
+	var held: Array[Item] = []
+	if _clip not in LYING:  # laid aside meanwhile
+		held = World.sim.carried(person.id, "hands")
+	for i: Item in held:
 		if i.kind in TWO_HANDS and want.is_empty():
 			want["both"] = i
 		elif not want.has("r") and not want.has("both"):
