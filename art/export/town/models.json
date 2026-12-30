@@ -279,7 +279,7 @@
  },
  "clinic": {
   "file": "clinic.glb",
-  "triangles": 32242,
+  "triangles": 34047,
   "far_triangles": 312,
   "materials": [
    "glass",
@@ -290,7 +290,7 @@
    "water"
   ],
   "parts": 19,
-  "kb": 1610
+  "kb": 1708
  },
  "clipboard": {
   "file": "props/clipboard.glb",
@@ -671,7 +671,7 @@
  },
  "ground": {
   "file": "ground.glb",
-  "triangles": 24228,
+  "triangles": 24276,
   "far_triangles": 0,
   "materials": [
    "asphalt",
@@ -681,7 +681,7 @@
    "water"
   ],
   "parts": 7,
-  "kb": 1050
+  "kb": 1052
  },
  "guitar": {
   "file": "props/guitar.glb",
@@ -728,14 +728,14 @@
  },
  "hedge": {
   "file": "green/hedge.glb",
-  "triangles": 828,
-  "far_triangles": 44,
+  "triangles": 830,
+  "far_triangles": 46,
   "materials": [
    "foliage",
    "leaves"
   ],
   "parts": 3,
-  "kb": 52
+  "kb": 53
  },
  "hoe": {
   "file": "props/hoe.glb",
@@ -749,7 +749,7 @@
  },
  "home": {
   "file": "home.glb",
-  "triangles": 45670,
+  "triangles": 45446,
   "far_triangles": 316,
   "materials": [
    "flame",
@@ -761,14 +761,14 @@
    "water"
   ],
   "parts": 30,
-  "kb": 2241,
+  "kb": 2231,
   "goods": [
    "goods_shelf"
   ]
  },
  "house_1": {
   "file": "house_1.glb",
-  "triangles": 35970,
+  "triangles": 35942,
   "far_triangles": 316,
   "materials": [
    "flame",
@@ -781,14 +781,14 @@
    "water"
   ],
   "parts": 28,
-  "kb": 1740,
+  "kb": 1739,
   "goods": [
    "goods_shelf"
   ]
  },
  "house_2": {
   "file": "house_2.glb",
-  "triangles": 37802,
+  "triangles": 37718,
   "far_triangles": 272,
   "materials": [
    "flame",
@@ -800,14 +800,14 @@
    "water"
   ],
   "parts": 28,
-  "kb": 1828,
+  "kb": 1825,
   "goods": [
    "goods_shelf"
   ]
  },
  "house_3": {
   "file": "house_3.glb",
-  "triangles": 35499,
+  "triangles": 35471,
   "far_triangles": 252,
   "materials": [
    "flame",
@@ -819,14 +819,14 @@
    "water"
   ],
   "parts": 28,
-  "kb": 1768,
+  "kb": 1767,
   "goods": [
    "goods_shelf"
   ]
  },
  "house_4": {
   "file": "house_4.glb",
-  "triangles": 35686,
+  "triangles": 35602,
   "far_triangles": 316,
   "materials": [
    "flame",
@@ -838,7 +838,7 @@
    "water"
   ],
   "parts": 28,
-  "kb": 1756,
+  "kb": 1752,
   "goods": [
    "goods_shelf"
   ]
@@ -1018,16 +1018,17 @@
  },
  "pond": {
   "file": "pond.glb",
-  "triangles": 10228,
+  "triangles": 11276,
   "far_triangles": 0,
   "materials": [
    "grass",
    "plants",
    "pond",
-   "sheet"
+   "sheet",
+   "trail"
   ],
   "parts": 6,
-  "kb": 474
+  "kb": 506
  },
  "pot": {
   "file": "props/pot.glb",
@@ -1224,7 +1225,7 @@
  },
  "tea_stall": {
   "file": "tea_stall.glb",
-  "triangles": 27604,
+  "triangles": 27352,
   "far_triangles": 162,
   "materials": [
    "flame",
@@ -1236,7 +1237,7 @@
    "water"
   ],
   "parts": 23,
-  "kb": 1460,
+  "kb": 1450,
   "goods": [
    "goods_counter",
    "goods_shelf"
@@ -1295,6 +1296,18 @@
   "parts": 4,
   "kb": 299
  },
+ "tree_aspen": {
+  "file": "green/tree_aspen.glb",
+  "triangles": 2984,
+  "far_triangles": 452,
+  "materials": [
+   "bark",
+   "foliage",
+   "leaves"
+  ],
+  "parts": 4,
+  "kb": 146
+ },
  "tree_birch": {
   "file": "green/tree_birch.glb",
   "triangles": 3474,
@@ -1306,6 +1319,18 @@
   ],
   "parts": 4,
   "kb": 175
+ },
+ "tree_maple": {
+  "file": "green/tree_maple.glb",
+  "triangles": 3700,
+  "far_triangles": 596,
+  "materials": [
+   "bark",
+   "foliage",
+   "leaves"
+  ],
+  "parts": 4,
+  "kb": 173
  },
  "tree_oak": {
   "file": "green/tree_oak.glb",
@@ -1388,27 +1413,37 @@
  },
  "wood_birch": {
   "file": "green/wood_birch.glb",
-  "triangles": 500,
+  "triangles": 600,
   "far_triangles": 0,
   "materials": [
    "foliage"
   ],
   "parts": 1,
-  "kb": 18
+  "kb": 22
+ },
+ "wood_gold": {
+  "file": "green/wood_gold.glb",
+  "triangles": 600,
+  "far_triangles": 0,
+  "materials": [
+   "foliage"
+  ],
+  "parts": 1,
+  "kb": 22
  },
  "wood_oak": {
   "file": "green/wood_oak.glb",
-  "triangles": 692,
+  "triangles": 600,
   "far_triangles": 0,
   "materials": [
    "foliage"
   ],
   "parts": 1,
-  "kb": 25
+  "kb": 22
  },
  "wood_pine": {
   "file": "green/wood_pine.glb",
-  "triangles": 290,
+  "triangles": 110,
   "far_triangles": 0,
   "materials": [
    "foliage"

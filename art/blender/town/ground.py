@@ -9,14 +9,16 @@ def patchy(x, z):
     return min(max(.5 + .8 * _soft((x * .55 + 4, 0, z * .60)) + .35 * _soft((x * 1.7, 2, z * 1.5)), 0), 1)
 
 
-def turf(p, x0, x1, z0, z1, quiet=False, y=-.012, step=1.0):
-    """Short grass; stripes from mowing, and bare soil in front of the goals unless `quiet`."""
+def turf(p, x0, x1, z0, z1, quiet=False, y=-.012, step=1.0, spot=(0, 0)):
+    """Short grass; stripes from mowing, and bare soil in front of the goals unless `quiet`. `spot` is where in town it lies, so that
+    its rim has the same green as the fields around."""
     nx, nz = round((x1 - x0) / step), round((z1 - z0) / step)
 
     def col(u, v):
         x, z = x0 + (x1 - x0) * u, z0 + (z1 - z0) * v
-        k = 1.02 + .05 * math.sin(z * 2.1) - .10 * patchy(x, z)
-        c = np.array([1.0, 1.02, .92]) * k
+        rim = min(min(x - x0, x1 - x, z - z0, z1 - z) / 3, 1)
+        k = 1 + rim * (.05 * math.sin(z * 2.1) - .08 * patchy(x, z))
+        c = (tone(x + spot[0], z + spot[1]) * (1 - .5 * rim) + np.array([.92, .94, .84]) * .5 * rim) * k
         if not quiet:
             w = max(math.exp(-(((abs(x) - 8.6) / 1.3) ** 2 + ((z - 2.2) / 1.5) ** 2)), .6 * math.exp(-((x / 1.6) ** 2 + ((z - 2.2) / 1.4) ** 2)), .5 * math.exp(-((x / .9) ** 2 + ((z + 8.8) / 1.8) ** 2)))
             c = c * (1 - w) + np.array([.80, .62, .52]) * w
@@ -35,7 +37,7 @@ SPURS = {"home": (-36, -8.85, 1.3, "flags"), "house_1": (-16, -8.6, 1.3, "gravel
          "house_4": (-12, 8.8, 1.3, "flags"), "market": (14, 12.9, 9.0, "gravel"), "tea_stall": (36, 9.0, 1.8, "brick"), "green": (-22, 22.2, 1.6, "soil"), "cemetery": (44, -19.2, 1.5, "gravel")}
 
 # other ways: points, width, material, colour, height above the grass paths' level
-TRACKS = [([(-52.2, 0), (-46.8, 0)], 2.6, "gravel", (240, 212, 156), .012), ([(46.8, 0), (49.3, 0)], 2.6, "soil", (210, 172, 122), .012),
+TRACKS = [([(-52.4, 0), (-45.4, 0)], 2.6, "gravel", (240, 212, 156), .012), ([(46.4, 0), (50.6, 0)], 2.6, "soil", (210, 172, 122), .012),
           ([(-46, 3.6), (-40, 6), (-37.5, 12), (-38, 20), (-34, 24)], .7, "soil", (210, 178, 126), .008),       # a short cut people have worn
           ([(-1.6, 2.85), (-2.8, 6.4)], 1.5, "gravel", (240, 212, 156), .012)]
 
@@ -44,7 +46,7 @@ def tone(x, z):
     """Slow changes of green over the fields, so the grass never repeats to the eye."""
     a, b = _soft((x * .043, 0, z * .051)), _soft((x * .13 + 7, 1, z * .15))
     k = min(max(.55 + .75 * a + .45 * b, 0), 1)                 # deep green hollows, sunlit yellow-green rises
-    return np.array([.66, .84, .74]) * (1 - k) + np.array([1.0, 1.0, .84]) * k
+    return np.array([.58, .76, .78]) * (1 - k) + np.array([.98, .94, .80]) * k
 
 
 def ground(m):
@@ -70,7 +72,7 @@ def ground(m):
         path(m.part("paths", shade=False), n, *spur)
     from places import path_patch
     for i, (pts, wide, mat, colour, lift) in enumerate(TRACKS):
-        path_patch(m.part("paths"), pts, wide, mat, colour, PATH + lift, 5 + i, (1.2, 1.2) if wide < 1 else (.35, .35), .5 if wide > 1 else .36)
+        path_patch(m.part("paths"), pts, wide, mat, colour, PATH + lift, 5 + i, (1.2, 1.2) if i < 3 else (.35, .35), .5 if wide > 1 else .36)
     puddles(m)
     for x0, x1, z0, z1 in ((-HALF_X, -76, -HALF_Z, HALF_Z), (-52, HALF_X, -HALF_Z, HALF_Z), (-76, -52, -HALF_Z, -12), (-76, -52, 12, HALF_Z)):
         m.solid(((x0 + x1) / 2, -.5, (z0 + z1) / 2), (x1 - x0, 1, z1 - z0), tag="Land")        # level all over; the pond has its own bed
@@ -100,7 +102,7 @@ def hills(m):
             p = spot(i, r)
             P.append(p)
             k = r / len(rings)
-            C.append(tone(p[0], p[2]) * (1 - .25 * k) * (1 - .10 * k, 1, 1 + .08 * k))
+            C.append(tone(p[0], p[2]) * (1 - .22 * k) * (1 - .26 * k, 1 - .06 * k, 1 + .30 * k))
     P = np.array(P)
     for r in range(len(rings) - 1):
         F += [[r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i] for i in range(n)]

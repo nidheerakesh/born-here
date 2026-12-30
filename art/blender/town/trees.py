@@ -105,13 +105,13 @@ def tree(name, seed, bark, girth, tall, mid, half, balls, r, colour=GREEN, sheet
 
 def tree_oak():
     """A broad old shade tree."""
-    return tree("tree_oak", 5, (150, 104, 74), .34, 3.4, (0, 4.75, 0), (3.1, 2.15, 3.0), 13, 1.35, (.86, .98, .84), leaves=78, size=.50, solid=.32,
+    return tree("tree_oak", 5, (150, 104, 74), .34, 3.4, (0, 4.75, 0), (3.1, 2.15, 3.0), 13, 1.35, (.84, .90, .84), leaves=78, size=.50, solid=.32,
                 boughs=((.62, (1.7, 3.9, .5), .55), (.70, (-1.6, 4.1, .6), .5), (.78, (.2, 4.4, -1.6), .5), (.72, (-.2, 4.0, 1.7), .45)))
 
 
 def tree_birch():
     """Slim, pale bark, sunny leaves."""
-    return tree("tree_birch", 4, (244, 236, 220), .15, 4.2, (0, 4.5, 0), (1.5, 2.45, 1.45), 9, .86, (1.10, 1.08, .74), ROUND, leaves=80, size=.36, solid=.14, lean=(.18, .05),
+    return tree("tree_birch", 4, (244, 236, 220), .15, 4.2, (0, 4.5, 0), (1.5, 2.45, 1.45), 9, .86, (1.02, .98, .74), ROUND, leaves=80, size=.36, solid=.14, lean=(.18, .05),
                 boughs=((.55, (.8, 3.3, .2), .5), (.66, (-.7, 3.6, .3), .5), (.76, (.1, 4.0, -.8), .45)))
 
 
@@ -209,7 +209,23 @@ def tree_poplar():
     """Tall and narrow like a feather; good behind roofs."""
     q = np.random.default_rng(31)
     more = [((.12 * math.sin(i * 2.4), 1.9 + i * .98, .12 * math.cos(i * 2.4)), (r, r * 1.05, r)) for i, r in enumerate((.78, 1.0, 1.06, 1.02, .92, .78, .60, .38))]
-    return tree("tree_poplar", 31, (156, 128, 98), .20, 3.0, (0, 5.2, 0), (.7, 3.6, .7), 0, .7, (.90, 1.04, .80), ROUND, leaves=84, size=.38, solid=.2, more=more)
+    return tree("tree_poplar", 31, (156, 128, 98), .20, 3.0, (0, 5.2, 0), (.7, 3.6, .7), 0, .7, (.86, .94, .84), ROUND, leaves=84, size=.38, solid=.2, more=more)
+
+
+def tree_maple():
+    """Rust red all year round, a rare spot of warmth among the greens."""
+    return tree("tree_maple", 9, (140, 100, 76), .26, 2.9, (0, 4.1, 0), (2.35, 1.95, 2.3), 11, 1.10, (.92, .92, .92), leaves=70, size=.44, solid=.26,
+                boughs=((.60, (1.3, 3.5, .4), .55), (.70, (-1.2, 3.6, .5), .5), (.78, (.2, 3.9, -1.2), .5)))
+
+
+def tree_aspen():
+    """A slim golden tree."""
+    return tree("tree_aspen", 14, (240, 230, 210), .14, 3.8, (0, 4.2, 0), (1.35, 2.2, 1.3), 8, .82, (.96, .96, .90), ROUND, leaves=70, size=.36, solid=.14, lean=(-.15, .08),
+                boughs=((.55, (-.7, 3.1, .2), .5), (.70, (.6, 3.5, .3), .5)))
+
+
+HUES = {"tree_oak": -.22, "tree_birch": .10, "tree_pine": -.70, "tree_willow": -.45, "tree_poplar": -.40, "tree_maple": .95, "tree_aspen": .52,
+        "wood_oak": -.30, "wood_birch": .08, "wood_pine": -.75, "wood_gold": .60, "bush_round": -.30, "bush_tall": -.45, "hedge": -.22}
 
 
 def bush(name, colour, spots, size, seed, sheet=ROUND, leaves=40, blossom=None, solid=None):
@@ -290,7 +306,7 @@ def hedge():
             ring = [at((s + 1) / 2, v) for v in np.linspace(0, 1, 13)]
             pts = [np.array([s * w / 2, .5, 0])] + ring
             k = len(part.p)
-            part.add(pts, [(s, .1, 0)] * 14, [(q_[2] / 1.2, q_[1] / 1.2) for q_ in pts], [[0, i + 1, i + 2][::-s] for i in range(12)], "foliage")
+            part.add(pts, [(s, .1, 0)] * 14, [(q_[2] / 1.2, q_[1] / 1.2) for q_ in pts], [[0, i + 1, i + 2][::-s] for i in range(12)] + [[0, 13, 1][::-s]], "foliage")
             part.c[k] = np.array([shine((.84, 1.0, .84), y / h) for y in part.p[k][:, 1]])
     for i in range(210):
         u, v = q.random(), .04 + .92 * (i + .5) / 210
@@ -370,6 +386,7 @@ def lighten(m):
             for i, (f, mat) in enumerate(zip(p.f, p.m)):
                 if mat == "bark":
                     p.m[i] = "foliage"; done |= set(f)
+            p.keep |= done
             if done:
                 c = np.concatenate(p.c); c[sorted(done)] *= k; p.c = [np.clip(c, 0, 1)]
         elif {"leaves", "plants", "plain", "gloss"} & set(p.m) and "foliage" in p.m:
@@ -390,26 +407,38 @@ def trim(p):
     p.f, p.count = [[at[i] for i in f] for f in p.f], len(used)
 
 
-def wood(name, make):
-    """The far version of a tree as a model of its own, for the hills, drawn many at once."""
-    src = make()
-    m = Model(name)
-    old = src.parts[src.name + "_far"]
+def wood(name, colour, trunk_colour, seed, pines=False):
+    """A clump of plain trees for the hills, seen only from afar and drawn many at once."""
+    m, q = Model(name), np.random.default_rng(seed)
     p = m.part(name + "_mesh", shade=False)
-    for k in ("p", "n", "uv", "c", "f", "m", "count"):
-        setattr(p, k, getattr(old, k))
+    for i in range(5):
+        a, d = i * 2.4 + q.random() * .6, 3.4 * math.sqrt(i + .15)
+        x, z, s = d * math.cos(a), d * math.sin(a), .80 + .45 * q.random()
+        p.tube([(x, -.8, z), (x, 2.6 * s, z)], .24 * s, "bark", trunk_colour, n=4, ends=False)
+        if pines:
+            for y, r, h in ((1.3, 2.1, 3.6), (3.6, 1.5, 4.2)):
+                k = len(p.p)
+                p.lathe([(r * s, y * s), (0, (y + h) * s)], "foliage", None, at=(x, 0, z), n=7)
+                p.c[k] = np.array([shine(colour, (v - 1) / (7.5 * s)) for v in p.p[k][:, 1]])
+            continue
+        for dx, y, r in ((0, 4.5, 2.5), (1.2 * math.cos(a * 3), 3.7, 1.9)):
+            k = len(p.p)
+            p.ball((x + dx * s, y * s, z + (.9 if dx else 0) * s), (r * s, r * .86 * s, r * s), "foliage", None, 7, 4, uv_turn=q.random())
+            p.c[k] = np.array([shine(colour, (v - 1.6 * s) / (5.2 * s)) for v in p.p[k][:, 1]])
     m.note(instanced=True)
     return m
 
 
-WOODS = {"wood_oak": lambda: wood("wood_oak", tree_oak), "wood_pine": lambda: wood("wood_pine", tree_pine), "wood_birch": lambda: wood("wood_birch", tree_birch)}
-TREES = {"tree_oak": tree_oak, "tree_birch": tree_birch, "tree_pine": tree_pine, "tree_willow": tree_willow, "tree_apple": tree_apple, "tree_poplar": tree_poplar}
+WOODS = {"wood_oak": lambda: wood("wood_oak", (.80, .88, .84), (150, 104, 74), 2), "wood_pine": lambda: wood("wood_pine", (.62, .78, .86), (152, 100, 72), 3, True),
+         "wood_birch": lambda: wood("wood_birch", (.98, .96, .76), (222, 206, 184), 4), "wood_gold": lambda: wood("wood_gold", (.92, .92, .90), (150, 104, 74), 5)}
+TREES = {"tree_oak": tree_oak, "tree_birch": tree_birch, "tree_pine": tree_pine, "tree_willow": tree_willow, "tree_apple": tree_apple, "tree_poplar": tree_poplar, "tree_maple": tree_maple, "tree_aspen": tree_aspen}
 NAMES = [*TREES, *WOODS, *BUSHES, "hedge", *TUFTS]
 
 
 def build(name):
     m = {**TREES, **WOODS}[name]() if name in TREES or name in WOODS else BUSHES[name]() if name in BUSHES else hedge() if name == "hedge" else tuft(name, *TUFTS[name])
     lighten(m)
+    m.hue = HUES.get(name, 0.0)
     m.folder = "green"
     m.light = dict(near=.6, far=2, rays=24, strength=.6, room=0, ground=True)
     return m

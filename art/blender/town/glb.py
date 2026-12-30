@@ -173,7 +173,10 @@ def write(model, folder="", colour_floor=0.012):
             if {"sheet", "trail"} & set(names):
                 me.uv_layers.new(name="Layer").data.foreach_set("uv", (layer * (1, -1) + (0, 1))[vi].astype(np.float32).ravel())     # glTF turns v over
             attr = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
-            attr.data.foreach_set("color", np.concatenate([C, np.ones((len(C), 1))], 1).astype(np.float32).ravel())
+            hue, own = getattr(model, "hue", 0.0), np.ones((len(C), 1))          # see turn_hue in leaf.gdshader
+            if hue:
+                own[sorted({i for f, m in zip(part.f, part.m) if m in ("foliage", "leaves") for i in f} - part.keep)] = 1 + hue / 2 if hue < 0 else .5 - hue / 2
+            attr.data.foreach_set("color", np.concatenate([C, own], 1).astype(np.float32).ravel())
             me.normals_split_custom_set((N[vi] @ AXES.T).tolist())
             me.validate(); me.update()
             ob = bpy.data.objects.new(part.name, me)

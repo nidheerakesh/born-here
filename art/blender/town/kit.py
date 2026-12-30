@@ -62,7 +62,7 @@ class Part:
     def __init__(self, name, pivot=(0, 0, 0), parent=None, shade=True):
         self.name, self.pivot, self.parent, self.shade = name, np.asarray(pivot, float), parent, shade
         self.p, self.n, self.uv, self.c, self.f, self.m = [], [], [], [], [], []
-        self.count, self.fade = 0, []          # fade: how solid the edge of a path is, see places.path_patch
+        self.count, self.fade, self.keep = 0, [], set()          # fade: how solid the edge of a path is, see places.path_patch
         self.rng = np.random.default_rng(sum(ord(ch) * (i + 7) for i, ch in enumerate(name)))
         self.stack = [(np.eye(3), np.zeros(3))]
 

@@ -523,10 +523,10 @@ def shoes(p, at, colour, yaw=0.0, size=.26):
 def bottle(p, at, r=.034, h=.24, colour=None, mat="jar", neck=.35, fill=None, cap=(60, 56, 52)):
     p.push(at)
     q = h * (1 - neck)
-    p.lathe([(0, 0), (r - .003, 0), (r, .005), (r, q), (r * .55, q + h * neck * .45), (r * .36, q + h * neck * .55), (r * .36, h)], mat, colour, n=10, crease=60)
+    p.lathe([(0, 0), (r - .003, 0), (r, .005), (r, q), (r * .55, q + h * neck * .45), (r * .36, q + h * neck * .55), (r * .36, h)], mat, colour, n=8, crease=60)
     if fill:
         p.lathe([(0, .004), (r - .004, .004), (r - .004, q * .8), (0, q * .8)], "gloss", fill, n=8)
-    p.lathe([(r * .42, h - .018), (r * .42, h + .006), (0, h + .007)], "plain", cap, n=8)
+    p.lathe([(r * .42, h - .018), (r * .42, h + .006), (0, h + .007)], "plain", cap, n=6)
     p.pop()
 
 

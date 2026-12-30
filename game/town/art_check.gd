@@ -10,6 +10,13 @@ const DIR: String = "res://art/export/town/"
 const NORMAL: Dictionary = {shadow_bands = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, shadow_to = 60.0, corner_shade = true}
 const LOW: Dictionary = {shadow_bands = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, shadow_to = 30.0, corner_shade = false}
 
+## Light haze: far hills turn paler and bluer. Colour by time of day, and how thick it is.
+const HAZE: Dictionary = {day = Color(0.66, 0.80, 0.94), morning = Color(0.92, 0.84, 0.80), noon = Color(0.64, 0.80, 0.95), dusk = Color(0.80, 0.52, 0.50), night = Color(0.05, 0.08, 0.17)}
+const HAZE_DENSITY: float = 0.0017
+
+## How strongly the clouds in tex/clouds.png show, by time of day. They are added to the sky's own colour.
+const CLOUDS: Dictionary = {day = Color(0.66, 0.50, 0.20), morning = Color(0.60, 0.40, 0.20), noon = Color(0.70, 0.50, 0.18), dusk = Color(0.55, 0.26, 0.12), night = Color(0.030, 0.036, 0.055), rain = Color(0.10, 0.10, 0.10)}
+
 ## Where the cost is measured (option cost=1): from, to and width of view.
 const COST_VIEWS: Dictionary = {
 	"home, near": "-31.6,2.2,-1.2>-36,1.6,-12>58",
@@ -267,6 +274,13 @@ func _sky(time: String, low: bool) -> void:
 			ambient = 0.82
 	sky.ground_bottom_color = Color(0.22, 0.21, 0.17)
 	sky.sun_angle_max = 3.0
+	sky.sky_cover = load(DIR + "tex/clouds.png") as Texture2D
+	sky.sky_cover_modulate = CLOUDS.get(time, CLOUDS.day)
+	if HAZE.has(time):
+		env.fog_enabled = true
+		env.fog_density = HAZE_DENSITY
+		env.fog_light_color = HAZE[time]
+		env.fog_sky_affect = 0.0
 	env.sky = Sky.new()
 	env.sky.sky_material = sky
 	env.background_mode = Environment.BG_SKY

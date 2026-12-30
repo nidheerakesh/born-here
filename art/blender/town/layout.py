@@ -87,9 +87,9 @@ def write():
         put(f"headstone_{k}", 44 + x, -26 + z, (i * 7) % 5 - 2)
     put("grave_mound", 44 + 2.2, -26 - 1.2)
     # trees by hand where they matter
-    trees = [("tree_oak", -28.5, 38.6, 1.12), ("tree_willow", -73.2, 7.6, 1.0), ("tree_willow", -70.5, -9.2, .85), ("tree_birch", -56.5, -13.8, 1), ("tree_birch", -58.8, -15.2, .85), ("tree_apple", -33.4, -21.4, 1), ("tree_apple", -13.2, -21.2, .95), ("tree_apple", 1.6, -21.4, 1.05),
-             ("tree_apple", -27.6, 21.2, 1), ("tree_oak", -47.4, -9.6, 1), ("tree_birch", -21.8, -20.4, 1), ("tree_birch", 13.6, -8.4, 1), ("tree_birch", 15.8, -12.0, .9), ("tree_pine", 14.6, -19.4, .95), ("tree_oak", 28.6, 28.8, 1.1), ("tree_oak", 36, -8.8, .92), ("tree_birch", -4.0, 13.4, .95),
-             ("tree_pine", 53.6, -30.8, 1.05), ("tree_pine", 50.6, -34.6, .9), ("tree_birch", 35.0, -34.0, 1), ("tree_oak", 42.5, 19.5, .95), ("tree_poplar", 47.6, 18.2, 1), ("tree_poplar", 47.8, 22.8, .95), ("tree_poplar", 47.4, 27.6, 1.05), ("tree_birch", -9.6, 23.6, 1), ("tree_oak", -44, 15.5, 1.05), ("tree_pine", -46.8, 21.5, 1), ("tree_birch", -41.6, 25, .9)]
+    trees = [("tree_oak", -28.5, 38.6, 1.12), ("tree_willow", -73.2, 7.6, 1.0), ("tree_willow", -70.5, -9.2, .85), ("tree_birch", -56.5, -13.8, 1), ("tree_aspen", -58.8, -15.2, .95), ("tree_apple", -33.4, -21.4, 1), ("tree_apple", -13.2, -21.2, .95), ("tree_apple", 1.6, -21.4, 1.05),
+             ("tree_apple", -27.6, 21.2, 1), ("tree_oak", -47.4, -9.6, 1), ("tree_birch", -21.8, -20.4, 1), ("tree_birch", 13.6, -8.4, 1), ("tree_aspen", 15.8, -12.0, .9), ("tree_pine", 14.6, -19.4, .95), ("tree_oak", 28.6, 28.8, 1.1), ("tree_oak", 36, -8.8, .92), ("tree_birch", -4.0, 13.4, .95),
+             ("tree_pine", 53.6, -30.8, 1.05), ("tree_pine", 50.6, -34.6, .9), ("tree_maple", 35.0, -34.0, 1), ("tree_oak", 42.5, 19.5, .95), ("tree_poplar", 47.6, 18.2, 1), ("tree_poplar", 47.8, 22.8, .95), ("tree_poplar", 47.4, 27.6, 1.05), ("tree_maple", -8.6, 25.6, .95), ("tree_oak", -44, 15.5, 1.05), ("tree_pine", -46.8, 21.5, 1), ("tree_birch", -41.6, 25, .9)]
     for n, x, z, s in trees:
         put(n, x, z, (x * 53 + z * 29) % 360, s, G)
     # and a belt of them round the edge of town
@@ -103,7 +103,7 @@ def write():
         if abs(x + 4) < 82 and abs(z - 3) < 46 or inside(x, z, 4) or min(math.dist((x, z), s) for s in spots) < 6 or _soft((x * .06, 5, z * .06)) < -.1:
             continue
         spots.append((x, z))
-        put(kinds[int(q.random() * 6)], x, z, q.random() * 360, .85 + .4 * q.random(), G)
+        put(kinds[int(q.random() * 6)] if q.random() > .09 else ("tree_maple", "tree_aspen")[len(spots) % 2], x, z, q.random() * 360, .85 + .4 * q.random(), G)
     # grass and flowers, drawn many at once
     I = {}
     solid = [(t[1], t[2]) for t in trees]
@@ -127,13 +127,19 @@ def write():
         I.setdefault(kind, []).append([round(x, 2), G, round(z, 2), round(q.random() * 360), round(.7 + .6 * q.random(), 2)])
         count += 1
     # woods on the hills
-    for _ in range(900):
-        a, r = q.random() * 2 * math.pi, .4 + 5.4 * q.random() ** .8
-        if _soft((math.cos(a) * 4 + r, 3, math.sin(a) * 4 + r * .6)) < .12:
-            continue
+    def clump(a, r, kind, s):
         x, y, z = hill(a, r)
-        kind = ("wood_oak", "wood_oak", "wood_pine", "wood_birch")[int((_soft((x * .03, 9, z * .03)) + 1) * 2 + q.random()) % 4]
-        I.setdefault(kind, []).append([round(x, 1), round(y - .3, 2), round(z, 1), round(q.random() * 360), round(1.0 + .7 * q.random(), 2)])
+        I.setdefault(kind, []).append([round(x, 1), round(y - .3, 2), round(z, 1), round(q.random() * 360), round(s, 2)])
+    for g in range(19):                     # close woods on the hilltops, one kind each with a few strangers
+        a0, r0 = (g + .6 * q.random()) / 19 * 2 * math.pi, 4.3 + 1.0 * q.random()
+        kind = ("wood_oak", "wood_pine", "wood_oak", "wood_birch", "wood_pine")[g % 5]
+        for i in range(4 + int(4 * q.random())):
+            odd = q.random()
+            clump(a0 + (q.random() - .5) * .16, min(r0 + (q.random() - .5) * .8, 5.7), "wood_gold" if odd < .08 else "wood_pine" if odd < .16 else kind, 1.0 + .5 * q.random())
+    for _ in range(150):                    # and thin ones on the slopes
+        a, r = q.random() * 2 * math.pi, .5 + 3.2 * q.random()
+        if _soft((math.cos(a) * 4 + r, 3, math.sin(a) * 4 + r * .6)) > .22:
+            clump(a, r, ("wood_oak", "wood_birch", "wood_pine", "wood_oak")[int(q.random() * 4)], .85 + .35 * q.random())
     # long grass where nobody mows: along the farm fence, round the pond, against the cemetery wall
     for bx, bz, w, d in ((64, 0, 15.1, 15.0), (44, -26, 8.2, 7.2)):
         for i in range(260):
