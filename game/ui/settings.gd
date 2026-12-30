@@ -1,6 +1,8 @@
 class_name Settings extends RefCounted
 ## What the person at the computer has chosen. Kept in user://settings.json.
 
+## RenderingDevice.DEVICE_TYPE_DISCRETE_GPU, by number because the browser build does not know that class.
+const OWN_CHIP: int = 2
 const FILE: String = "user://settings.json"
 
 static var values: Dictionary = {}
@@ -17,10 +19,10 @@ static func read() -> void:
 
 
 ## Low for graphics inside the processor, or none at all. A graphics chip of its own gets Medium.
-static func level_for(chip: RenderingDevice.DeviceType) -> String:
+static func level_for(chip: int) -> String:
 	if OS.has_feature("web"):
 		return "low"
-	return "medium" if chip == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU else "low"
+	return "medium" if chip == OWN_CHIP else "low"
 
 
 static func keep() -> void:

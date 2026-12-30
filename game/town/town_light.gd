@@ -68,6 +68,23 @@ static func is_plain() -> bool:
 	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 
+## Kept here so that the changed ones stay in use.
+static var _fitted: Array[Shader] = []
+
+
+## The plain renderer mixes colours as the screen shows them, so the painted colours, which are kept as
+## amounts of light, have to be turned round first. Otherwise every wall and roof comes out too dark and strong.
+static func fit_colours() -> void:
+	if not is_plain():
+		return
+	for f: String in ResourceLoader.list_directory(Town.DIR + "mat"):
+		if f.ends_with(".gdshader"):
+			var s: Shader = load(Town.DIR + "mat/" + f)
+			if not s.code.contains("OUTPUT_IS_SRGB") and s not in _fitted:
+				_fitted.append(s)
+				s.code = s.code.replace("COLOR.rgb", "pow(COLOR.rgb, vec3(0.4545))")
+
+
 func level(l: Dictionary) -> void:
 	sun.directional_shadow_max_distance = float(l.shadow_m)
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(l.shadow_bands) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS

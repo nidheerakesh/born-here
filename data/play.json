@@ -14,8 +14,9 @@
  "light_every_s": 0.5,
  "sky_every_s": 5.0,
  "lamps": {"street": [18.2, 6.4], "street_energy": 7.0, "windows_below": 0.5, "room_below": 0.6, "open_lit": ["clinic", "tea_stall"]},
- "light": {"full": {"sun": 1.0, "fill": 1.0, "room": 1.0, "lamps": 1.0}, "plain": {"sun": 0.8, "fill": 0.95, "room": 1.35, "lamps": 0.9}},
+ "light": {"full": {"sun": 1.0, "fill": 1.0, "room": 1.0, "lamps": 1.0}, "plain": {"sun": 0.65, "fill": 0.9, "room": 1.1, "lamps": 0.85}},
  "haze_density": 0.0017,
+ "first_wake_s": 2.5,
  "serving_g": 350,
  "levels": {
   "low": {"name": "Low", "scale": 0.7, "shadow_m": 30, "shadow_bands": 2, "shadow_size": 2048, "ssao": false, "msaa": 0, "fxaa": true, "view_m": 170, "lod": 2.0, "tufts": 0.4, "tuft_m": 20, "lamp_m": 16, "sky": 64, "room_reflections": false},

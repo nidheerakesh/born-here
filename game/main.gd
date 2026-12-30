@@ -16,6 +16,8 @@ var built: bool = false
 var _backdrop: Camera3D = Camera3D.new()
 var _turned: float = 0.0
 var _keep_in: float = 0.0
+## Seconds of the first morning still spent in bed. Below 0 when it is over.
+var _wake_in: float = -1.0
 
 
 func _ready() -> void:
@@ -117,6 +119,7 @@ func _first_morning() -> void:
 			break
 		World.sim.step(0.1)
 	World.ask(&"sleep", {"object": bed})
+	_wake_in = float(Data.dict("play").first_wake_s)
 
 
 ## Writes the life down. The simulation is the same as if it had never stopped.
@@ -171,6 +174,11 @@ func _process(delta: float) -> void:
 func _mind_speed(delta: float) -> void:
 	var s: Dictionary = Data.dict("play").speed
 	var want: float = 1.0
+	if _wake_in >= 0.0:  # the very first waking, with the eyes only just open
+		_wake_in -= delta
+		if _wake_in < 0.0 and World.me().activity.get("verb", "") == "sleep":
+			World.ask(&"sleep", {"wake": true})
+		return
 	match World.me().activity.get("verb", ""):
 		"sleep": want = float(s.asleep)
 		"nursed": want = float(s.nursed)

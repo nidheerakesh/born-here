@@ -18,6 +18,7 @@ var fixtures: TownFixtures
 ## Puts the town up a piece at a time, so that the screen never stands still. Await it.
 func build(looks: Dictionary = {}) -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED  # nobody moves in a half-built town
+	TownLight.fit_colours()
 	var book: Dictionary = models()
 	for id: String in World.sim.map.places:
 		if book.has(id):
