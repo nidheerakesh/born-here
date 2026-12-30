@@ -443,6 +443,34 @@ func stir(vessel: int, metres: float, delta: float) -> bool:
 	return true
 
 
+## The spoon takes some of everything under it, or tips out what it has into the vessel under it. What is in the
+## spoon still counts as the vessel's until it is tipped out somewhere else.
+func scoop(t: Dictionary) -> bool:
+	var into: int = t.get("item", 0) if t.get("on", "") in ["piece", "vessel"] else 0
+	if held.get("kind", "") != "spoon" or not food.has(into):
+		return false
+	if not held.has("scoop"):
+		var v: Dictionary = sim.item(into).state.get("vessel", {})
+		if v.is_empty() or KitchenRules.mass(v) < 1.0:
+			return false
+		held["scoop"] = {"vessel": into, "grams": minf(float(_k.hand.spoon_g), KitchenRules.mass(v)), "colour": food[into].mix.colour}
+		did.emit("scoop", {"vessel": into})
+		return true
+	var from: int = held.scoop.vessel
+	var grams: float = held.scoop.grams
+	held.erase("scoop")
+	if from == into or not food.has(from):
+		return true
+	var mass: float = KitchenRules.mass(sim.item(from).state.vessel)
+	food[into].arrive = t.get("local", Vector3.INF)
+	var r: Dictionary = ask(&"cook", {"op": "pour", "vessel": from, "into": into, "share": minf(grams / maxf(mass, 0.001), 1.0)})
+	_sync_food(sim.item(into))
+	_sync_food(sim.item(from))
+	if r.ok:
+		did.emit("drop", {"vessel": into, "kind": "food", "grams": grams, "local": t.get("local", Vector3.INF)})
+	return r.ok
+
+
 ## The knife comes down on a piece: its lot is cut once.
 func chop(t: Dictionary, along_blade: Vector3 = Vector3.FORWARD) -> bool:
 	if t.get("on", "") != "piece":

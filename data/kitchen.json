@@ -33,7 +33,7 @@
 "bed": {"bulk": {"rice": 1.25, "lentils": 1.25, "flour": 1.7, "sugar": 1.2, "salt": 1.0}, "gaps": 0.32, "dome_m": 0.006, "from_g": 12.0},
 "pool": {"thin_m": 0.0022, "oil_m": 0.0011},
 
-"hand": {"handful_g": 25.0, "lift_m": 0.085, "vessel_lift_m": 0.115, "pour_lift_m": 0.15, "follow": 16.0, "path_stir_m": 0.34, "stir_every_s": 0.3, "tilt_deg_s": 75.0, "wheel_deg": 9.0, "most_tilt": 118.0, "turn_deg": 22.0, "ask_every_s": 0.16, "chop_s": 0.42, "one_by_one_ml": 8.0, "slide_s": 0.2},
+"hand": {"handful_g": 25.0, "spoon_g": 60.0, "lift_m": 0.085, "vessel_lift_m": 0.115, "pour_lift_m": 0.15, "follow": 16.0, "path_stir_m": 0.34, "stir_every_s": 0.3, "tilt_deg_s": 75.0, "wheel_deg": 9.0, "most_tilt": 118.0, "turn_deg": 22.0, "ask_every_s": 0.16, "chop_s": 0.42, "one_by_one_ml": 8.0, "slide_s": 0.2},
 "pour": {"from_deg": 26.0, "full_deg": 80.0, "vessel_ml_s": 260.0, "g_s": {"rice": 55, "lentils": 55, "flour": 45, "sugar": 14, "salt": 2.5, "chilli": 2.0, "turmeric": 1.5, "coriander": 3.0, "tea": 3.0, "oil": 22, "milk": 90}, "else_g_s": 20},
 "tap": {"ml_s": 130.0},
 "sip": {"ml_s": 90.0, "low_edge": 0.9},

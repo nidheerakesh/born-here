@@ -21,6 +21,8 @@ class Piece extends RefCounted:
 	var hyd: float
 	## Any number 0 to 1, for its looks.
 	var q: float
+	## Its own spot on a round of size 1, spread evenly, for small things.
+	var disc: Vector2
 	## Place in the vessel, in metres from the bottom of the model.
 	var at: Vector3
 	var turn: Quaternion = Quaternion.IDENTITY
@@ -196,6 +198,7 @@ func _one(l: Dictionary, form: String) -> Piece:
 	p.g = l.g
 	_next_q += 1
 	p.q = fposmod(float(l.s) * 0.000137 + _next_q * 0.6180339, 1.0)
+	p.disc = Vector2.from_angle(fposmod(_next_q * 0.5698403, 1.0) * TAU) * sqrt(fposmod(_next_q * 0.7548777, 1.0))
 	return p
 
 
@@ -303,6 +306,12 @@ func _mixture(v: Dictionary, dough: int) -> Dictionary:
 	var over: float = wet - m.bed_ml * float(_k.bed.gaps)
 	m.level = shape.level(m.bed_ml + over + solid_ml * 0.8) if wet > 25.0 and over > 0.0 else 0.0
 	_colour(v, m)
+	# Soft grains in what water is left are one thick surface with grains just under it.
+	if bed_h > 0.0 and m.bed_cook > 0.5 and v.water > 25.0:
+		m.level = maxf(m.level, bed_h + 0.0012)
+		m.bed = m.level - 0.0010
+		m.thick = maxf(m.thick, clampf(0.35 + float(m.bed_mush), 0.0, 1.0))
+		m.alpha = maxf(m.alpha, 0.45)
 	return m
 
 
