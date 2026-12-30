@@ -5,8 +5,9 @@ class_name Words extends RefCounted
 const TITLE: String = "Born Here"
 const START: Dictionary = {"new": "New life", "go_on": "Go on", "settings": "Settings", "leave": "Leave"}
 const NO_LIFE: String = "No life has been kept yet"
+const BUILDING: String = "The town, %d%%"
 const MAKE: Dictionary = {"title": "Who are you?", "name": "Name", "sex": "Sex", "f": "Woman", "m": "Man", "face": "Face", "tone": "Skin", "hair": "Hair", "hair_colour": "Hair colour", "eyes": "Eyes", "build": "Build", "outfit": "Clothes", "begin": "Be born", "back": "Back", "no_name": "The name is empty"}
-const PAUSE: Dictionary = {"title": "Paused", "go_on": "Go on", "settings": "Settings", "leave": "Leave", "keys": "Keys", "saved": "Kept %s"}
+const PAUSE: Dictionary = {"title": "Paused", "go_on": "Go on", "settings": "Settings", "leave": "Start screen", "keys": "Keys", "saved": "Kept %s"}
 const SETTINGS: Dictionary = {"title": "Settings", "level": "Graphics", "chip": "Graphics chip: %s", "mouse": "Mouse speed", "invert": "Turn up and down round", "full_screen": "Full screen", "keys_shown": "Keys beside prompts", "back": "Back", "keys": "Keys", "pad": "Gamepad", "yes": "Yes", "no": "No"}
 const BODY: Dictionary = {"hunger": "Food", "thirst": "Water", "energy": "Energy", "temp_c": "Warmth", "hygiene": "Clean", "health": "Health"}
 const TALK: Dictionary = {"to": "To %s", "all": "To everyone near", "empty": "Nothing said"}

@@ -21,6 +21,12 @@ func _all() -> void:
 	main = (load("res://game/main.tscn") as PackedScene).instantiate()
 	main.set("save_file", "user://test_life.dat")
 	get_tree().root.add_child(main)
+	var longest: int = 0
+	while not main.get("built"):
+		var from: int = Time.get_ticks_msec()
+		await get_tree().process_frame
+		longest = maxi(longest, Time.get_ticks_msec() - from)
+	say(longest < 1500, "the town goes up in steps; the longest took %d ms" % longest)
 	await frames(3)
 	await _screens()
 	main.call("new_life", "Ada", "f", {}, 1)

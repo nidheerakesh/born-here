@@ -31,7 +31,7 @@ func _ready() -> void:
 
 func _run(main: Node3D, seconds: float) -> void:
 	await get_tree().process_frame
-	main.call("shot", {"level": Settings.get_value("level")})
+	await main.call("shot", {"level": Settings.get_value("level")})
 	var view: Viewport = get_viewport()
 	RenderingServer.viewport_set_measure_render_time(view.get_viewport_rid(), true)
 	print("\nBorn Here, frame rate")

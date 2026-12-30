@@ -22,19 +22,38 @@ func _ready() -> void:
 	space.custom_minimum_size.y = 18
 	v.add_child(space)
 	var first: Button = null
-	for row: Array in [["new", screens.show_make], ["go_on", _go_on], ["settings", _settings], ["leave", screens.main.leave]]:
+	var rows: Array[Array] = [["new", screens.show_make], ["go_on", _go_on], ["settings", _settings]]
+	if not OS.has_feature("web"):
+		rows.append(["leave", screens.main.leave])
+	for row: Array in rows:
 		var b: Button = Button.new()
 		b.text = Words.START[row[0]]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(320, 56)
 		b.pressed.connect(row[1])
 		v.add_child(b)
+		if row[0] in ["new", "go_on"]:
+			b.disabled = not screens.main.built
 		if row[0] == ("go_on" if screens.main.has_life() else "new"):
 			Look.red(b)
 			first = b
 	v.add_child(_no)
 	_no.visible = false
+	if not screens.main.built:
+		var back: ColorRect = ColorRect.new()
+		back.color = Look.CARD
+		add_child(back)
+		move_child(back, 0)
+		back.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		_no.visible = true
+		return
 	Look.focus(first)
+
+
+## While the town is being put up.
+func _process(_delta: float) -> void:
+	if not screens.main.built:
+		_no.text = Words.BUILDING % int(screens.main.town.done * 100.0)
 
 
 func _go_on() -> void:

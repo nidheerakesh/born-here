@@ -4,6 +4,8 @@ class_name Town extends Node3D
 
 const DIR: String = "res://art/export/town/"
 
+## How much of it stands, 0 to 1.
+var done: float = 0.0
 var buildings: Dictionary[String, Node3D] = {}
 var light: TownLight
 var scatter: TownScatter
@@ -13,8 +15,9 @@ var people: TownPeople
 var fixtures: TownFixtures
 
 
-## looks: {person id: a look as written in game/people}. A person left out gets their own.
+## Puts the town up a piece at a time, so that the screen never stands still. Await it.
 func build(looks: Dictionary = {}) -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED  # nobody moves in a half-built town
 	var book: Dictionary = models()
 	for id: String in World.sim.map.places:
 		if book.has(id):
@@ -22,7 +25,9 @@ func build(looks: Dictionary = {}) -> void:
 			for part: String in book[id].get("goods", []):  # painted food; the real things are drawn instead
 				for n: Node in buildings[id].find_children(part + "*", "Node3D", true, false):
 					(n as Node3D).visible = false
+			await _breathe(0.4 / World.sim.map.places.size())
 	buildings["ground"] = place("ground", Vector3.ZERO)
+	await _breathe(0.05)
 	scatter = TownScatter.new()
 	light = TownLight.new()
 	doors = TownDoors.new()
@@ -32,13 +37,25 @@ func build(looks: Dictionary = {}) -> void:
 	for part: Node in [scatter, light, doors, fixtures, things, people]:
 		part.name = (part.get_script() as GDScript).get_global_name()
 		add_child(part)
-	scatter.build()
+	var plan: Dictionary = scatter.plan()
+	for n: String in plan:
+		scatter.plant(n, plan[n])
+		await _breathe(0.35 / plan.size())
 	doors.build(self)
 	fixtures.build(self)
+	await _breathe(0.05)
 	things.build(self)
+	await _breathe(0.05)
 	people.build(self, looks)
 	light.build(self)
 	level(Settings.level())
+	process_mode = Node.PROCESS_MODE_INHERIT
+	done = 1.0
+
+
+func _breathe(part: float) -> void:
+	done += part
+	await get_tree().process_frame
 
 
 ## Shows another life in the same streets: World.sim is a new one.

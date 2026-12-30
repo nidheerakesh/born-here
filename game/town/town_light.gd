@@ -18,10 +18,13 @@ var _dark: StandardMaterial3D = StandardMaterial3D.new()
 var _glow: StandardMaterial3D = StandardMaterial3D.new()
 var _street_on: int = -1
 var _reflect: float = 1.0
+## What the light is multiplied by. The browser's renderer adds light up in another way and comes out brighter.
+var _mild: Dictionary = {}
 
 
 func build(town: Town) -> void:
 	_town = town
+	_mild = Data.dict("play").light["plain" if is_plain() else "full"]
 	_dark.albedo_color = Color(0.86, 0.82, 0.74)
 	_dark.roughness = 0.4
 	_glow.albedo_color = Color(1.0, 0.72, 0.38, 0.75)
@@ -54,8 +57,15 @@ func build(town: Town) -> void:
 		var b: Node3D = town.buildings[id]
 		for p: ReflectionProbe in b.find_children("RoomProbe", "ReflectionProbe", true, false):
 			_probes[p] = p.ambient_color_energy
+		for o: OmniLight3D in b.find_children("*", "OmniLight3D", true, false):
+			o.light_energy *= float(_mild.lamps)
 		_rooms[id] = {"lights": b.find_children("*", "OmniLight3D", true, false), "bulbs": b.find_children("*_bulb", "MeshInstance3D", true, false), "glass": b.find_children("glass", "MeshInstance3D", true, false)}
 	update(true)
+
+
+## True for the simpler renderer that browsers and old graphics chips use.
+static func is_plain() -> bool:
+	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 
 func level(l: Dictionary) -> void:
@@ -93,13 +103,13 @@ func update(with_sky: bool = false) -> void:
 	day = now.day
 	sun.rotation_degrees = Vector3(now.pitch, now.yaw, 0)
 	sun.light_color = now.sun
-	sun.light_energy = now.energy
+	sun.light_energy = float(now.energy) * float(_mild.sun)
 	sun.visible = float(now.energy) > 0.01
-	env.ambient_light_energy = now.ambient
+	env.ambient_light_energy = float(now.ambient) * float(_mild.fill)
 	env.ambient_light_color = now.fill
 	env.fog_light_color = now.haze
 	for p: ReflectionProbe in _probes:
-		p.ambient_color_energy = _probes[p] * float(now.room)
+		p.ambient_color_energy = _probes[p] * float(now.room) * float(_mild.room)
 		p.intensity = _reflect * lerpf(0.15, 1.0, day)
 	if with_sky:
 		_next_sky = float(Data.dict("play").sky_every_s)
@@ -136,7 +146,7 @@ func _lamps(room: float) -> void:
 		_street_on = on
 		for o: OmniLight3D in _town.scatter.lamps:
 			o.visible = on == 1
-			o.light_energy = float(l.street_energy)
+			o.light_energy = float(l.street_energy) * float(_mild.lamps)
 		for g: Node3D in _town.scatter.glasses:
 			(g as GeometryInstance3D).material_override = null if on == 1 else _dark
 	var up: Dictionary = {}

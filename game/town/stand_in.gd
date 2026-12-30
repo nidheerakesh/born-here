@@ -301,7 +301,7 @@ func _wanted(run: float) -> Dictionary:
 
 func _face(delta: float) -> void:
 	_talk = maxf(_talk - delta, 0.0)
-	_mouth.scale = Vector3(1.0, 1.0 + (absf(sin(_clock * 13.0)) * 2.2 if _talk > 0.0 else 0.0), 1.0)
+	_mouth.scale = Vector3(1.2, 0.25 + (absf(sin(_clock * 13.0)) * 0.6 if _talk > 0.0 else 0.0), 0.4)
 	_blink -= delta
 	if _blink < -0.13:
 		_blink = randf_range(2.0, 6.0)

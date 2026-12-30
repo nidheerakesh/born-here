@@ -7,7 +7,7 @@ static var values: Dictionary = {}
 
 
 static func read() -> void:
-	values = {"level": "", "mouse": 1.0, "invert": false, "full_screen": true, "keys_shown": false}
+	values = {"level": "", "mouse": 1.0, "invert": false, "full_screen": not OS.has_feature("web"), "keys_shown": false}
 	if FileAccess.file_exists(FILE):
 		var got: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 		if got is Dictionary:
@@ -18,6 +18,8 @@ static func read() -> void:
 
 ## Low for graphics inside the processor, or none at all. A graphics chip of its own gets Medium.
 static func level_for(chip: RenderingDevice.DeviceType) -> String:
+	if OS.has_feature("web"):
+		return "low"
 	return "medium" if chip == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU else "low"
 
 
@@ -40,10 +42,11 @@ static func level() -> Dictionary:
 ## Everything about drawing that is not part of the town itself.
 static func apply(view: Viewport) -> void:
 	var l: Dictionary = level()
-	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if float(l.scale) < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
+	var plain: bool = TownLight.is_plain()  # it has neither the sharper scaling nor FXAA
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if float(l.scale) < 1.0 and not plain else Viewport.SCALING_3D_MODE_BILINEAR
 	view.scaling_3d_scale = float(l.scale)
-	view.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(int(l.msaa), 0, 2)]
-	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if l.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
+	view.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(maxi(int(l.msaa), 1 if plain else 0), 0, 2)]
+	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if l.fxaa and not plain else Viewport.SCREEN_SPACE_AA_DISABLED
 	view.mesh_lod_threshold = float(l.lod)
 	RenderingServer.directional_shadow_atlas_set_size(int(l.shadow_size), true)
 

@@ -10,17 +10,29 @@ const WOOD_M: float = 120.0
 var lamps: Array[OmniLight3D] = []
 var glasses: Array[Node3D] = []
 var _tufts: Array[MultiMeshInstance3D] = []
+## Models that are only grass and flowers.
+var _small: Dictionary = {}
 var _solid: StaticBody3D = StaticBody3D.new()
 
 
-func build() -> void:
+func _init() -> void:
 	_solid.name = "Solid"
 	add_child(_solid)
-	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Town.DIR + "scatter.json"))
-	for n: String in plan.models:
-		_model(n, plan.models[n])
-	for n: String in plan.get("instanced", {}):
-		_tuft(n, plan.instanced[n])
+
+
+## {model: its places}, everything to plant.
+func plan() -> Dictionary:
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Town.DIR + "scatter.json"))
+	for n: String in all.instanced:
+		_small[n] = true
+	return (all.models as Dictionary).merged(all.instanced)
+
+
+func plant(n: String, spots: Array) -> void:
+	if _small.has(n):
+		_tuft(n, spots)
+	else:
+		_model(n, spots)
 
 
 func level(l: Dictionary) -> void:

@@ -14,6 +14,7 @@
  "light_every_s": 0.5,
  "sky_every_s": 5.0,
  "lamps": {"street": [18.2, 6.4], "street_energy": 7.0, "windows_below": 0.5, "room_below": 0.6, "open_lit": ["clinic", "tea_stall"]},
+ "light": {"full": {"sun": 1.0, "fill": 1.0, "room": 1.0, "lamps": 1.0}, "plain": {"sun": 0.8, "fill": 0.95, "room": 1.35, "lamps": 0.9}},
  "haze_density": 0.0017,
  "serving_g": 350,
  "levels": {

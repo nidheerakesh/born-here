@@ -10,6 +10,8 @@ var screens: Screens = Screens.new()
 ## {person id: look}, kept with the save because the simulation knows no looks.
 var looks: Dictionary = {}
 var playing: bool = false
+## False while the town is still being put up behind the start screen.
+var built: bool = false
 
 var _backdrop: Camera3D = Camera3D.new()
 var _turned: float = 0.0
@@ -23,19 +25,24 @@ func _ready() -> void:
 	if not OS.get_cmdline_user_args().size() > 0:  # tools and tests keep their own window
 		Settings.apply_window()
 	Settings.apply(get_viewport())
+	World.paused = true
+	get_tree().auto_accept_quit = false
 	add_child(town)
-	town.build()
 	add_child(_backdrop)
 	add_child(screens)
 	screens.setup(self)
+	screens.show_start()
+	await town.build()
 	World.event.connect(_on_event)
-	get_tree().auto_accept_quit = false
+	built = true
 	to_start()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		leave()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and playing and OS.has_feature("web"):
+		keep()  # a browser tab can go without a word
 
 
 # --- From one part of the game to another ---
@@ -144,6 +151,8 @@ func change_level() -> void:
 # --- While it runs ---
 
 func _process(delta: float) -> void:
+	if not built:
+		return
 	if not playing:
 		_turned += delta * 0.03
 		var middle: Vector3 = Vector3(-14, 1.8, 2)
@@ -195,6 +204,8 @@ func _show_player(on: bool) -> void:
 
 ## Sets up a view for tools/shot.sh: view=start|make|play, at=x,z  look=x,y,z  hour=12  say=text  level=low
 func shot(o: Dictionary) -> void:
+	while not built:
+		await get_tree().process_frame
 	var view: String = o.get("view", "play")
 	if save_file == "user://life.dat":
 		save_file = "user://shot.dat"

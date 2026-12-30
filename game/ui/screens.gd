@@ -13,6 +13,8 @@ var _bill: PanelContainer
 var _bill_left: float = 0.0
 var _player: Player
 var _night: float = 0.0
+var _had_mouse: bool = false
+var _freed_at: int = -1000
 
 
 func setup(the_main: Node3D) -> void:
@@ -153,7 +155,30 @@ func _listen(on: bool) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
 
 
+## A browser gives the mouse only after a click, and takes it back on Esc without telling: then time stops.
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.is_pressed() and _wants_mouse() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _wants_mouse() -> bool:
+	return _player != null and page == null and _player.listening
+
+
+func mind_mouse() -> void:
+	if not _wants_mouse():
+		_had_mouse = false
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_had_mouse = true
+	elif _had_mouse:
+		_had_mouse = false
+		_freed_at = Time.get_ticks_msec()
+		show_pause()
+
+
 func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("pause") and Time.get_ticks_msec() - _freed_at < 400:
+		return  # the same press of Esc that freed the mouse
 	if e.is_action_pressed("frames"):
 		_frames.visible = not _frames.visible
 	elif e.is_action_pressed("pause") and main.playing:
@@ -200,6 +225,8 @@ func _drop_bill() -> void:
 
 
 func _process(delta: float) -> void:
+	if OS.has_feature("web"):
+		mind_mouse()
 	if _frames.visible:
 		_frames.text = "%d frames a second, %d draw calls, %s triangles" % [Engine.get_frames_per_second(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), String.num_int64(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))]
 		_frames.position.x = _root.size.x - _frames.size.x - 24.0
