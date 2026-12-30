@@ -423,6 +423,7 @@ def sack(p, m, fill, band, s=(.13, .17, .085)):
     mid = np.array([0, h * .80, 0])
     p.add([mid] + ring, [(0, 1, 0)] + [(q[0] * 3, 1, q[2] * 4) for q in ring], [FLESH(.5, .5)] + [FLESH(.5 + q[0] * 3, .5 + q[2] * 3) for q in ring], [[0, i + 1, (i + 1) % 22 + 1] for i in range(22)], "food", tint("plain", fill))
     p.grid(lambda u, v: np.array(fn(.02 + u * .46, .28 + v * .30)) * (1.012, 1, 1.03), 10, 1, "cloth", band, flip=True)
+    p.shut(0)
 
 
 def grains(p, r, y, colour, size, n, seed=1, spread=(1, 1)):

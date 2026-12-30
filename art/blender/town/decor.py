@@ -83,9 +83,9 @@ def crate(p, at, s, colour, yaw=0.0, slats=2):
             p.box((sz * (w / 2 - .007), h * (j + .5) / slats, 0), (.022, h / slats - .020, d - .03), "wood", colour, 0, vary=.07)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            p.box((sx * (w / 2 - .024), h / 2, sz * (d / 2 - .024)), (.040, h + .006, .040), "wood", colour, .010)
+            p.box((sx * (w / 2 - .024), h / 2, sz * (d / 2 - .024)), (.040, h + .006, .040), "wood", colour, 0)
     for i in range(4):
-        p.box((0, .008, -d / 2 + d * (i + .5) / 4), (w - .03, .010, d / 4 - .012), "wood", colour, .002, vary=.12)
+        p.box((0, .008, -d / 2 + d * (i + .5) / 4), (w - .03, .010, d / 4 - .012), "wood", colour, 0, vary=.12, skip=("-y", "-x", "+x"))
     p.pop()
 
 
@@ -132,7 +132,7 @@ def nightstand(m, p, at, colour=(196, 130, 82), s=(.36, .52, .34)):
 
 def basket(p, at, r=.17, h=.19, yaw=0.0, handle=False, colour=None):
     p.push(at, yaw=yaw)
-    p.lathe([(0, 0), (r * .74, 0), (r * .97, h * .52), (r, h - .008), (r * 1.03, h), (r * .95, h + .004), (r * .92, h - .01), (r * .89, h * .52), (r * .68, .014), (0, .014)], "weave", colour, n=18, crease=60)
+    p.lathe([(0, 0), (r * .74, 0), (r * .97, h * .52), (r, h - .008), (r * 1.03, h), (r * .95, h + .004), (r * .92, h - .01), (r * .89, h * .52), (r * .68, .014), (0, .014)], "weave", colour, n=12, crease=60)
     if handle:
         t = np.linspace(0, math.pi, 13)
         p.tube([(math.cos(q) * r * .96, h - .03 + math.sin(q) * r * 1.25, 0) for q in t], .009, "weave", colour, n=8)

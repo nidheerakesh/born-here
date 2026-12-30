@@ -8,7 +8,9 @@ import numpy as np
 from atlases import FOOD
 from decor import *
 from furniture import *
+from goods import on_shelf
 from kit import Model, cell, tint, turn
+from merge import indoors
 from shell import Wall, board, ceiling, far_shell, floor, gable_roof, gable_top, partition, weatherboards
 
 NAMES = ["house_1", "house_2", "house_3", "house_4"]
@@ -46,10 +48,11 @@ def build(name):
     pendant(m, "lamp_2", (-1.6 if not south else -1.7, H - .001, -2.0), .45, .14, s["lamp"])
     {"house_1": one, "house_2": two, "house_3": three, "house_4": four}[name](m, m.part("in_living"), out, za, zc)
     far = far_shell(m, [(w, s["out"][0], s["out"][1]) for w in ends], slopes)
-    chimney(out, far, s, name)
-    m.wobble(["shell", "glass", name + "_far"])
-    m.note(far_from=65.0, ends={**{k: 22.0 for k in ("in_", "stove", "tap", "bed", "chair", "table", "wardrobe", "counter", "shelf", "lamp")}, "in_walls": 34.0},
-           probe={"at": [0, 1.25, (za + zc) / 2], "size": [X1 - X0 - 2 * T + .1, H + .1, zc - za + .1]})
+    chimney(m.part("chimney"), far, s, name)
+    m.wobble(["shell", "chimney", "glass", name + "_far"])
+    indoors(m, 65.0, "table")
+    m.info["no_shadow"].append("chimney")
+    m.note(probe={"at": [0, 1.25, (za + zc) / 2], "size": [X1 - X0 - 2 * T + .1, H + .1, zc - za + .1]})
     return m
 
 
@@ -143,6 +146,7 @@ def porch(m, p, s, eave):
 
 
 def chimney(out, far, s, name):
+    """`out` is a part of its own without a shadow: the shadow made a dark square on the roof."""
     if name in ("house_1", "house_4"):
         x, z, top = -3.0, -1.6, H + 2.9 * math.tan(math.radians(s["pitch"]))
         for p in (out, far):
@@ -201,7 +205,7 @@ def kitchen(m, s, za, south, name):
         for i in range(6):
             pts[f"shelf_slot_{i + 1}"] = [-4.26, (.315, .735, 1.155)[i // 2], -2.20 + .36 * (i % 2)]
         for i in range(4):
-            jar(k, (-4.27, 1.574, -2.35 + i * .20), .048, .13 + .04 * q.random(), ((255, 240, 206), (240, 150, 60), (150, 80, 48), (120, 176, 76))[i], level=.4 + .4 * q.random())
+            jar(m.part("goods_shelf"), (-4.27, 1.574, -2.35 + i * .20), .048, .13 + .04 * q.random(), ((255, 240, 206), (240, 150, 60), (150, 80, 48), (120, 176, 76))[i], level=.4 + .4 * q.random())
         shelf(k, (-3.75, 1.62, za), .95, .20, WOOD)
         x = -4.1
     else:
@@ -213,7 +217,8 @@ def kitchen(m, s, za, south, name):
         shelf(k, (-2.0, 1.62, za), 1.25, .20, WOOD)
         x = -2.5
     for i in range(4):
-        jar(k, (x + i * .15, 1.62, za + .10), .045, .12 + .05 * q.random(), ((255, 240, 206), (150, 80, 48), (250, 206, 90), (232, 100, 60))[(i + n) % 4], level=.35 + .5 * q.random())
+        jar(m.part("goods_shelf"), (x + i * .15, 1.62, za + .10), .045, .12 + .05 * q.random(), ((255, 240, 206), (150, 80, 48), (250, 206, 90), (232, 100, 60))[(i + n) % 4], level=.35 + .5 * q.random())
+    on_shelf(m, [f"shelf_slot_{i}" for i in (1, 2, 3, 5)], (("pot", "jars", "bowls", "pot"), ("bowls", "pot", "jars", "bottles"), ("jars", "bowls", "pot", "jars"), ("pot", "bottles", "pot", "bowls"))[n])
     k.lathe([(0, 0), (.045, 0), (.052, .06), (.050, .13), (.044, .13), (.046, .06), (.040, .01)], "glaze", s["tiles"][1], at=(-2.45, .90, za + .13), n=14)
     for a0, b0 in ((8, 3), (-7, -5), (2, -9)):
         k.push((-2.45, .91, za + .13), roll=a0, pitch=b0)
@@ -312,7 +317,7 @@ def two(m, p, out, za, zc):
     m.info["points"]["table_top"] = [-3.0, .745, .95]
     p.lathe([(0, 0), (.07, 0), (.14, .06), (.15, .085), (.142, .085), (.07, .012), (0, .012)], "wood", (176, 94, 37), at=(-3.0, .747, .95), n=20)
     for k, (dx, dz) in enumerate(((.03, .03), (-.05, .02), (.01, -.05))):
-        p.ball((-3.0 + dx, .80, .95 + dz), .034, "food", None, 10, 7, cell=cell(FOOD.index("tomato"), inset=.02))
+        p.ball((-3.0 + dx, .80, .95 + dz), .034, "food", None, 7, 5, cell=cell(FOOD.index("tomato"), inset=.02))
     x = X0 + T
     rug(p, (-.75, 0, 2.3), 1.7, 1.15, "rug", -6)
     armchair(m, "in_sofa", (-3.55, 0, zc - .45), 176, (203, 81, 28), (73, 156, 149), wide=1.40)
@@ -329,7 +334,7 @@ def two(m, p, out, za, zc):
         picture(p, (x + .01, y, z), w, w, n, 90, ((223, 154, 31), (68, 153, 149), DARK, WOOD)[i])
     # the big pots hang and stand by the stove
     for i, (px, r) in enumerate(((-4.05, .15), (-3.72, .11))):
-        p.lathe([(0, 0), (r, 0), (r + .004, r * 1.1), (r + .010, r * 1.1), (r - .004, r * 1.1), (r - .004, .006), (0, .006)], "metal", (173, 164, 150) if i else (210, 97, 39), at=(px, .90, za + .28), n=20)
+        p.lathe([(0, 0), (r, 0), (r + .004, r * 1.1), (r + .010, r * 1.1), (r - .004, r * 1.1), (r - .004, .006), (0, .006)], "metal", (173, 164, 150) if i else (210, 97, 39), at=(px, .90, za + .28), n=14)
         for s in (-1, 1):
             p.tube([(px + s * r, .90 + r * .9, za + .25), (px + s * (r + .035), .90 + r * .92, za + .28), (px + s * r, .90 + r * .9, za + .31)], .006, "metal", STEEL, n=5)
     for i, z in enumerate((-.10, .12, .34)):

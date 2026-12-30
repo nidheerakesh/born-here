@@ -31,6 +31,7 @@ def tint(mat, colour):
     global _mean
     if colour is None:
         return np.ones(3)
+    mat = mat.removeprefix("trail_")
     _mean = _mean or json.load(open(os.path.join(OUT, "mat", "means.json")))
     return np.clip(lin(rich(np.asarray(colour, float) / 255)) / np.array(_mean.get(mat, [1, 1, 1])), 0, 1)
 
@@ -61,7 +62,7 @@ class Part:
     def __init__(self, name, pivot=(0, 0, 0), parent=None, shade=True):
         self.name, self.pivot, self.parent, self.shade = name, np.asarray(pivot, float), parent, shade
         self.p, self.n, self.uv, self.c, self.f, self.m = [], [], [], [], [], []
-        self.count = 0
+        self.count, self.fade = 0, []          # fade: how solid the edge of a path is, see places.path_patch
         self.rng = np.random.default_rng(sum(ord(ch) * (i + 7) for i, ch in enumerate(name)))
         self.stack = [(np.eye(3), np.zeros(3))]
 
@@ -93,6 +94,11 @@ class Part:
                 fr = fr.f_back
             k = (self.name, fr.f_code.co_name, fr.f_lineno)
             TALLY[k] = TALLY.get(k, 0) + sum(len(f) - 2 for f in faces)
+        return self
+
+    def shut(self, first):
+        """Cloth shapes with an inside of their own need no back faces; glb.py adds those to open cloth."""
+        self.m[first:] = ["padding" if m == "cloth" else m for m in self.m[first:]]
         return self
 
     # -- shapes --
@@ -388,6 +394,19 @@ def _soft(q):
     """Cheap smooth variation in space, about -1 to 1."""
     x, y, z = q
     return (math.sin(x * 1.9 + 1.3 * math.sin(z * 1.1 + y)) + math.sin(y * 2.3 + 1.7 * math.sin(x * 0.7) + 2) + math.sin(z * 1.7 + 1.1 * math.sin(y * 1.3 + x))) / 3
+
+
+def _shut(shape):
+    def made(self, *a, **k):
+        first = len(self.m)
+        shape(self, *a, **k)
+        return self.shut(first)
+    made.__doc__ = shape.__doc__
+    return made
+
+
+for _n in ("box", "lathe", "tube", "ball", "pillow"):
+    setattr(Part, _n, _shut(getattr(Part, _n)))
 
 
 class Model:

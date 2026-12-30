@@ -55,7 +55,7 @@ def write():
     # street lamps, both sides in turn, clear of every path
     for i, x in enumerate((-45, -29, -8.5, 9, 21, 32, 41.5)):
         put("lamp", x, 3.0 if i % 2 == 0 else -4.15, 0)
-    put("lamp", -20.6, 13.5); put("lamp", 45.6, -12); put("lamp", -50.6, -2.3)
+    put("lamp", -20.0, 13.5); put("lamp", 45.6, -12); put("lamp", -50.6, -2.3)
     put("bench", 21, 4.0, 180); put("bench", -5.5, 4.2, 180); put("bench", 41, -5.0, 0); put("bench", -25.4, -5.0, 0)
     put("bin", 22.4, 3.9); put("bin", -24.0, -4.9); put("bin", 31.6, 8.4); put("bin", 2.4, 6.4)
     put("public_well", -3.0, 7.6, 0, 1, 0)

@@ -30,6 +30,7 @@ def main(args):
                 continue
             t = time.time()
             m = mod.build(name)
+            m.sheet = module != "trees"         # leaves and bark keep their own materials; the rest share one
             glb.shade(m, **getattr(m, "light", {}))
             folder = getattr(m, "folder", "")
             book[name] = {"file": f"{folder}/{name}.glb".lstrip("/"), **glb.write(m, folder)}

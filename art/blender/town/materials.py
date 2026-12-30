@@ -169,7 +169,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 leaf = texture(sheet, UV);
+	vec4 leaf = UV.x < -0.5 ? vec4(1.0) : texture(sheet, UV);		// petals have no picture, only their own colour
 	if (leaf.a < cut) {
 		discard;
 	}
@@ -182,6 +182,115 @@ void fragment() {
 	BACKLIGHT = leaf.rgb * COLOR.rgb * 0.55;
 }
 """
+
+
+# One material for almost everything solid. Its textures lie in layers, one for each surface here; a face's second
+# texture coordinate says which layer it uses. So a whole house wall, roof, wood and all, is drawn in one go.
+LAYERS = ["plaster", "brick", "wood", "paint", "floor", "tile", "roof", "stone", "concrete", "gravel", "soil", "cloth", "metal", "iron",
+          "glaze", "weave", "food", "decor", "bark"]
+BARE = {"plain": (0.55, 0), "gloss": (0.14, 0), "chrome": (0.13, 1)}        # no texture: roughness, metal
+ACROSS = 4
+
+SHEET = """shader_type spatial;
+// The town's shared material. UV2.x is the texture layer; below 0 there is no texture: -1 painted, -2 bare metal, and UV2.y is the roughness.
+
+uniform sampler2DArray colours : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray bumps : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray finish : filter_linear_mipmap, repeat_enable;		// red: hollows, green: roughness, blue: metal
+varying flat vec2 kind;
+
+void vertex() {
+	kind = vec2(round(UV2.x), UV2.y);
+}
+
+void fragment() {
+	vec3 at = vec3(UV, max(kind.x, 0.0));
+	vec3 f = texture(finish, at).rgb;
+	if (kind.x < 0.0) {
+		ALBEDO = COLOR.rgb;
+		ROUGHNESS = kind.y;
+		METALLIC = kind.x < -1.5 ? 1.0 : 0.0;
+	} else {
+		ALBEDO = COLOR.rgb * texture(colours, at).rgb;
+		NORMAL_MAP = vec3(texture(bumps, at).rg, 1.0);
+		ROUGHNESS = f.g;
+		METALLIC = f.b;
+		AO = f.r;
+		AO_LIGHT_AFFECT = 0.35;
+	}
+}
+"""
+
+
+TRAIL = """shader_type spatial;
+// Worn ground laid over the grass. UV2.x is the texture layer; UV2.y runs from 0 at the rim to 1 on the path, and small stones and hollows break up the line between.
+render_mode depth_draw_never;
+
+uniform sampler2DArray colours : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray bumps : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray finish : filter_linear_mipmap, repeat_enable;
+varying flat float layer;
+
+void vertex() {
+	layer = round(UV2.x);
+}
+
+void fragment() {
+	vec3 at = vec3(UV, layer);
+	vec3 f = texture(finish, at).rgb;
+	float broad = texture(finish, vec3(UV * 0.23, layer)).g;
+	float edge = UV2.y + (f.r - 0.8) * 0.5 + (broad - 0.85) * 1.2;
+	ALBEDO = COLOR.rgb * texture(colours, at).rgb;
+	NORMAL_MAP = vec3(texture(bumps, at).rg, 1.0);
+	ROUGHNESS = f.g;
+	ALPHA = smoothstep(0.12, 0.85, edge) * smoothstep(0.0, 0.12, UV2.y);
+}
+"""
+
+
+def sheet():
+    """Lays the finished textures side by side in three big pictures, which Godot cuts into layers."""
+    import bpy
+    down = -(-len(LAYERS) // ACROSS)
+    for end, q in (("", 90), ("_n", 93), ("_r", 86)):
+        big = np.zeros((down * 1024, ACROSS * 1024, 3), np.float32)
+        for i, name in enumerate(LAYERS):
+            img = bpy.data.images.load(f"{TEX}/{name}{end}.jpg")
+            img.colorspace_settings.name = "Non-Color"
+            w, h = img.size
+            a = np.empty(w * h * 4, np.float32); img.pixels.foreach_get(a)
+            a = a.reshape(h, w, 4)[::-1, :, :3]
+            bpy.data.images.remove(img)
+            while len(a) < 1024:            # small ones are stretched smoothly; they repeat, so the far side is the neighbour
+                for ax in (0, 1):
+                    n, p = np.roll(a, -1, ax), np.roll(a, 1, ax)
+                    a = np.stack([a * .75 + p * .25, a * .75 + n * .25], ax + 1).reshape([k * (2 if j == ax else 1) for j, k in enumerate(a.shape)])
+            r, c = divmod(i, ACROSS)
+            big[r * 1024:(r + 1) * 1024, c * 1024:(c + 1) * 1024] = a
+        path = f"{TEX}/sheet{end}.jpg"
+        save(path, big, q)
+        if not os.path.exists(path + ".import"):
+            with open(path + ".import", "w") as f:
+                f.write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\ncompress/mode=2\n'
+                        f'compress/high_quality={"true" if end == "_n" else "false"}\ncompress/channel_pack={0 if end == "" else 1}\nmipmaps/generate=true\nslices/horizontal={ACROSS}\nslices/vertical={down}\n')
+    for name, code in (("sheet", SHEET), ("trail", TRAIL)):
+        with open(os.path.join(MAT, name + ".gdshader"), "w") as f:
+            f.write(code)
+        with open(os.path.join(MAT, name + ".tres"), "w") as f:
+            f.write("""[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://art/export/town/mat/NAME.gdshader" id="1"]
+[ext_resource type="Texture2DArray" path="res://art/export/town/tex/sheet.jpg" id="2"]
+[ext_resource type="Texture2DArray" path="res://art/export/town/tex/sheet_n.jpg" id="3"]
+[ext_resource type="Texture2DArray" path="res://art/export/town/tex/sheet_r.jpg" id="4"]
+
+[resource]
+resource_name = "NAME"
+shader = ExtResource("1")
+shader_parameter/colours = ExtResource("2")
+shader_parameter/bumps = ExtResource("3")
+shader_parameter/finish = ExtResource("4")
+""".replace("NAME", name))
 
 
 JOBS = {**{k: (surface, f) for k, f in textures.ALL.items()}, "food": (surface, atlases.food), "decor": (surface, atlases.decor),
@@ -197,6 +306,8 @@ def build(only=None):
             print("texture", name, flush=True)
     if not only or "pond" in only:
         pond_water()
+    if not only or "sheet" in only or set(only) & set(LAYERS):
+        sheet()
     mean["pond"] = [.07, .30, .34]
     for name, keys in EXTRA.items():
         _tres(name, [f"{k} = {v}" for k, v in keys.items()], [])

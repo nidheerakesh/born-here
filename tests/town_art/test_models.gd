@@ -60,7 +60,12 @@ func test_everything_fits_in_the_space_allowed() -> void:
 func test_textures_are_small_enough() -> void:
 	for f: String in DirAccess.get_files_at(ModelCheck.DIR + "tex"):
 		if f.ends_with(".import"):
-			var t: Texture2D = load(ModelCheck.DIR + "tex/" + f.trim_suffix(".import")) as Texture2D
+			var file: Resource = load(ModelCheck.DIR + "tex/" + f.trim_suffix(".import"))
+			if file is TextureLayered:             # the shared sheet: each of its layers counts as one texture
+				var sheet: TextureLayered = file as TextureLayered
+				check(sheet.get_width() <= 1024 and sheet.get_height() <= 1024 and sheet.get_layers() <= 20, f + " has layers that are too big or too many")
+				continue
+			var t: Texture2D = file as Texture2D
 			check(t != null and t.get_width() <= 1024 and t.get_height() <= 1024, f + " is too big or missing")
 
 

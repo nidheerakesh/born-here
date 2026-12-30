@@ -44,11 +44,17 @@ func _mesh(m: MeshInstance3D, info: Dictionary) -> void:
 	elif info.has("far_from"):
 		m.visibility_range_end = float(info.far_from)
 		m.visibility_range_end_margin = 2.0
+	var best: String = ""                          # the longest name that fits says how far the part is drawn
 	for k: String in ends:
-		if n.begins_with(k):
-			m.visibility_range_end = float(ends[k])
-			m.visibility_range_end_margin = 1.0
-	if n in info.get("no_shadow", []) or n.contains("flame") or n.contains("glass") or n.contains("knob") or n.contains("tap") or (n.begins_with("in_") and n != "in_walls"):
+		if n.begins_with(k) and k.length() > best.length():
+			best = k
+	if ends.has(best):                            # "" stands for every part
+		m.visibility_range_end = float(ends[best])
+		m.visibility_range_end_margin = 1.0
+	var quiet: bool = n.contains("flame") or n.contains("glass")
+	for k: String in info.get("no_shadow", []):    # "bed*" means every part whose name begins with bed
+		quiet = quiet or (n == k if not k.ends_with("*") else n.begins_with(k.trim_suffix("*")))
+	if quiet:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if n in info.get("hidden", []):
 		m.visible = false

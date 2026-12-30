@@ -15,7 +15,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 leaf = texture(sheet, UV);
+	vec4 leaf = UV.x < -0.5 ? vec4(1.0) : texture(sheet, UV);		// petals have no picture, only their own colour
 	if (leaf.a < cut) {
 		discard;
 	}

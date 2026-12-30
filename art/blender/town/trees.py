@@ -233,7 +233,7 @@ def bush(name, colour, spots, size, seed, sheet=ROUND, leaves=40, blossom=None, 
                 f.ball(at, blossom[2] * .8, "plain", blossom[0][i % len(blossom[0])], 4, 3)
     r = max(abs(c[0]) + np.max(np.ones(3) * r) for c, r in spots) * .82
     m.solid((0, top * .45, 0), solid or (r * 1.6, top * .9, r * 1.6), tag="Bush")
-    m.note(far_from=24.0, no_shadow=[name + "_far"])
+    m.note(far_from=20.0, far_to=70.0, no_shadow=[name + "_far"])
     return m
 
 
@@ -265,7 +265,7 @@ def rosette(name, index, colour, n, w, h, open_, seed, y=0.0):
             k = (.78 + .24 * (1 - t)) * (.92 + .14 * q.random())
             s = .8 + .35 * q.random()
             part.card(r * .10 * t * h + (0, -.02 + y, 0), r * math.sin(o) + (0, math.cos(o), 0), w * s * big, h * s, "plants", cell(index), r * .5 + (0, .8, 0), col=np.clip(np.array(colour) * k, 0, 1), bend=-.45 * h if part is p else -.2 * h, rows=3 if part is p else 1, up=(-math.sin(a), 0, math.cos(a)))
-    m.note(far_from=20.0, no_shadow=[name + "_far"])
+    m.note(far_from=18.0, far_to=60.0, no_shadow=[name + "*"])
     return m
 
 
@@ -355,6 +355,41 @@ TUFTS = {
 }
 
 
+def lighten(m):
+    """Fewer drawings for the same look. Loose leaves and flowers cast no shadow, only the round masses do; and far trunks use the leaf coat, so a far tree is one drawing."""
+    for name in list(m.parts):
+        p = m.parts[name]
+        coat = next((c for c in ("leaves", "plants") if c in p.m), None)
+        petals = sorted({i for f, mat in zip(p.f, p.m) if mat == "plain" for i in f})
+        if coat and petals:         # petals join the leaves' material, see leaf.gdshader
+            uv = np.concatenate(p.uv); uv[petals] = -1, 0; p.uv = [uv]
+            p.m = [coat if mat == "plain" else mat for mat in p.m]
+        if name.endswith("_far") or m.info.get("instanced"):
+            k = np.array(tint("foliage", (128, 128, 128))) / tint("bark", (128, 128, 128))
+            done = set()
+            for i, (f, mat) in enumerate(zip(p.f, p.m)):
+                if mat == "bark":
+                    p.m[i] = "foliage"; done |= set(f)
+            if done:
+                c = np.concatenate(p.c); c[sorted(done)] *= k; p.c = [np.clip(c, 0, 1)]
+        elif {"leaves", "plants", "plain", "gloss"} & set(p.m) and "foliage" in p.m:
+            q = m.part(name + "_loose", p.pivot, None, p.shade)
+            q.p, q.n, q.uv, q.c, q.count = p.p, p.n, p.uv, [c.copy() for c in p.c], p.count
+            q.f, q.m = ([v for v, mat in zip(x, p.m) if mat != "foliage"] for x in (p.f, p.m))
+            p.f, p.m = ([v for v, mat in zip(x, p.m) if mat == "foliage"] for x in (p.f, p.m))
+            for x in (p, q):
+                trim(x)
+            m.info["no_shadow"] = [*m.info.get("no_shadow", []), name + "_loose"]
+
+
+def trim(p):
+    """Drops the points that no face uses."""
+    used = sorted({i for f in p.f for i in f})
+    at = {i: k for k, i in enumerate(used)}
+    p.p, p.n, p.uv, p.c = ([np.concatenate(x)[used]] for x in (p.p, p.n, p.uv, p.c))
+    p.f, p.count = [[at[i] for i in f] for f in p.f], len(used)
+
+
 def wood(name, make):
     """The far version of a tree as a model of its own, for the hills, drawn many at once."""
     src = make()
@@ -374,6 +409,7 @@ NAMES = [*TREES, *WOODS, *BUSHES, "hedge", *TUFTS]
 
 def build(name):
     m = {**TREES, **WOODS}[name]() if name in TREES or name in WOODS else BUSHES[name]() if name in BUSHES else hedge() if name == "hedge" else tuft(name, *TUFTS[name])
+    lighten(m)
     m.folder = "green"
     m.light = dict(near=.6, far=2, rays=24, strength=.6, room=0, ground=True)
     return m

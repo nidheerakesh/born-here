@@ -4,151 +4,141 @@
   "triangles": 1800,
   "far_triangles": 0,
   "materials": [
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 55
+  "kb": 64
  },
  "banana": {
   "file": "food/banana.glb",
   "triangles": 360,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 13
+  "kb": 15
  },
  "banana_chips": {
   "file": "food/banana_chips.glb",
   "triangles": 752,
   "far_triangles": 0,
   "materials": [
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 34
+  "kb": 38
  },
  "banana_slice": {
   "file": "food/banana_slice.glb",
   "triangles": 208,
   "far_triangles": 0,
   "materials": [
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 10
+  "kb": 11
  },
  "basket": {
   "file": "props/basket.glb",
   "triangles": 492,
   "far_triangles": 0,
   "materials": [
-   "weave"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 21
+  "kb": 24
  },
  "bench": {
   "file": "street/bench.glb",
   "triangles": 488,
   "far_triangles": 0,
   "materials": [
-   "iron",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 18
+  "kb": 20
  },
  "bin": {
   "file": "street/bin.glb",
   "triangles": 1348,
   "far_triangles": 0,
   "materials": [
-   "iron",
-   "wood"
+   "sheet"
   ],
   "parts": 2,
-  "kb": 56
+  "kb": 64
  },
  "board": {
   "file": "props/board.glb",
   "triangles": 655,
   "far_triangles": 0,
   "materials": [
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 31
+  "kb": 36
  },
  "bottle": {
   "file": "props/bottle.glb",
   "triangles": 576,
   "far_triangles": 0,
   "materials": [
-   "gloss",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 27
+  "kb": 31
  },
  "bouquet": {
   "file": "props/bouquet.glb",
   "triangles": 376,
   "far_triangles": 0,
   "materials": [
-   "plain",
    "plants",
-   "weave"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 21
+  "kb": 23
  },
  "bowl": {
   "file": "props/bowl.glb",
   "triangles": 896,
   "far_triangles": 0,
   "materials": [
-   "glaze"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 39
+  "kb": 46
  },
  "broom": {
   "file": "props/broom.glb",
   "triangles": 1484,
   "far_triangles": 0,
   "materials": [
-   "cloth",
-   "weave",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 64
+  "kb": 72
  },
  "bucket": {
   "file": "props/bucket.glb",
   "triangles": 1240,
   "far_triangles": 0,
   "materials": [
-   "metal",
-   "wood"
+   "sheet"
   ],
   "parts": 2,
-  "kb": 56
+  "kb": 64
  },
  "bun": {
   "file": "food/bun.glb",
   "triangles": 1232,
   "far_triangles": 0,
   "materials": [
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 50
+  "kb": 58
  },
  "bush_fern": {
   "file": "green/bush_fern.glb",
@@ -169,7 +159,7 @@
    "leaves",
    "plain"
   ],
-  "parts": 2,
+  "parts": 3,
   "kb": 104
  },
  "bush_lavender": {
@@ -190,7 +180,7 @@
    "foliage",
    "leaves"
   ],
-  "parts": 2,
+  "parts": 3,
   "kb": 39
  },
  "bush_tall": {
@@ -201,72 +191,68 @@
    "foliage",
    "leaves"
   ],
-  "parts": 2,
-  "kb": 44
+  "parts": 3,
+  "kb": 45
  },
  "cemetery": {
   "file": "cemetery.glb",
-  "triangles": 8596,
+  "triangles": 8744,
   "far_triangles": 0,
   "materials": [
    "grass",
-   "gravel",
-   "iron",
-   "stone",
-   "wood"
+   "sheet",
+   "trail"
   ],
   "parts": 6,
-  "kb": 260
+  "kb": 303
  },
  "chicken": {
   "file": "food/chicken.glb",
   "triangles": 1020,
   "far_triangles": 0,
   "materials": [
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 33
+  "kb": 37
  },
  "chicken_dice": {
   "file": "food/chicken_dice.glb",
   "triangles": 60,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 3
+  "kb": 4
  },
  "chicken_piece": {
   "file": "food/chicken_piece.glb",
   "triangles": 528,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 16
+  "kb": 18
  },
  "chilli": {
   "file": "food/chilli.glb",
-  "triangles": 208,
+  "triangles": 172,
   "far_triangles": 0,
   "materials": [
    "jar",
-   "plaster",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 13
+  "kb": 12
  },
  "chilli_ring": {
   "file": "food/chilli_ring.glb",
   "triangles": 72,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
   "kb": 5
@@ -276,92 +262,72 @@
   "triangles": 216,
   "far_triangles": 0,
   "materials": [
-   "gloss",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 20
+  "kb": 23
  },
  "choc_piece": {
   "file": "food/choc_piece.glb",
   "triangles": 12,
   "far_triangles": 0,
   "materials": [
-   "gloss"
+   "sheet"
   ],
   "parts": 1,
   "kb": 2
  },
  "clinic": {
   "file": "clinic.glb",
-  "triangles": 32710,
+  "triangles": 32242,
   "far_triangles": 312,
   "materials": [
-   "chrome",
-   "cloth",
-   "concrete",
-   "decor",
    "glass",
-   "glaze",
-   "gloss",
    "glow",
-   "iron",
    "jar",
-   "metal",
-   "paint",
-   "plain",
    "plants",
-   "plaster",
-   "roof",
-   "soil",
-   "stone",
-   "tile",
-   "water",
-   "weave",
-   "wood"
+   "sheet",
+   "water"
   ],
-  "parts": 32,
-  "kb": 1431
+  "parts": 19,
+  "kb": 1610
  },
  "clipboard": {
   "file": "props/clipboard.glb",
   "triangles": 212,
   "far_triangles": 0,
   "materials": [
-   "metal",
-   "plain",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 16
+  "kb": 17
  },
  "coconut": {
   "file": "food/coconut.glb",
   "triangles": 1466,
   "far_triangles": 0,
   "materials": [
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 51
+  "kb": 58
  },
  "coconut_half": {
   "file": "food/coconut_half.glb",
   "triangles": 650,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 24
+  "kb": 28
  },
  "coconut_piece": {
   "file": "food/coconut_piece.glb",
   "triangles": 120,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
   "kb": 6
@@ -371,41 +337,41 @@
   "triangles": 152,
   "far_triangles": 0,
   "materials": [
-   "plain",
-   "plants"
+   "plants",
+   "sheet"
   ],
   "parts": 1,
-  "kb": 12
+  "kb": 14
  },
  "crate": {
   "file": "props/crate.glb",
   "triangles": 320,
   "far_triangles": 0,
   "materials": [
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 18
+  "kb": 21
  },
  "crop_store": {
   "file": "props/crop_store.glb",
   "triangles": 600,
   "far_triangles": 0,
   "materials": [
-   "wood"
+   "sheet"
   ],
   "parts": 2,
-  "kb": 37
+  "kb": 44
  },
  "cup": {
   "file": "props/cup.glb",
   "triangles": 772,
   "far_triangles": 0,
   "materials": [
-   "glaze"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 28
+  "kb": 32
  },
  "curry_leaves": {
   "file": "food/curry_leaves.glb",
@@ -422,30 +388,30 @@
   "triangles": 560,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 17
+  "kb": 19
  },
  "egg_shell_a": {
   "file": "food/egg_shell_a.glb",
   "triangles": 616,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 19
+  "kb": 22
  },
  "egg_shell_b": {
   "file": "food/egg_shell_b.glb",
   "triangles": 616,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 19
+  "kb": 22
  },
  "egg_white": {
   "file": "food/egg_white.glb",
@@ -462,96 +428,81 @@
   "triangles": 400,
   "far_triangles": 0,
   "materials": [
-   "gloss"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 12
+  "kb": 14
  },
  "farm": {
   "file": "farm.glb",
-  "triangles": 39169,
+  "triangles": 38889,
   "far_triangles": 0,
   "materials": [
-   "cloth",
-   "glaze",
-   "gloss",
    "glow",
-   "gravel",
-   "iron",
-   "metal",
-   "paint",
-   "plain",
    "plants",
-   "plaster",
-   "roof",
-   "soil",
-   "stone",
-   "water",
-   "weave",
-   "wood"
+   "sheet",
+   "trail",
+   "water"
   ],
   "parts": 15,
-  "kb": 1697
+  "kb": 1934
  },
  "fence_picket": {
   "file": "street/fence_picket.glb",
   "triangles": 566,
   "far_triangles": 0,
   "materials": [
-   "paint"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 28
+  "kb": 33
  },
  "fence_rail": {
   "file": "street/fence_rail.glb",
   "triangles": 92,
   "far_triangles": 0,
   "materials": [
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 4
+  "kb": 5
  },
  "fish": {
   "file": "food/fish.glb",
   "triangles": 810,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 24
+  "kb": 28
  },
  "fish_dice": {
   "file": "food/fish_dice.glb",
   "triangles": 60,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 3
+  "kb": 4
  },
  "fish_on_line": {
   "file": "food/fish_on_line.glb",
   "triangles": 858,
   "far_triangles": 0,
   "materials": [
-   "chrome",
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 28
+  "kb": 31
  },
  "fish_piece": {
   "file": "food/fish_piece.glb",
   "triangles": 124,
   "far_triangles": 0,
   "materials": [
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
   "kb": 8
@@ -561,11 +512,7 @@
   "triangles": 748,
   "far_triangles": 0,
   "materials": [
-   "bark",
-   "chrome",
-   "metal",
-   "plain",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
   "kb": 32
@@ -575,102 +522,97 @@
   "triangles": 614,
   "far_triangles": 0,
   "materials": [
-   "cloth",
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 21
+  "kb": 23
  },
  "flowers_blue": {
   "file": "green/flowers_blue.glb",
   "triangles": 56,
   "far_triangles": 0,
   "materials": [
-   "plain",
    "plants"
   ],
   "parts": 1,
-  "kb": 7
+  "kb": 6
  },
  "flowers_pink": {
   "file": "green/flowers_pink.glb",
   "triangles": 56,
   "far_triangles": 0,
   "materials": [
-   "plain",
    "plants"
   ],
   "parts": 1,
-  "kb": 7
+  "kb": 6
  },
  "flowers_white": {
   "file": "green/flowers_white.glb",
   "triangles": 78,
   "far_triangles": 0,
   "materials": [
-   "plain",
    "plants"
   ],
   "parts": 1,
-  "kb": 9
+  "kb": 7
  },
  "flowers_yellow": {
   "file": "green/flowers_yellow.glb",
   "triangles": 56,
   "far_triangles": 0,
   "materials": [
-   "plain",
    "plants"
   ],
   "parts": 1,
-  "kb": 7
+  "kb": 6
  },
  "garlic": {
   "file": "food/garlic.glb",
   "triangles": 1052,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 31
+  "kb": 35
  },
  "garlic_bit": {
   "file": "food/garlic_bit.glb",
   "triangles": 240,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 10
+  "kb": 12
  },
  "garlic_clove": {
   "file": "food/garlic_clove.glb",
   "triangles": 240,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 8
+  "kb": 9
  },
  "ginger": {
   "file": "food/ginger.glb",
   "triangles": 1344,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 40
+  "kb": 46
  },
  "ginger_slice": {
   "file": "food/ginger_slice.glb",
   "triangles": 56,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
   "kb": 4
@@ -700,12 +642,11 @@
   "triangles": 1850,
   "far_triangles": 0,
   "materials": [
-   "cloth",
    "plants",
-   "soil"
+   "sheet"
   ],
   "parts": 2,
-  "kb": 63
+  "kb": 74
  },
  "green": {
   "file": "green.glb",
@@ -713,74 +654,63 @@
   "far_triangles": 0,
   "materials": [
    "grass",
-   "iron",
-   "paint",
-   "plain",
-   "wood"
+   "sheet"
   ],
   "parts": 7,
-  "kb": 160
+  "kb": 182
  },
  "green_chilli": {
   "file": "food/green_chilli.glb",
   "triangles": 219,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 8
+  "kb": 10
  },
  "ground": {
   "file": "ground.glb",
-  "triangles": 22317,
+  "triangles": 24228,
   "far_triangles": 0,
   "materials": [
    "asphalt",
-   "brick",
-   "concrete",
    "grass",
-   "gravel",
-   "iron",
-   "plain",
-   "soil",
-   "stone",
+   "sheet",
+   "trail",
    "water"
   ],
   "parts": 7,
-  "kb": 894
+  "kb": 1050
  },
  "guitar": {
   "file": "props/guitar.glb",
   "triangles": 648,
   "far_triangles": 0,
   "materials": [
-   "chrome",
-   "plain",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 38
+  "kb": 42
  },
  "headstone_1": {
   "file": "street/headstone_1.glb",
   "triangles": 194,
   "far_triangles": 0,
   "materials": [
-   "concrete",
-   "plants"
+   "plants",
+   "sheet"
   ],
   "parts": 2,
-  "kb": 11
+  "kb": 13
  },
  "headstone_2": {
   "file": "street/headstone_2.glb",
   "triangles": 130,
   "far_triangles": 0,
   "materials": [
-   "concrete",
-   "plain",
-   "plants"
+   "plants",
+   "sheet"
   ],
   "parts": 2,
   "kb": 9
@@ -790,11 +720,11 @@
   "triangles": 150,
   "far_triangles": 0,
   "materials": [
-   "concrete",
-   "plants"
+   "plants",
+   "sheet"
   ],
   "parts": 2,
-  "kb": 9
+  "kb": 10
  },
  "hedge": {
   "file": "green/hedge.glb",
@@ -804,7 +734,7 @@
    "foliage",
    "leaves"
   ],
-  "parts": 2,
+  "parts": 3,
   "kb": 52
  },
  "hoe": {
@@ -812,219 +742,136 @@
   "triangles": 792,
   "far_triangles": 0,
   "materials": [
-   "iron",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 35
+  "kb": 39
  },
  "home": {
   "file": "home.glb",
-  "triangles": 45154,
+  "triangles": 45670,
   "far_triangles": 316,
   "materials": [
-   "bark",
-   "brick",
-   "chrome",
-   "cloth",
-   "concrete",
-   "decor",
    "flame",
-   "floor",
    "glass",
-   "glaze",
-   "gloss",
    "glow",
-   "iron",
    "jar",
-   "metal",
-   "paint",
-   "plain",
    "plants",
-   "plaster",
-   "roof",
-   "soil",
-   "stone",
-   "tile",
-   "water",
-   "weave",
-   "wood"
+   "sheet",
+   "water"
   ],
-  "parts": 43,
-  "kb": 1957
+  "parts": 30,
+  "kb": 2241,
+  "goods": [
+   "goods_shelf"
+  ]
  },
  "house_1": {
   "file": "house_1.glb",
-  "triangles": 35734,
+  "triangles": 35970,
   "far_triangles": 316,
   "materials": [
-   "brick",
-   "chrome",
-   "cloth",
-   "concrete",
-   "decor",
    "flame",
-   "floor",
    "glass",
-   "glaze",
-   "gloss",
    "glow",
-   "iron",
    "jar",
    "leaves",
-   "metal",
-   "paint",
-   "plain",
    "plants",
-   "plaster",
-   "roof",
-   "soil",
-   "stone",
-   "tile",
-   "water",
-   "weave",
-   "wood"
+   "sheet",
+   "water"
   ],
-  "parts": 37,
-  "kb": 1522
+  "parts": 28,
+  "kb": 1740,
+  "goods": [
+   "goods_shelf"
+  ]
  },
  "house_2": {
   "file": "house_2.glb",
-  "triangles": 37956,
+  "triangles": 37802,
   "far_triangles": 272,
   "materials": [
-   "brick",
-   "chrome",
-   "cloth",
-   "concrete",
-   "decor",
    "flame",
-   "floor",
-   "food",
    "glass",
-   "glaze",
-   "gloss",
    "glow",
-   "iron",
    "jar",
-   "metal",
-   "paint",
-   "plain",
    "plants",
-   "plaster",
-   "roof",
-   "soil",
-   "stone",
-   "tile",
-   "water",
-   "weave",
-   "wood"
+   "sheet",
+   "water"
   ],
-  "parts": 39,
-  "kb": 1615
+  "parts": 28,
+  "kb": 1828,
+  "goods": [
+   "goods_shelf"
+  ]
  },
  "house_3": {
   "file": "house_3.glb",
-  "triangles": 35555,
+  "triangles": 35499,
   "far_triangles": 252,
   "materials": [
-   "brick",
-   "chrome",
-   "cloth",
-   "concrete",
-   "decor",
    "flame",
-   "floor",
-   "food",
    "glass",
-   "glaze",
-   "gloss",
    "glow",
-   "iron",
    "jar",
-   "metal",
-   "paint",
-   "plain",
    "plants",
-   "plaster",
-   "roof",
-   "soil",
-   "stone",
-   "tile",
-   "water",
-   "weave",
-   "wood"
+   "sheet",
+   "water"
   ],
-  "parts": 37,
-  "kb": 1551
+  "parts": 28,
+  "kb": 1768,
+  "goods": [
+   "goods_shelf"
+  ]
  },
  "house_4": {
   "file": "house_4.glb",
-  "triangles": 35582,
+  "triangles": 35686,
   "far_triangles": 316,
   "materials": [
-   "bark",
-   "chrome",
-   "cloth",
-   "concrete",
-   "decor",
    "flame",
    "glass",
-   "glaze",
-   "gloss",
    "glow",
-   "iron",
    "jar",
-   "metal",
-   "paint",
-   "plain",
    "plants",
-   "plaster",
-   "roof",
-   "soil",
-   "stone",
-   "tile",
-   "water",
-   "weave",
-   "wood"
+   "sheet",
+   "water"
   ],
-  "parts": 37,
-  "kb": 1544
+  "parts": 28,
+  "kb": 1756,
+  "goods": [
+   "goods_shelf"
+  ]
  },
  "kettle": {
   "file": "props/kettle.glb",
   "triangles": 1568,
   "far_triangles": 0,
   "materials": [
-   "glaze",
-   "metal",
-   "plain",
-   "wood"
+   "sheet"
   ],
   "parts": 2,
-  "kb": 65
+  "kb": 72
  },
  "knife": {
   "file": "props/knife.glb",
   "triangles": 532,
   "far_triangles": 0,
   "materials": [
-   "metal",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 21
+  "kb": 23
  },
  "ladle": {
   "file": "props/ladle.glb",
   "triangles": 468,
   "far_triangles": 0,
   "materials": [
-   "metal",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 21
+  "kb": 23
  },
  "lamp": {
   "file": "street/lamp.glb",
@@ -1033,441 +880,384 @@
   "materials": [
    "glass",
    "glow",
-   "iron"
+   "sheet"
   ],
   "parts": 3,
-  "kb": 36
+  "kb": 41
  },
  "lentils": {
   "file": "food/lentils.glb",
   "triangles": 1814,
   "far_triangles": 0,
   "materials": [
-   "cloth",
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 67
+  "kb": 75
  },
  "letter_box": {
   "file": "street/letter_box.glb",
   "triangles": 152,
   "far_triangles": 0,
   "materials": [
-   "iron",
-   "metal",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
   "kb": 9
  },
  "market": {
   "file": "market.glb",
-  "triangles": 37080,
+  "triangles": 37220,
   "far_triangles": 272,
   "materials": [
-   "brick",
-   "cloth",
-   "decor",
-   "food",
-   "glaze",
    "glow",
-   "gravel",
-   "iron",
    "jar",
-   "metal",
-   "paint",
-   "plain",
-   "plaster",
-   "roof",
-   "stone",
-   "water",
-   "weave",
-   "wood"
+   "sheet",
+   "water"
   ],
   "parts": 18,
-  "kb": 1558
+  "kb": 1899,
+  "goods": [
+   "goods_stall_1",
+   "goods_stall_2",
+   "goods_stall_3"
+  ]
  },
  "milk": {
   "file": "food/milk.glb",
   "triangles": 582,
   "far_triangles": 0,
   "materials": [
-   "gloss",
    "jar",
-   "metal"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 27
+  "kb": 30
  },
  "oil": {
   "file": "food/oil.glb",
   "triangles": 560,
   "far_triangles": 0,
   "materials": [
-   "gloss",
    "jar",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 27
+  "kb": 30
  },
  "onion": {
   "file": "food/onion.glb",
   "triangles": 831,
   "far_triangles": 0,
   "materials": [
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 29
+  "kb": 32
  },
  "onion_dice": {
   "file": "food/onion_dice.glb",
   "triangles": 180,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 8
+  "kb": 9
  },
  "onion_half": {
   "file": "food/onion_half.glb",
   "triangles": 340,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 11
+  "kb": 13
  },
  "onion_slice": {
   "file": "food/onion_slice.glb",
   "triangles": 80,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 5
+  "kb": 6
  },
  "pan": {
   "file": "props/pan.glb",
   "triangles": 994,
   "far_triangles": 0,
   "materials": [
-   "metal"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 45
+  "kb": 52
  },
  "planter": {
   "file": "street/planter.glb",
   "triangles": 468,
   "far_triangles": 0,
   "materials": [
-   "iron",
    "plants",
-   "soil",
-   "wood"
+   "sheet"
   ],
   "parts": 2,
-  "kb": 31
+  "kb": 33
  },
  "plate": {
   "file": "props/plate.glb",
   "triangles": 960,
   "far_triangles": 0,
   "materials": [
-   "glaze"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 42
+  "kb": 49
  },
  "pond": {
   "file": "pond.glb",
   "triangles": 10228,
   "far_triangles": 0,
   "materials": [
-   "cloth",
    "grass",
-   "iron",
-   "plain",
    "plants",
    "pond",
-   "soil",
-   "stone",
-   "weave",
-   "wood"
+   "sheet"
   ],
   "parts": 6,
-  "kb": 411
+  "kb": 474
  },
  "pot": {
   "file": "props/pot.glb",
   "triangles": 1552,
   "far_triangles": 0,
   "materials": [
-   "glaze",
-   "plain"
+   "sheet"
   ],
   "parts": 2,
-  "kb": 73
+  "kb": 83
  },
  "potato": {
   "file": "food/potato.glb",
   "triangles": 616,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 18
+  "kb": 21
  },
  "potato_dice": {
   "file": "food/potato_dice.glb",
   "triangles": 60,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 3
+  "kb": 4
  },
  "potato_half": {
   "file": "food/potato_half.glb",
   "triangles": 340,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 11
+  "kb": 13
  },
  "potato_slice": {
   "file": "food/potato_slice.glb",
   "triangles": 80,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 5
+  "kb": 6
  },
  "public_well": {
   "file": "street/public_well.glb",
   "triangles": 3056,
   "far_triangles": 0,
   "materials": [
-   "iron",
-   "metal",
-   "paint",
-   "roof",
-   "stone",
-   "water",
-   "weave",
-   "wood"
+   "sheet",
+   "water"
   ],
   "parts": 3,
-  "kb": 111
+  "kb": 122
  },
  "rice": {
   "file": "food/rice.glb",
   "triangles": 1994,
   "far_triangles": 0,
   "materials": [
-   "cloth",
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 73
+  "kb": 83
  },
  "salt": {
   "file": "food/salt.glb",
-  "triangles": 208,
+  "triangles": 172,
   "far_triangles": 0,
   "materials": [
    "jar",
-   "plaster",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 14
+  "kb": 13
  },
  "samosa": {
   "file": "food/samosa.glb",
   "triangles": 196,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 8
+  "kb": 9
  },
  "shelf": {
   "file": "props/shelf.glb",
   "triangles": 344,
   "far_triangles": 0,
   "materials": [
-   "iron",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 22
+  "kb": 24
  },
  "spatula": {
   "file": "props/spatula.glb",
   "triangles": 524,
   "far_triangles": 0,
   "materials": [
-   "metal",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 24
+  "kb": 27
  },
  "spoon": {
   "file": "props/spoon.glb",
   "triangles": 396,
   "far_triangles": 0,
   "materials": [
-   "metal"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 14
+  "kb": 17
  },
  "stall_box": {
   "file": "props/stall_box.glb",
   "triangles": 432,
   "far_triangles": 0,
   "materials": [
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 23
+  "kb": 27
  },
  "steam": {
   "file": "props/steam.glb",
   "triangles": 3064,
   "far_triangles": 0,
   "materials": [
-   "glaze",
-   "metal",
-   "wood"
+   "sheet"
   ],
   "parts": 3,
-  "kb": 158
+  "kb": 182
  },
  "stool": {
   "file": "props/stool.glb",
   "triangles": 648,
   "far_triangles": 0,
   "materials": [
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 25
+  "kb": 29
  },
  "sugar": {
   "file": "food/sugar.glb",
-  "triangles": 208,
+  "triangles": 172,
   "far_triangles": 0,
   "materials": [
    "jar",
-   "plaster",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 13
+  "kb": 12
  },
  "sweet": {
   "file": "food/sweet.glb",
   "triangles": 552,
   "far_triangles": 0,
   "materials": [
-   "food",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 26
+  "kb": 29
  },
  "tea": {
   "file": "food/tea.glb",
   "triangles": 352,
   "far_triangles": 0,
   "materials": [
-   "iron",
-   "metal",
-   "plain"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 21
+  "kb": 22
  },
  "tea_cup": {
   "file": "food/tea_cup.glb",
   "triangles": 796,
   "far_triangles": 0,
   "materials": [
-   "glaze",
-   "gloss"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 31
+  "kb": 35
  },
  "tea_stall": {
   "file": "tea_stall.glb",
-  "triangles": 29212,
-  "far_triangles": 158,
+  "triangles": 27604,
+  "far_triangles": 162,
   "materials": [
-   "brick",
-   "chrome",
-   "cloth",
-   "concrete",
-   "decor",
    "flame",
-   "food",
    "glass",
-   "glaze",
-   "gloss",
    "glow",
-   "gravel",
-   "iron",
    "jar",
-   "metal",
-   "paint",
-   "plain",
    "plants",
-   "plaster",
-   "roof",
-   "soil",
-   "stone",
-   "tile",
-   "water",
-   "wood"
+   "sheet",
+   "water"
   ],
-  "parts": 31,
-  "kb": 1331
+  "parts": 23,
+  "kb": 1460,
+  "goods": [
+   "goods_counter",
+   "goods_shelf"
+  ]
  },
  "tomato": {
   "file": "food/tomato.glb",
   "triangles": 924,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 29
+  "kb": 33
  },
  "tomato_dice": {
   "file": "food/tomato_dice.glb",
   "triangles": 120,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
   "kb": 6
@@ -1477,17 +1267,17 @@
   "triangles": 340,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 11
+  "kb": 13
  },
  "tomato_slice": {
   "file": "food/tomato_slice.glb",
   "triangles": 96,
   "far_triangles": 0,
   "materials": [
-   "food"
+   "sheet"
   ],
   "parts": 1,
   "kb": 6
@@ -1502,8 +1292,8 @@
    "gloss",
    "leaves"
   ],
-  "parts": 3,
-  "kb": 300
+  "parts": 4,
+  "kb": 299
  },
  "tree_birch": {
   "file": "green/tree_birch.glb",
@@ -1514,8 +1304,8 @@
    "foliage",
    "leaves"
   ],
-  "parts": 3,
-  "kb": 176
+  "parts": 4,
+  "kb": 175
  },
  "tree_oak": {
   "file": "green/tree_oak.glb",
@@ -1526,8 +1316,8 @@
    "foliage",
    "leaves"
   ],
-  "parts": 3,
-  "kb": 209
+  "parts": 4,
+  "kb": 208
  },
  "tree_pine": {
   "file": "green/tree_pine.glb",
@@ -1538,8 +1328,8 @@
    "foliage",
    "leaves"
   ],
-  "parts": 3,
-  "kb": 139
+  "parts": 4,
+  "kb": 138
  },
  "tree_poplar": {
   "file": "green/tree_poplar.glb",
@@ -1550,8 +1340,8 @@
    "foliage",
    "leaves"
   ],
-  "parts": 3,
-  "kb": 172
+  "parts": 4,
+  "kb": 171
  },
  "tree_willow": {
   "file": "green/tree_willow.glb",
@@ -1562,85 +1352,78 @@
    "foliage",
    "leaves"
   ],
-  "parts": 3,
+  "parts": 4,
   "kb": 254
  },
  "turmeric": {
   "file": "food/turmeric.glb",
-  "triangles": 208,
+  "triangles": 172,
   "far_triangles": 0,
   "materials": [
    "jar",
-   "plaster",
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 13
+  "kb": 12
  },
  "washing_line": {
   "file": "street/washing_line.glb",
   "triangles": 2928,
   "far_triangles": 0,
   "materials": [
-   "cloth",
-   "plain",
-   "wood"
+   "sheet"
   ],
   "parts": 9,
-  "kb": 109
+  "kb": 121
  },
  "watering_can": {
   "file": "props/watering_can.glb",
   "triangles": 710,
   "far_triangles": 0,
   "materials": [
-   "iron",
-   "metal"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 35
+  "kb": 40
  },
  "wood_birch": {
   "file": "green/wood_birch.glb",
   "triangles": 500,
   "far_triangles": 0,
   "materials": [
-   "bark",
    "foliage"
   ],
   "parts": 1,
-  "kb": 19
+  "kb": 18
  },
  "wood_oak": {
   "file": "green/wood_oak.glb",
   "triangles": 692,
   "far_triangles": 0,
   "materials": [
-   "bark",
    "foliage"
   ],
   "parts": 1,
-  "kb": 26
+  "kb": 25
  },
  "wood_pine": {
   "file": "green/wood_pine.glb",
   "triangles": 290,
   "far_triangles": 0,
   "materials": [
-   "bark",
    "foliage"
   ],
   "parts": 1,
-  "kb": 12
+  "kb": 11
  },
  "wooden_spoon": {
   "file": "props/wooden_spoon.glb",
   "triangles": 396,
   "far_triangles": 0,
   "materials": [
-   "wood"
+   "sheet"
   ],
   "parts": 1,
-  "kb": 15
+  "kb": 17
  }
 }

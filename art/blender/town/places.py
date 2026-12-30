@@ -5,6 +5,7 @@ from atlases import FOOD
 from decor import *
 from furniture import *
 from kit import Model, _soft, cell, tint, turn
+from merge import indoors
 from market import sack
 from shell import Wall, board, ceiling, far_shell, floor, gable_roof, gable_top, partition
 
@@ -109,8 +110,8 @@ def clinic(m):
     m.solid((-1.45, .2, zf + .22), (.32, .4, .32), tag="pot"); m.solid((1.55, .2, zf + .22), (.32, .4, .32), tag="pot")
     bench(m, out, (-3.3, 0, zf + .24), 0, 1.5, feet="stone")
     out.box((5.7, .55, zb - .22), (.8, .8, .34), "metal", (223, 219, 208), .012); m.solid((5.7, .5, zb - .20), (.8, 1.0, .36), tag="box")
-    m.note(far_from=70.0, ends={**{k: 24.0 for k in ("in_", "tap", "bed", "chair", "desk", "cabinet", "counter", "screen", "lamp")}, "in_walls": 36.0},
-           probe={"at": [0, 1.38, (za + zc) / 2], "size": [ib - ia + .1, H + .1, zc - za + .1], "colour": [.94, .93, .87]})
+    indoors(m, 70.0, "screen", "counter", "waiting_bench_2")
+    m.note(probe={"at": [0, 1.38, (za + zc) / 2], "size": [ib - ia + .1, H + .1, zc - za + .1], "colour": [.94, .93, .87]})
 
 
 def cross(p, at, yaw):
@@ -429,22 +430,35 @@ def rail_fence(m, p, pts, gap=2.0, h=1.15, colour=OLD, solid=True, rails=(.42, .
                 m.solid((c[0], h / 2, c[2]), (L, h, .12), yaw=yaw, tag="Fence")
 
 
-def path_patch(p, pts, w, mat, colour=None, y=.0, seed=0.0):
-    """A worn strip of ground through points with ragged edges."""
+def path_patch(p, pts, w, mat, colour=None, y=.0, seed=0.0, ends=(.9, .9), soft=.42):
+    """A worn strip of ground through points. It thins out into the grass at the sides over `soft` metres, and over `ends` metres at
+    its start and finish."""
+    w = w + soft
     pts = np.array(pts, float)
+    for _ in range(3 if len(pts) > 2 else 0):         # feet cut corners: every bend becomes a curve
+        a, b = pts[:-1], pts[1:]
+        pts = np.concatenate([pts[:1], np.stack([a * .75 + b * .25, a * .25 + b * .75], 1).reshape(-1, 2), pts[-1:]])
     seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
     tt = np.concatenate([[0], np.cumsum(seg)]) / seg.sum()
-    n = max(6, int(seg.sum() / .8))
+    n = max(8, int(seg.sum() / .55))
     from kit import SIZE
     ctr = lambda t: np.array([np.interp(t, tt, pts[:, 0]), np.interp(t, tt, pts[:, 1])])
 
     def fn(u, v):
         c, d = ctr(v), ctr(min(v + .01, 1)) - ctr(max(v - .01, 0))
         d = d / max(np.linalg.norm(d), 1e-6)
-        c = c + d * .35 * _soft((u * 5 + seed, 3, v * 9)) * (v < .01 or v > .99)          # ragged ends
         s = (u - .5) * w * (1 + .14 * _soft((v * seg.sum() * 1.4 + seed, u, 0)))
         return (c[0] - d[1] * s, y + .012 * (1 - (2 * u - 1) ** 2) - .012, c[1] + d[0] * s)
-    p.grid(fn, 6, n, mat, colour, uv=lambda u, v: (fn(u, v)[0] / SIZE[mat], fn(u, v)[2] / SIZE[mat]), flip=True)
+    long = seg.sum()
+
+    def edge(u, v):
+        """0 at the rim to 1 on the beaten ground; the shader breaks the line up."""
+        side = min(u, 1 - u) * w / soft
+        tip = min(v * long / max(ends[0], .01) if ends[0] else 9, (1 - v) * long / max(ends[1], .01) if ends[1] else 9)
+        return np.clip(min(side, tip), 0, 1)
+    nu = 8
+    p.fade.append((p.count, np.array([edge(i / nu, j / n) for j in range(n + 1) for i in range(nu + 1)])))
+    p.grid(fn, nu, n, "trail_" + mat, colour, uv=lambda u, v: (fn(u, v)[0] / SIZE[mat], fn(u, v)[2] / SIZE[mat]), flip=True)
     p.n[-1][:] = (0, 1, 0)
 
 
@@ -466,11 +480,11 @@ def farm(m):
         gt.box((x, .68, .030), (.09, .92, .030), "wood", (255, 244, 226), 0)
     board(gt, (.08, .30, -.03), (2.80, 1.05, -.03), .08, .025, "wood", (255, 244, 226), 0)
     gt.pop()
-    path_patch(g, [(-15.0, 0), (-12.8, .3), (-9, .1), (0, 0), (5, -.4), (8.6, -4), (9.6, -7.2)], 1.7, "soil", (214, 164, 112), .0, 3)
+    path_patch(g, [(-15.0, 0), (-12.8, .3), (-9, .1), (0, 0), (5, -.4), (8.6, -4), (9.6, -7.2)], 1.7, "soil", (210, 172, 122), .004, 3, (.2, 1.6))
     well(m, (-11, 0, 0))
     shed(m, p, g)
     yard(m, p, g)
-    m.note(ends={"yard": 60.0, "field_1_": 75.0, "field_2_": 75.0, "well": 80.0, "shed_door": 60.0})
+    m.note(ends={"yard": 55.0, "field_1_": 70.0, "field_2_": 70.0, "well": 60.0, "well_": 40.0, "shed_door": 55.0, "gate": 60.0, "lamp": 45.0}, no_shadow=["field_*", "lamp*", "well_*"])
     m.info["points"].update({"well_front": [-11, 0, 1.3], "crop_store": [-12, 0, -3]})
 
 
@@ -728,7 +742,7 @@ def pond(m):
         v.ball((x, depth(x, z) + k * .10, z), (k * 1.2, k * .7, k), "stone", (232, 218, 196), 11, 7, shape=lambda t, h, i=i: 1 + .13 * math.sin(2 * t + i) + .10 * math.sin(3 * t + h * 3 + i), rot=turn(q.random() * 360))
     b = m.part("bench_1", (10, 0, -5))
     bench(m, b, (10, depth(10, -5) + .02, -5), -63, 1.6, (184, 141, 94))
-    m.note(walk_on=["bed"], ends={"plants": 60.0, "pads": 60.0}, meta={"water_height": WATER, "deepest": 2.25})
+    m.note(walk_on=["bed"], ends={"plants": 60.0, "pads": 60.0, "bench": 45.0}, no_shadow=["bed", "pads", "plants", "pond_water"], meta={"water_height": WATER, "deepest": 2.25})
     m.info.setdefault("points", {}).update({"jetty_end": [5.1, .10, 0], "bank_1": [9, round(depth(9, 4), 3), 4], "bench_1_sit": [10, .47, -5], "swim": [0, WATER, 0]})
 
 
@@ -785,7 +799,7 @@ def green(m):
         bench(m, b, (x, 0, -8), 0, 1.7)
         m.info.setdefault("points", {})[f"bench_{n}_sit"] = [x, .46, -7.95]
     m.info["points"].update({"tree": [-6.5, 0, 6.6], "kick_off": [0, 0, 2.2]})
-    m.note(ends={"goal": 90.0})
+    m.note(ends={"goal": 90.0, "goal_1_net": 45.0, "goal_2_net": 45.0, "bench": 45.0}, no_shadow=["turf", "goal_1_net", "goal_2_net"])
 
 
 def goal(m, n, at, yaw):
@@ -862,7 +876,7 @@ def cemetery(m):
     bench(m, b, (-6, 0, 5), 118, 1.5, (184, 154, 114), "stone")
     turf(m.part("turf", shade=False), -x1 - .3, x1 + .3, zb - .25, zf + .25, quiet=True)
     w = m.part("walk", shade=False)
-    path_patch(w, [(0, 7.0), (0, 4.5), (.1, 1), (0, -3.6)], 1.25, "gravel", (244, 220, 170), .012, 2)
+    path_patch(w, [(0, 7.0), (0, 4.5), (.1, 1), (0, -3.6)], 1.25, "gravel", (244, 220, 170), .012, 2, (.2, 1.4))
     m.info.setdefault("points", {}).update({"bench_1_sit": [-5.95, .46, 4.98]})
     r = 0
     for z in (2.2, -1.2, -4.6):         # where graves can go, facing the walk

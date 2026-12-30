@@ -6,6 +6,21 @@ extends Node3D
 
 const DIR: String = "res://art/export/town/"
 
+## How the sun's shadow and the soft corner shade are set. The game's own scene can copy these numbers.
+const NORMAL: Dictionary = {shadow_bands = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, shadow_to = 60.0, corner_shade = true}
+const LOW: Dictionary = {shadow_bands = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, shadow_to = 30.0, corner_shade = false}
+
+## Where the cost is measured (option cost=1): from, to and width of view.
+const COST_VIEWS: Dictionary = {
+	"home, near": "-31.6,2.2,-1.2>-36,1.6,-12>58",
+	"street, from home": "-36,1.7,-2.5>10,2,1>65",
+	"inside home": "-33.2,1.62,-9.6>-38.6,1.1,-17>65",
+	"market, near": "5,2.4,4.6>13,1.5,14>62",
+	"market, far": "-25,1.7,1>13,2,14>60",
+	"green, near": "-34.5,2.2,18.5>-23,1.2,33>62",
+	"green, far": "8,1.7,3>-23,1.2,33>60",
+}
+
 var models: Dictionary = {}
 var _book: Dictionary = {}
 
@@ -51,6 +66,8 @@ func shot(o: Dictionary) -> void:
 	cam.look_at_from_position(eye, _vec(o.get("look", "0,1.2,0")))
 	cam.make_current()
 	var views: PackedStringArray = String(o.get("views", "")).split("|", false)
+	if o.get("cost", "0") == "1":
+		views = PackedStringArray(COST_VIEWS.values())
 	for i: int in views.size():
 		var v: PackedStringArray = views[i].split(">")
 		cam.look_at_from_position(_vec(v[0]), _vec(v[1]))
@@ -59,7 +76,47 @@ func shot(o: Dictionary) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s_%d.png" % [o.out, i + 1])
-		print("view %d: draw calls %d, triangles %d" % [i + 1, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+		_count(COST_VIEWS.keys()[i] if o.get("cost", "0") == "1" else "view %d" % (i + 1))
+		if o.get("who", "0") == "1":
+			_who(cam)
+
+
+## Option who=1: which models are in view and how heavy they are at full detail, heaviest first.
+func _who(cam: Camera3D) -> void:
+	var sum: Dictionary = {}
+	for n: Node in find_children("*", "GeometryInstance3D", true, false):
+		var g: GeometryInstance3D = n as GeometryInstance3D
+		var box: AABB = g.global_transform * g.get_aabb()
+		var mid: Vector3 = box.get_center()
+		var away: float = cam.global_position.distance_to(mid)
+		if not g.is_visible_in_tree() or away < g.visibility_range_begin or (g.visibility_range_end > 0.0 and away > g.visibility_range_end):
+			continue
+		var seen: bool = true
+		for f: Plane in cam.get_frustum():
+			seen = seen and f.distance_to(mid) < box.size.length() * 0.5
+		if not seen:
+			continue
+		var many: bool = g is MultiMeshInstance3D
+		var mesh: Mesh = (g as MultiMeshInstance3D).multimesh.mesh if many else (g as MeshInstance3D).mesh
+		var row: Array = sum.get_or_add("%s %s%s" % ["many" if many else String(g.owner.scene_file_path.get_file().trim_suffix(".glb")), g.name if not many else mesh.resource_path.get_file(), "" if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else " +shadow"], [0, 0, 0])
+		row[0] += 1
+		row[1] += mesh.get_surface_count()
+		for i: int in mesh.get_surface_count():
+			row[2] += mesh.surface_get_array_index_len(i) / 3 * ((g as MultiMeshInstance3D).multimesh.instance_count if many else 1)
+	var names: Array = sum.keys()
+	names.sort_custom(func(a: String, b: String) -> bool: return sum[a][2] > sum[b][2])
+	for n: String in names.slice(0, 25):
+		print("   %7d triangles %4d surfaces %3d times  %s" % [sum[n][2], sum[n][1], sum[n][0], n])
+
+
+## The engine's own count for the last picture: everything, and the part of it that is shadows.
+func _count(title: String) -> void:
+	var port: RID = get_viewport().get_viewport_rid()
+	var got: Array[int] = []
+	for what: int in [RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME]:
+		for kind: int in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
+			got.append(RenderingServer.viewport_get_render_info(port, kind, what))
+	print("%s: %d draws (%d shadow), %d triangles (%d shadow)" % [title, got[0] + got[1], got[1], got[2] + got[3], got[3]])
 
 
 func _town() -> void:
@@ -96,7 +153,7 @@ func _many(n: String, spots: Array) -> void:
 	var src: Node = (load(DIR + _book[n].file) as PackedScene).instantiate()
 	var mesh: MeshInstance3D = src.find_children("*", "MeshInstance3D", true, false)[0]
 	var wood: bool = n.begins_with("wood_")       # trees on the hills: seen from afar, so big groups
-	var step: float = 120.0 if wood else 16.0
+	var step: float = 120.0 if wood else 24.0
 	var cells: Dictionary = {}
 	for t: Array in spots:
 		var key: Vector2i = Vector2i(floori(t[0] / step), floori(t[2] / step))
@@ -155,8 +212,10 @@ func _sky(time: String, low: bool) -> void:
 	var env: Environment = Environment.new()
 	var sky: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
+	var q: Dictionary = LOW if low else NORMAL
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_mode = q.shadow_bands
+	sun.directional_shadow_max_distance = q.shadow_to
 	sun.light_angular_distance = 0.5
 	var ambient: float = 1.0
 	match time:
@@ -219,7 +278,7 @@ func _sky(time: String, low: bool) -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 3.0
-	env.ssao_enabled = not low
+	env.ssao_enabled = q.corner_shade
 	env.ssao_intensity = 1.0
 	if time == "rain":
 		for p: Node in find_children("puddles", "MeshInstance3D", true, false):
