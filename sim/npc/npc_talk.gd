@@ -378,14 +378,15 @@ static func _ask_ill(o: Person) -> String:
 	return "ask.cough" if o.conditions.any(func(c: Dictionary) -> bool: return "cough" in c.signs) else "ask.ill"
 
 
-## Said hello and got nothing back, though the other stood right there.
+## Said hello and got nothing back, though the other stood right there. A player may be
+## typing, busy or simply quiet, so nobody holds silence against them.
 static func _check_ignored(_n: NpcSystem, sim: Sim, p: Person, m: Dictionary) -> void:
 	for id: int in m.waiting.keys():
 		if sim.clock.t < float(m.waiting[id]):
 			continue
 		m.waiting.erase(id)
 		var o: Person = sim.person(id)
-		if o != null and o.is_awake() and o.place == p.place and sim.near(p, o.pos, float(_d.meet_m)):
+		if o != null and not o.is_player and o.is_awake() and o.place == p.place and sim.near(p, o.pos, float(_d.meet_m)):
 			NpcMemory.add(sim, p, "ignored", id, p.id)
 
 

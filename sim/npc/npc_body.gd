@@ -52,17 +52,13 @@ static func _lie_down(sim: Sim, p: Person, m: Dictionary) -> bool:
 	if bed == "":
 		sim.submit(p.id, &"sleep", {})
 		return false
-	if not NpcWalk.go(sim, p, _bedside(sim, bed)):
+	if not NpcWalk.reach(sim, p, sim.map.fixtures[bed].pos):
 		return true
 	var r: Dictionary = sim.submit(p.id, &"sleep", {"object": bed})
 	if not r.ok:
 		NpcMind.wait(sim, m, 1.0)
 		return r.why == "in_use"
 	return false
-
-
-static func _bedside(sim: Sim, bed: String) -> Vector3:
-	return sim.map.fixtures[bed].pos
 
 
 ## Asleep: is it time to get up?

@@ -5,15 +5,18 @@ class_name NpcWalk extends RefCounted
 
 ## Walks to a spot. True once they are there.
 static func go(sim: Sim, p: Person, pos: Vector3) -> bool:
-	if p.path.is_empty() and sim.near(p, pos, 0.25):
+	pos = sim.map.standing(pos)
+	if p.path.is_empty() and sim.near(p, pos, 0.25) and _free(sim, p, p.pos):
 		return true
 	if not p.path.is_empty():
 		return false
 	var place: String = sim.map.place_at(pos)
-	if p.is_player and p.place == place and not _free(sim, p, pos):
+	if p.place == place and not _free(sim, p, pos):
 		if sim.near(p, pos, 1.3) and _free(sim, p, p.pos):
 			return true  # somebody was faster, so they stay beside it
 		pos = spot(sim, p, pos)
+		if sim.near(p, pos, 0.25):
+			return true  # no room anywhere near
 	if p.is_player and p.place != place:
 		sim.submit(p.id, &"move_to", {"place": place})  # a player with a position would go straight through walls
 	else:
@@ -42,7 +45,7 @@ static func wander_spot(sim: Sim, p: Person, place: String) -> Vector3:
 	var best: Vector3 = c
 	for n: int in 6:
 		best = c + Vector3(sim.rng.randf_range(-0.38, 0.38) * float(size[0]), 0.0, sim.rng.randf_range(-0.38, 0.38) * float(size[2]))
-		if _free(sim, p, best):
+		if inside(sim, place, best) and _free(sim, p, best):
 			break
 	return best
 
@@ -62,12 +65,21 @@ static func spot(sim: Sim, p: Person, target: Vector3, away: float = 0.0) -> Vec
 			if inside(sim, place, at) and _free(sim, p, at):
 				return at
 		r = minf(r + 0.6, 1.8) if away <= 0.0 else r + 0.8
+	# Crowded: anywhere free round it, close enough to touch it if there is such a spot.
+	for far: float in [0.6, 0.9, 1.2, 1.5, 1.8, 2.4, 3.0]:
+		for n: int in 16:
+			var at: Vector3 = target + Vector3(sin(angle + n * TAU / 16.0), 0.0, cos(angle + n * TAU / 16.0)) * far
+			at.y = 0.0
+			if inside(sim, place, at) and _free(sim, p, at):
+				return at
 	return Vector3(target.x, 0.0, target.z) + to.normalized() * float(Data.dict("npc").stand_m)
 
 
 static func inside(sim: Sim, place: String, at: Vector3) -> bool:
 	if place == "street":
 		return true
+	if sim.map.has_floor_plan(place):
+		return sim.map.place_at(at) == place and sim.map.can_stand(at)
 	var c: Vector3 = sim.map.centre(place)
 	var size: Array = sim.map.places[place].size
 	return absf(at.x - c.x) <= float(size[0]) * 0.5 - 0.35 and absf(at.z - c.z) <= float(size[2]) * 0.5 - 0.35

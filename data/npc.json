@@ -98,7 +98,7 @@
   "after_days": [3, 6], "money": [350, 650], "enter": [46, 0, 0],
   "names": {"f": ["Amara", "Freya", "Mei", "Zofia", "Leila", "Nia", "Camila", "Hana", "Olga", "Tara", "Selma", "Ada", "Priya", "Rana", "Elin"], "m": ["Mateo", "Idris", "Lars", "Tomas", "Ravi", "Emil", "Hugo", "Kwame", "Bao", "Niko", "Rafi", "Otto", "Diego", "Anton", "Yusuf"]},
   "age": [22, 58],
-  "groups": [["alone"], ["wife", "husband"], ["brother", "sister"], ["friend", "friend"]],
+  "groups": [["alone"], ["wife", "husband"], ["wife", "wife"], ["husband", "husband"], ["brother", "sister"], ["friend", "friend"]],
   "likes": ["sit", "ball", "music", "swim", "fish"],
   "goals": [["a bicycle", 600], ["a long journey", 1500], ["a room full of books", 900], ["a workshop of my own", 2200], ["a good winter coat", 500]],
   "brings": {"pot": 1, "pan": 1, "bowl": 2, "board": 1, "knife": 1, "spoon": 2, "rice": 600, "salt": 80, "oil": 100, "potato": 480, "onion": 240}

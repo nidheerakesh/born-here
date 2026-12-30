@@ -211,3 +211,16 @@ func test_a_home_has_a_name_that_fits_a_sentence() -> void:
 	var omar: Person = NpcKit.stand(sim, 3, "market", Vector3.ZERO, 60.0)
 	omar.path.assign([sim.map.centre("house_1")])
 	check(NpcKit.from_group(NpcTalk._doing(n, sim, omar, sim.person(1)), "doing.walk.home"), "on the way to his own house")
+
+
+func test_a_quiet_player_is_not_taken_for_rude() -> void:
+	_town()
+	for quiet: int in [1, 3]:
+		var p: Person = sim.person(6)
+		var o: Person = sim.person(quiet)
+		NpcKit.stand(sim, 6, "green", Vector3.ZERO)
+		NpcKit.stand(sim, quiet, "green", Vector3(1, 0, 0))
+		p.memories.clear()
+		n.mind(p).waiting = {quiet: sim.clock.t - 1.0}
+		NpcTalk._check_ignored(n, sim, p, n.mind(p))
+		same(NpcMemory.latest(p, "ignored", quiet).is_empty(), o.is_player, o.name)

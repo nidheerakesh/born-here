@@ -209,7 +209,7 @@
  "theft.shout": ["Hey! That is not yours!", "Thief!", "I saw that!", "Those are not yours, {you}!"],
  "meal.ready": ["The food is ready.", "Dinner is on the stove, there is enough for all.", "It is hot still, but it is done."],
  "ill.moan": ["I feel so weak.", "My head...", "Is anybody there?", "I am cold."],
- "invite": ["I am off to {place}. There is room for one more.", "I feel like {thing}. Company is welcome.", "The rest of my day belongs to {place}."],
+ "invite": ["I am off to {place}. It will be good to see faces there.", "I feel like {thing}. I like it better with people.", "The rest of my day belongs to {place}."],
  "invite.yes": ["I am coming too.", "Then I will see you there.", "Count me in."],
  "fun.sit": ["This is a good bench.", "I could sit here until winter.", "So quiet. Nothing at all."],
  "fun.ball": ["Mine! Mine!", "That was out!", "You kick like my aunt!", "What a shot!"],
