@@ -41,13 +41,13 @@
  },
  "basket": {
   "file": "props/basket.glb",
-  "triangles": 492,
+  "triangles": 396,
   "far_triangles": 0,
   "materials": [
    "sheet"
   ],
   "parts": 1,
-  "kb": 24
+  "kb": 20
  },
  "bench": {
   "file": "street/bench.glb",
@@ -345,13 +345,13 @@
  },
  "crate": {
   "file": "props/crate.glb",
-  "triangles": 320,
+  "triangles": 168,
   "far_triangles": 0,
   "materials": [
    "sheet"
   ],
   "parts": 1,
-  "kb": 21
+  "kb": 18
  },
  "crop_store": {
   "file": "props/crop_store.glb",
@@ -435,7 +435,7 @@
  },
  "farm": {
   "file": "farm.glb",
-  "triangles": 38889,
+  "triangles": 38553,
   "far_triangles": 0,
   "materials": [
    "glow",
@@ -445,7 +445,7 @@
    "water"
   ],
   "parts": 15,
-  "kb": 1934
+  "kb": 1921
  },
  "fence_picket": {
   "file": "street/fence_picket.glb",
@@ -1154,13 +1154,13 @@
  },
  "stall_box": {
   "file": "props/stall_box.glb",
-  "triangles": 432,
+  "triangles": 280,
   "far_triangles": 0,
   "materials": [
    "sheet"
   ],
   "parts": 1,
-  "kb": 27
+  "kb": 23
  },
  "steam": {
   "file": "props/steam.glb",
@@ -1174,13 +1174,13 @@
  },
  "stool": {
   "file": "props/stool.glb",
-  "triangles": 648,
+  "triangles": 372,
   "far_triangles": 0,
   "materials": [
    "sheet"
   ],
   "parts": 1,
-  "kb": 29
+  "kb": 18
  },
  "sugar": {
   "file": "food/sugar.glb",
