@@ -156,7 +156,7 @@ def waiting(m, p, ia, zc):
     p.box((-3.36, .20, zc - .32), (.34, .40, .36), "wood", (198, 132, 69), .006); m.solid((-3.36, .2, zc - .32), (.34, .4, .36), tag="table")
     for i, c in enumerate(((203, 78, 41), (94, 162, 176), (229, 185, 73))):
         p.box((-3.36 + .02 * i, .408 + i * .007, zc - .32), (.20, .006, .27), "plain", c, 0, yaw=14 * i - 12)
-    pot_plant(p, (ia + .62, 0, zc - .60), .20, .36, 10, 1.15, (240, 132, 84), n=15)
+    pot_plant(p, (ia + .62, 0, zc - .60), .20, .36, 10, 1.15, (240, 132, 84), n=13)
     m.solid((ia + .62, .3, zc - .60), (.4, .6, .4), tag="plant")
     clock(p, (.95, 2.15, zc - .012), .15, 180, (46, 140, 140))
     for i, (x, w, h, n) in enumerate(((-3.31, .46, .36, "hills"), (1.45, .34, .44, "notice"))):
@@ -311,8 +311,8 @@ def extras(m, p, ia, ib, za):
     for s in (-1, 1):
         for r, t, mt, c in ((.29, .014, "plain", (66, 64, 82)), (.265, .006, "chrome", None)):
             p.tube([(s * .29, .30 + r * math.sin(a), -.06 + r * math.cos(a)) for a in np.linspace(0, 6.2832, 17)], t, mt, c, n=4, ends=False)
-        for k in range(8):
-            a = k * .785
+        for k in range(6):
+            a = k * 1.047
             p.tube([(s * .29, .30, -.06), (s * .29, .30 + .28 * math.sin(a), -.06 + .28 * math.cos(a))], .0025, "chrome", n=3, ends=False)
         p.tube([(s * .235, .92, -.40), (s * .235, .90, -.27), (s * .235, .44, -.20), (s * .235, .44, .22), (s * .235, .14, .36)], .012, "chrome", n=6)
         p.tube([(s * .235, .66, -.22), (s * .235, .66, .14), (s * .235, .44, .18)], .011, "chrome", n=6); p.box((s * .235, .68, -.03), (.05, .03, .28), "plain", (66, 64, 82), 0)
@@ -341,7 +341,7 @@ def children(m, p, ib, zc):
     shelf(p, (ib - .11, 1.66, z - .1), 1.0, .20, WOOD, yaw=-90)
     books(p, (ib - .11, 1.685, z + .14), .34, .22, -90, "books2"); pot_plant(p, (ib - .11, 1.68, z - .40), .06, .10, 9, .26, (240, 132, 84), n=7)
     pot_plant(p, (2.95, .90, -4.22), .08, .14, 5, .36, (46, 166, 158), n=8)
-    pot_plant(p, (5.75, 1.80, 3.75), .12, .18, 9, .50, (240, 132, 84), n=12)        # hangs from the ceiling by three cords
+    pot_plant(p, (5.75, 1.80, 3.75), .12, .18, 9, .52, (240, 132, 84), n=9)        # hangs from the ceiling by three cords
     for k in range(3):
         a = k * 2.094
         p.tube([(5.75 + .14 * math.cos(a), 1.96, 3.75 + .14 * math.sin(a)), (5.75, 2.75, 3.75)], .004, "cloth", (255, 236, 200), n=3, ends=False)

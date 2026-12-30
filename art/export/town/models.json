@@ -279,7 +279,7 @@
  },
  "clinic": {
   "file": "clinic.glb",
-  "triangles": 34047,
+  "triangles": 34003,
   "far_triangles": 312,
   "materials": [
    "glass",
@@ -290,7 +290,7 @@
    "water"
   ],
   "parts": 19,
-  "kb": 1708
+  "kb": 1704
  },
  "clipboard": {
   "file": "props/clipboard.glb",
