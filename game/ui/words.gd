@@ -27,7 +27,7 @@ const NO: Dictionary = {
 	"not_a_vessel": "It holds no food", "nothing_there": "Nothing in it", "bad_op": "That does not work", "not_food": "Not food", "refused": "%s shakes their head",
 	"asleep": "Asleep", "dead": "Dead", "no_job": "No work free here", "not_here": "Not here", "too_ill": "Too ill for it", "bad_kind": "That does not work", "not_needed": "Nobody here is ill"}
 const NO_BY_VERB: Dictionary = {
-	"eat full": "Full", "drink refused": "Not thirsty", "give asleep": "%s is asleep", "work closed": "Outside working hours", "play closed": "Too dark for it",
+	"eat full": "Full", "drink refused": "Already full of water", "give asleep": "%s is asleep", "work closed": "Outside working hours", "play closed": "Too dark for it",
 	"cook cannot": "That does not go in", "put cannot": "That does not go in", "take cannot": "It would spill", "visit_clinic not_needed": "Nobody here is ill", "sleep asleep": "Already asleep"}
 const DOOR_KEPT: String = "The door stays open"
 const DOOR_FREE: String = "The door is free"

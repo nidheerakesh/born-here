@@ -14,6 +14,8 @@ var _rooms: Dictionary[String, Dictionary] = {}
 var _next: float = 0.0
 var _next_sky: float = 0.0
 var _dark: StandardMaterial3D = StandardMaterial3D.new()
+## Windows of a lit room, seen from the dark outside.
+var _glow: StandardMaterial3D = StandardMaterial3D.new()
 var _street_on: int = -1
 var _reflect: float = 1.0
 
@@ -22,6 +24,11 @@ func build(town: Town) -> void:
 	_town = town
 	_dark.albedo_color = Color(0.86, 0.82, 0.74)
 	_dark.roughness = 0.4
+	_glow.albedo_color = Color(1.0, 0.72, 0.38, 0.75)
+	_glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_glow.emission_enabled = true
+	_glow.emission = Color(1.0, 0.66, 0.32)
+	_glow.emission_energy_multiplier = 0.9
 	sky.ground_bottom_color = Color(0.22, 0.21, 0.17)
 	sky.sun_angle_max = 3.0
 	sky.sky_cover = load(Town.DIR + "tex/clouds.png") as Texture2D
@@ -47,7 +54,7 @@ func build(town: Town) -> void:
 		var b: Node3D = town.buildings[id]
 		for p: ReflectionProbe in b.find_children("RoomProbe", "ReflectionProbe", true, false):
 			_probes[p] = p.ambient_color_energy
-		_rooms[id] = {"lights": b.find_children("*", "OmniLight3D", true, false), "bulbs": b.find_children("*_bulb", "MeshInstance3D", true, false)}
+		_rooms[id] = {"lights": b.find_children("*", "OmniLight3D", true, false), "bulbs": b.find_children("*_bulb", "MeshInstance3D", true, false), "glass": b.find_children("glass", "MeshInstance3D", true, false)}
 	update(true)
 
 
@@ -129,6 +136,7 @@ func _lamps(room: float) -> void:
 		_street_on = on
 		for o: OmniLight3D in _town.scatter.lamps:
 			o.visible = on == 1
+			o.light_energy = float(l.street_energy)
 		for g: Node3D in _town.scatter.glasses:
 			(g as GeometryInstance3D).material_override = null if on == 1 else _dark
 	var up: Dictionary = {}
@@ -141,6 +149,11 @@ func _lamps(room: float) -> void:
 			up[id] = true
 	for id: String in _rooms:
 		var lit: bool = up.has(id)
+		var shines: bool = lit and room < float(l.windows_below) and World.me() != null and World.me().place != id
+		if _rooms[id].get("shines") != shines:
+			_rooms[id].shines = shines
+			for g: MeshInstance3D in _rooms[id].glass:
+				g.material_override = _glow if shines else null
 		if _rooms[id].get("lit") == lit:
 			continue
 		_rooms[id].lit = lit

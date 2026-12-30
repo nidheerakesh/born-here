@@ -13,7 +13,7 @@
  "doors": {"open_deg": -95, "near_m": 1.5, "speed": 4.5},
  "light_every_s": 0.5,
  "sky_every_s": 5.0,
- "lamps": {"street": [18.2, 6.4], "room_below": 0.74, "open_lit": ["clinic", "tea_stall"]},
+ "lamps": {"street": [18.2, 6.4], "street_energy": 7.0, "windows_below": 0.5, "room_below": 0.6, "open_lit": ["clinic", "tea_stall"]},
  "haze_density": 0.0017,
  "serving_g": 350,
  "levels": {
@@ -48,7 +48,7 @@
   "down": {"name": "Put down", "key": "Q", "pad": 1},
   "talk": {"name": "Talk", "key": "T", "pad": 3},
   "next": {"name": "Next thing carried", "wheel": "down", "pad": 10},
-  "before": {"name": "Thing before it", "wheel": "up", "pad": 9},
+  "before": {"name": "Last thing carried", "wheel": "up", "pad": 9},
   "pause": {"name": "Pause", "key": "Escape", "pad": 6},
   "frames": {"name": "Frame rate", "key": "F3"},
   "look_up": {"pad_axis": [3, -1]},

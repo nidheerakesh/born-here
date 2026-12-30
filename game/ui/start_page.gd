@@ -34,7 +34,7 @@ func _ready() -> void:
 			first = b
 	v.add_child(_no)
 	_no.visible = false
-	first.grab_focus.call_deferred()
+	Look.focus(first)
 
 
 func _go_on() -> void:

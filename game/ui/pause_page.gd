@@ -29,7 +29,7 @@ func _ready() -> void:
 		v.add_child(b)
 		if row[0] == "go_on":
 			Look.red(b)
-			b.grab_focus.call_deferred()
+			Look.focus(b)
 	h.add_child(SettingsPage.keys_table())
 
 

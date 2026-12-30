@@ -54,7 +54,7 @@ func _ready() -> void:
 	v.add_child(b_back)
 	h.add_child(keys_table())
 	_paint()
-	b_back.grab_focus.call_deferred()
+	Look.focus(b_back)
 
 
 static func keys_table() -> Control:

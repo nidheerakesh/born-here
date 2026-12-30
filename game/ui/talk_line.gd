@@ -22,7 +22,7 @@ func _ready() -> void:
 	line.max_length = 200
 	v.add_child(line)
 	line.text_submitted.connect(_say)
-	line.grab_focus.call_deferred()
+	Look.focus(line)
 
 
 func _say(text: String) -> void:

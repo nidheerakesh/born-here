@@ -107,3 +107,10 @@ static func red(b: Button) -> Button:
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(state, CREAM)
 	return b
+
+
+## Puts the keyboard or gamepad on a control once it is on the screen.
+static func focus(c: Control) -> void:
+	(func() -> void:
+		if is_instance_valid(c) and c.is_inside_tree():
+			c.grab_focus()).call_deferred()

@@ -215,6 +215,10 @@ func _process(delta: float) -> void:
 			_drop_bill()
 
 
+func clear_dark() -> void:
+	_night = 0.0
+
+
 ## For pictures: does what a word names, such as talk, pause or say:hello.
 func act_out(what: String) -> void:
 	_night = 0.0

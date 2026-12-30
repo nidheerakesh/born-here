@@ -1,7 +1,7 @@
 class_name MakePage extends Control
 ## Name, sex and look. What can be picked comes from the bodies themselves, so nothing here knows any hair by name.
 
-const STAND: Vector3 = Vector3(-34.2, 0, -5.9)
+const STAND: Vector3 = Vector3(-36.0, 0, -6.4)
 
 var screens: Screens
 var name_line: LineEdit = LineEdit.new()
@@ -51,7 +51,7 @@ func _ready() -> void:
 	_eye.fov = 48
 	_eye.make_current()
 	_list()
-	name_line.grab_focus.call_deferred()
+	Look.focus(name_line)
 
 
 func _exit_tree() -> void:

@@ -27,6 +27,7 @@ func _process(_delta: float) -> void:
 			_bubbles.erase(id)
 	heard.sort()
 	var line: float = 0.0
+	var taken: Array[Rect2] = []
 	for id: int in heard:
 		var b: PanelContainer = _bubble(id)
 		var text: String = town.people.speech[id].text
@@ -41,6 +42,10 @@ func _process(_delta: float) -> void:
 		b.size = Vector2.ZERO
 		if seen:
 			b.position = Vector2(clampf(at.x - b.size.x * 0.5, 12, size.x - b.size.x - 12), clampf(at.y - b.size.y - 10, 12, size.y - b.size.y - 12))
+			for r: Rect2 in taken:  # two who talk close together: one above the other
+				if r.intersects(Rect2(b.position, b.size)):
+					b.position.y = r.position.y - b.size.y - 6.0
+			taken.append(Rect2(b.position, b.size))
 		else:
 			b.position = Vector2((size.x - b.size.x) * 0.5, 110.0 + line)
 			line += b.size.y + 8.0

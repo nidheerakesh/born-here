@@ -1,8 +1,9 @@
 extends Node3D
 ## The game: the start screen over the living town, then a life in it. Holds the town, the player and the screens.
 
-const SAVE: String = "user://life.dat"
 
+## Where the life is kept. Tests and tools use another file.
+var save_file: String = "user://life.dat"
 var town: Town = Town.new()
 var player: Player
 var screens: Screens = Screens.new()
@@ -56,7 +57,7 @@ func to_start() -> void:
 
 
 func has_life() -> bool:
-	return FileAccess.file_exists(SAVE)
+	return FileAccess.file_exists(save_file)
 
 
 ## A new town, with the player as they made themselves, waking at home on the first morning.
@@ -73,7 +74,7 @@ func new_life(called: String, sex: String, look: Dictionary, seed_value: int = 0
 
 
 func go_on() -> bool:
-	var f: FileAccess = FileAccess.open(SAVE, FileAccess.READ)
+	var f: FileAccess = FileAccess.open(save_file, FileAccess.READ)
 	if f == null:
 		return false
 	var got: Variant = f.get_var()
@@ -113,7 +114,7 @@ func _first_morning() -> void:
 
 ## Writes the life down. The simulation is the same as if it had never stopped.
 func keep() -> bool:
-	var f: FileAccess = FileAccess.open(SAVE, FileAccess.WRITE)
+	var f: FileAccess = FileAccess.open(save_file, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_var({"sim": World.sim.to_dict(), "looks": looks})
@@ -195,6 +196,8 @@ func _show_player(on: bool) -> void:
 ## Sets up a view for tools/shot.sh: view=start|make|play, at=x,z  look=x,y,z  hour=12  say=text  level=low
 func shot(o: Dictionary) -> void:
 	var view: String = o.get("view", "play")
+	if save_file == "user://life.dat":
+		save_file = "user://shot.dat"
 	if o.has("level"):
 		Settings.values.level = o.level
 		change_level()
@@ -215,6 +218,7 @@ func shot(o: Dictionary) -> void:
 		player.face(Vector3(float(l[0]), 0, float(l[2])), float(o.get("pitch", "-0.12")))
 	town.light.update(true)
 	town.things.sync()
+	screens.clear_dark()
 	if o.has("then"):
 		screens.act_out(String(o.then))
 	if o.has("tour"):
