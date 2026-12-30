@@ -13,5 +13,6 @@
   "work": {"need": {}, "may": {"stop": "bool"}},
   "say": {"need": {"text": "text"}, "may": {"to": "int"}},
   "gesture": {"need": {"kind": "text"}, "may": {"to": "int"}},
-  "visit_clinic": {"need": {}, "may": {}}
+  "visit_clinic": {"need": {}, "may": {}},
+  "play": {"need": {}, "may": {"kind": "text", "object": "text", "stop": "bool"}}
 }

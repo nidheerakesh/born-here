@@ -40,8 +40,9 @@ func _food(id: int) -> Dictionary:
 	return sim.system(&"cooking").call("facts", sim, sim.item(id))
 
 
+## What the player was told about their own cooking. The neighbours cook too.
 func _told() -> Array:
-	return heard.filter(func(e: Dictionary) -> bool: return e.type == &"cooked").map(func(e: Dictionary) -> String: return e.data.name)
+	return heard.filter(func(e: Dictionary) -> bool: return e.type == &"cooked" and int(e.actor) == 1).map(func(e: Dictionary) -> String: return e.data.name)
 
 
 ## Rice, salt and water in a pot on the lit stove.
