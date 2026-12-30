@@ -1,6 +1,8 @@
 extends TestCase
 ## The optional layer, with a model that is good, broken, slow or up to no good.
 
+const COUNT: String = "user://test_ai_calls.json"
+
 var w: NpcWatcher
 
 
@@ -141,9 +143,34 @@ func test_no_key_and_off_by_default() -> void:
 	check(not raw.contains("sk-") and raw.contains("key_env"), "the key comes from the environment")
 
 
+## Loading an old save must not buy more calls, and slow answers must not pile up.
+func test_a_real_day_has_a_limit_of_its_own() -> void:
+	DirAccess.remove_absolute(COUNT)
+	var sent: int = 0
+	for go: int in 3:
+		var m: NpcModel = NpcModel.new()
+		m.count_file = COUNT
+		m._d = Data.dict("ai").duplicate(true)
+		m._d.calls_per_real_day = 5
+		for n: int in 4:
+			if m._count():
+				sent += 1
+	same(sent, 5, "three towns share one day")
+	var slow: NpcModel = NpcModel.new()
+	slow.count_file = COUNT
+	slow._d = Data.dict("ai").duplicate(true)
+	for n: int in 5:
+		slow._threads[-1 - n] = Thread.new()
+	slow.start(1, [] as Array[Dictionary])
+	same(slow.poll(), [{"id": 1, "text": "", "error": "not now"}] as Array[Dictionary], "too many still open")
+	slow._threads.clear()
+	DirAccess.remove_absolute(COUNT)
+
+
 ## The part that goes over the network, against nobody at all.
 func test_nobody_listening_is_only_an_error() -> void:
 	var m: NpcModel = NpcModel.new()
+	m.count_file = COUNT
 	m._d = Data.dict("ai").duplicate(true)
 	m._d.url = "http://127.0.0.1:9/v1/chat/completions"
 	m._d.timeout_s = 2
@@ -159,10 +186,11 @@ func test_nobody_listening_is_only_an_error() -> void:
 
 ## A tiny server in the same process answers as the two kinds of service do.
 func test_both_kinds_of_service_are_understood() -> void:
-	for kind: String in ["openai", "ollama"]:
+	for kind: String in ["completions", "chat"]:
 		var server: TCPServer = TCPServer.new()
 		same(server.listen(0, "127.0.0.1"), OK, "a server of our own")
 		var m: NpcModel = NpcModel.new()
+		m.count_file = COUNT
 		m._d = Data.dict("ai").duplicate(true)
 		m._d.kind = kind
 		m._d.url = "http://127.0.0.1:%d/api/chat" % server.get_local_port()
@@ -182,7 +210,7 @@ func test_both_kinds_of_service_are_understood() -> void:
 				if not sent and request.contains("\"messages\"") and request.ends_with("}"):
 					sent = true
 					var inner: Dictionary = {"role": "assistant", "content": "{\"say\": \"Hm.\"}"}
-					var body: String = JSON.stringify({"choices": [{"message": inner}]} if kind == "openai" else {"message": inner})
+					var body: String = JSON.stringify({"choices": [{"message": inner}]} if kind == "completions" else {"message": inner})
 					peer.put_data(("HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n%s" % [body.length(), body]).to_utf8_buffer())
 			got = m.poll()
 			OS.delay_msec(5)

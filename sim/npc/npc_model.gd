@@ -6,9 +6,16 @@ var _d: Dictionary = Data.dict("ai")
 var _threads: Dictionary = {}
 var _done: Array[Dictionary] = []
 var _lock: Mutex = Mutex.new()
+## Calls made on one real day. Kept outside the saved game, so that loading an old one gives none back.
+var count_file: String = "user://ai_calls.json"
 
 
 func start(id: int, messages: Array[Dictionary]) -> void:
+	if _threads.size() >= int(_d.at_once) or not _count():
+		_lock.lock()
+		_done.append({"id": id, "text": "", "error": "not now"})
+		_lock.unlock()
+		return
 	var t: Thread = Thread.new()
 	_threads[id] = t
 	t.start(_work.bind(id, messages))
@@ -21,9 +28,26 @@ func poll() -> Array[Dictionary]:
 	_done = []
 	_lock.unlock()
 	for a: Dictionary in out:
-		_threads[a.id].wait_to_finish()
-		_threads.erase(a.id)
+		if _threads.has(a.id):
+			_threads[a.id].wait_to_finish()
+			_threads.erase(a.id)
 	return out
+
+
+## Writes down one more call today. False when the day's calls are used up, or cannot be counted.
+func _count() -> bool:
+	var today: String = Time.get_date_string_from_system(true)
+	var old: Variant = JSON.parse_string(FileAccess.get_file_as_string(count_file)) if FileAccess.file_exists(count_file) else {}
+	var used: int = 0
+	if typeof(old) == TYPE_DICTIONARY and old.get("day", "") == today:
+		used = int(old.get("calls", 0))
+	if used >= int(_d.calls_per_real_day):
+		return false
+	var f: FileAccess = FileAccess.open(count_file, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify({"day": today, "calls": used + 1}))
+	return true
 
 
 func _work(id: int, messages: Array[Dictionary]) -> void:
@@ -35,9 +59,9 @@ func _work(id: int, messages: Array[Dictionary]) -> void:
 
 
 func _ask(messages: Array[Dictionary]) -> Dictionary:
-	var ollama: bool = _d.kind == "ollama"
+	var plain: bool = _d.kind == "chat"
 	var body: Dictionary = {"model": _d.model, "messages": messages, "stream": false}
-	if ollama:
+	if plain:
 		body.merge({"format": "json", "options": {"temperature": _d.temperature, "num_predict": int(_d.reply_tokens)}})
 	else:
 		body.merge({"temperature": _d.temperature, "max_tokens": int(_d.reply_tokens), "response_format": {"type": "json_object"}})
