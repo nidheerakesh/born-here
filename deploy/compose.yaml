@@ -1,0 +1,16 @@
+# On a server: put its address in DNS, then: docker compose -f deploy/compose.yaml up -d --build
+services:
+  born-here:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        WITH_GAME: "${WITH_GAME:-0}"
+    image: born-here
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: "${SITE_ADDRESS:-bornhere.nidhee.tech}"
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["certificates:/data"]
+volumes:
+  certificates:
