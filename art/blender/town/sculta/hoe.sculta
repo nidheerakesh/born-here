@@ -1,0 +1,6 @@
+units("m")
+# Hoe head: forged plate with a socket for the handle
+_plate = fillet2d([(-0.085,0,0.004),(-0.07,0.15,0.03),(0.07,0.15,0.03),(0.085,0,0.004)], segs=4) | extrude2d(-0.0022, 0.0022)
+_socket = pipe(0.022, 0.0165, 0.07, ) | move(0, 0.165, 0)
+_neck = box(0.05, 0.04, 0.010) | move(0, 0.150, 0)
+hoe = _plate | add(_neck) | add(_socket) | cut(cyl(0.0165, 0.2) | move(0,0.165,0)) | smooth(angle=35)
