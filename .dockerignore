@@ -1,0 +1,10 @@
+.git
+.godot
+**/node_modules
+**/.next
+site/out
+shots
+build
+reference
+tests
+art/blender
