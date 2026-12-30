@@ -12,6 +12,7 @@ var _graph: AStar3D = AStar3D.new()
 var _node_of: Dictionary = {}
 var _edges: Array[PackedInt64Array] = []
 var _walls: Array[AABB] = []
+var _floors: Dictionary[String, FloorPlan] = {}
 var _way_out: Dictionary[Vector3, Array] = {}
 
 
@@ -34,6 +35,9 @@ func _init() -> void:
 			var size: Vector3 = Data.vec(places[id].size)
 			# A little smaller, so that a door on the edge can be reached.
 			_walls.append(AABB(centre(id) - size * 0.5, size).grow(-0.05))
+	var f: Dictionary = Data.dict("floors")
+	for id: String in f.plans:
+		_floors[id] = FloorPlan.new(f.plans[id].first, f.plans[id].rows, f.cell)
 	_find_ways_out()
 
 
@@ -55,31 +59,59 @@ func place_at(pos: Vector3) -> String:
 	return "street"
 
 
-## Waypoints from one point to another, leaving and entering places by the door.
+## Whether a person fits there, between the walls and the furniture.
+func can_stand(pos: Vector3) -> bool:
+	var id: String = place_at(pos)
+	return not _floors.has(id) or _floors[id].can_stand(pos)
+
+
+func has_floor_plan(place: String) -> bool:
+	return _floors.has(place)
+
+
+## The nearest place to stand, which is `pos` itself unless something solid is there.
+func standing(pos: Vector3) -> Vector3:
+	return pos if can_stand(pos) else _floors[place_at(pos)].beside(pos)
+
+
+## Waypoints from one point to another, leaving and entering places by the door and going
+## round walls and furniture.
 func route(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var a: String = place_at(from)
 	var b: String = place_at(to)
 	var out: Array[Vector3] = []
-	if a != b:
-		var best: float = INF
-		for s: Array in _joins(a, from):
-			for e: Array in _joins(b, to):
-				var way: Array[Vector3] = s[0].duplicate()
-				if s[2] != e[2]:
-					way.append_array(_graph.get_point_path(s[1], e[1]))
-				var back: Array[Vector3] = e[0].duplicate()
-				back.reverse()
-				way.append_array(back)
-				var far: float = _length(from, way)
-				if far < best:
-					best = far
-					out = way
-	out.append(to)
+	if a == b:
+		if a != "street":
+			return _indoors(a, from, to)
+		if _clear(from, to):
+			return [to]
+	var best: float = INF
+	for s: Array in _joins(a, from):
+		for e: Array in _joins(b, to):
+			var way: Array[Vector3] = s[0].duplicate()
+			if s[2] != e[2]:
+				way.append_array(_graph.get_point_path(s[1], e[1]))
+			var back: Array[Vector3] = e[0].duplicate()
+			back.reverse()
+			way.append_array(back)
+			var far: float = _length(from, way)
+			if far < best:
+				best = far
+				out = way
+	if a != "street":
+		out = _indoors(a, from, out[0]) + out
+	out.append_array(_indoors(b, out[-1], to) if b != "street" else [to] as Array[Vector3])
 	var clean: Array[Vector3] = []
 	for p: Vector3 in out:
 		if clean.is_empty() or clean.back().distance_to(p) > 0.01:
 			clean.append(p)
 	return clean
+
+
+func _indoors(place: String, from: Vector3, to: Vector3) -> Array[Vector3]:
+	if not _floors.has(place):
+		return [to]
+	return _floors[place].route(from, to)
 
 
 ## Ways to get onto the paths, each [points up to the path, path node to go on from, which

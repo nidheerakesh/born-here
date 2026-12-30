@@ -127,7 +127,7 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 
 ## The town
 
-Positions, sizes, doors, fixtures and paths are in `data/places.json`, owned by the lead. Models are built around their place's centre at floor level, facing the way their door does, so they can be put at `pos` with no offset. `size[1]` is the height of the walls; roofs rise higher. Open doors and place prompts at the model's own `door` part, because porches set some doors back from the `door` point.
+Positions, sizes, doors, fixtures and paths are in `data/places.json`, owned by the lead. `data/floors.json` holds where a person fits inside each building; run `tools/floors.sh` after a building's model changes (a test tells when it is old). `sim.map.route(from, to)` goes by doors, round walls and furniture; `sim.map.can_stand(pos)` and `sim.map.standing(pos)` answer for one spot. Models are built around their place's centre at floor level, facing the way their door does, so they can be put at `pos` with no offset. `size[1]` is the height of the walls; roofs rise higher. Open doors and place prompts at the model's own `door` part, because porches set some doors back from the `door` point.
 
 ## Tests
 

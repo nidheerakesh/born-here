@@ -21,6 +21,24 @@ func test_nobody_is_sent_through_a_wall_from_the_street() -> void:
 	check(bad.is_empty(), "%d bad routes, such as %s" % [bad.size(), bad.slice(0, 5)])
 
 
+func test_nobody_goes_through_a_wall_between_two_spots_in_the_street() -> void:
+	var spots: Array[Vector3] = []
+	for x: int in range(-60, 60, 9):
+		for z: int in range(-24, 25, 8):
+			if map.place_at(Vector3(x, 0, z)) == "street":
+				spots.append(Vector3(x, 0, z))
+	var bad: Array[String] = []
+	for a: Vector3 in spots:
+		for b: Vector3 in spots:
+			var at: Vector3 = a
+			for p: Vector3 in map.route(a, b):
+				if _through(at, p) != "":
+					bad.append("%s to %s: %s" % [a, b, _through(at, p)])
+				at = p
+			same(at, b, "gets there")
+	check(bad.is_empty(), "%d bad routes, such as %s" % [bad.size(), bad.slice(0, 5)])
+
+
 func test_the_street_is_joined_at_the_nearest_spot() -> void:
 	var way: Array[Vector3] = map.route(Vector3(-26, 0, 0), map.centre("home"))
 	check(way[0].distance_to(Vector3(-26, 0, 0)) < 0.1, "starts by walking to %s" % way[0])
