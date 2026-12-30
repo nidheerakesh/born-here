@@ -10,7 +10,8 @@
   "hunger": {"below": 40.0, "cost": 28.0}, "thirst": {"below": 30.0, "cost": 16.0}, "energy": {"below": 30.0, "cost": 18.0}, "hygiene": {"below": 25.0, "cost": 10.0},
   "ill": 0.25,
   "taste": 0.15, "taste_even": 45.0,
-  "events": {"gave": 4.0, "hug": 6.0, "laugh": 1.5, "wave": 0.5, "theft": -8.0, "unpaid": -10.0, "lost_job": -18.0, "treated": 3.0},
+  "events": {"gave": 4.0, "hug": 6.0, "laugh": 1.5, "wave": 0.5, "theft": -8.0, "unpaid": -10.0, "lost_job": -18.0, "treated": 3.0, "played": 3.0, "remembered": 0.06},
+  "company": 1.5, "fun_most": 85.0, "swim_washes": 20.0,
   "giver_fades": 0.5, "giver_fades_min": 360.0, "giver_most": 8.0,
   "grief": 0.5, "grief_warmth": 20.0, "news_after_min": 1440.0, "news_m": 8.0
  },

@@ -8,7 +8,7 @@ const OUTSIDE: String = "outside"
 const LEDGER_KEEP: int = 500
 
 var clock: Clock = Clock.new()
-var map: TownMap = TownMap.new()
+var map: TownMap = TownMap.shared()
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var people: Dictionary = {}
 var items: Dictionary = {}

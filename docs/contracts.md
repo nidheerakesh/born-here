@@ -59,7 +59,11 @@ Raw food goes off: `item.state.fresh` runs from 1 to 0 (missing means 1) and `it
 
 ## Shops and work
 
-On `sim.system(&"economy")`: `price_of(sim, item, amount)`, `stock(sim, shop)`, `offer_for(sim, shop, item, amount)`, `is_open(sim, shop)`, `staffed(sim, place)`, `vacancies(sim, place)`, `rent_owed(home)`, `weight_of(sim, item)`. Stacks merge, so go on with the `item` id a verb returns in `data`. When someone dies, economy pays the wages still owed, then their money and things go to the living adults of their home, or out of town if there are none. Moving clears `work`, so a worker who walks calls it again.
+On `sim.system(&"economy")`: `price_of(sim, item, amount)`, `stock(sim, shop)`, `offer_for(sim, shop, item, amount)`, `is_open(sim, shop)`, `staffed(sim, place)`, `vacancies(sim, place)`, `rent_owed(home)`, `weight_of(sim, item)`. Stacks merge, so go on with the `item` id a verb returns in `data`. When someone dies, economy pays the wages still owed, then their money and things go to the living adults of their home, or out of town if there are none. `Person.skills[job]` runs from 0 to 100 and is written by economy; it lifts the wage, so `vacancies()` shows the base wage and `got_job` the person's own. `item.state.wear` and `item.state.lent` are economy's. Moving clears `work`, so a worker who walks calls it again.
+
+## Neighbours
+
+`sim.system(&"npc")` thinks for everyone with `kind` npc, through the same verbs as players, and brings newcomers in with `sim.add_person`. Screens may read: `minded(id)`, `drive(id)`, `grief_of(id)`, `doing(id)` (plain words for what somebody is doing) and `graves`. `manner` in `data/people.json` says how a person moves, for animators.
 
 ## Fixtures
 
@@ -85,6 +89,7 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | `work` | stop | Works the actor's job, or stops. Working at another place with a vacancy leaves the old job, which pays what it owes, and takes that one | `no_job`, `not_here`, `closed`, `too_ill` |
 | `say` | text, to | Speech, at most 200 characters, never a command | `too_far` |
 | `gesture` | kind, to | wave, nod, shake_head, point, hug, bow, laugh, cry | `bad_kind`, `too_far` |
+| `play` | kind, object, stop | Fun: sit, ball, music, swim, fish. `activity` is `{verb: "play", kind, object?, since}` | `not_here`, `closed`, `too_ill`, `too_far`, `in_use`, `bad_kind`, `cannot` |
 | `visit_clinic` | none | Sees the clinic: pays the fee. The sickest of the actor and those of the same home standing close is treated | `not_here`, `closed`, `no_money`, `not_needed` |
 
 `cook` ops: `add` item to vessel by `amount`; `take` a `share` of `lot` from vessel `into` another vessel; `pour` vessel `into` another; `stir`; `cut` a lot, or everything; `crack`; `flatten`.
@@ -96,11 +101,11 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | Type | Data |
 | --- | --- |
 | `entered`, `arrived` | from, to / none |
-| `item_made`, `item_gone` | item, kind, amount, why |
+| `item_made`, `item_gone` | item, kind, amount, why (`broke` when worn out, `taken_for_rent` when a landlord takes it) |
 | `took`, `put`, `gave`, `bought`, `sold` | item, kind, amount, price, to |
 | `theft` | item, kind, owner, seen_by: [ids]. Always sent; `seen_by` is empty when nobody saw. People may only react to what they saw. Not sent within one household |
 | `paid`, `unpaid` | amount, why (wage, rent, pension), from, to; unpaid rent has home, days_late |
-| `got_job`, `lost_job` | job, wage_per_hour / job, why (absent, ill, poor_work) |
+| `got_job`, `lost_job` | job, wage_per_hour (this person's own, may be a fraction) / job, why (absent, ill, poor_work) |
 | `shop_opened`, `shop_closed` | shop |
 | `cooked` | vessel, name, taste |
 | `ate`, `drank` | the food facts, plus food (its name) and fed_by. The actor is the eater |
@@ -110,6 +115,11 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | `rescued` | cause, bill, owed. A player who would have died is nursed at the clinic for a day (`activity.verb` is `nursed`) and `woke` follows |
 | `treated` | condition, fee, paid_by. The actor is the patient |
 | `said`, `gestured` | text or kind, to |
+| `played` | kind, minutes, with: [ids] |
+| `caught` | item, kind, amount |
+| `remembered` | what, who, feeling. Somebody thought of it again |
+| `funeral` | name, began, place, pos, came: [ids]. `began` is true at the start and false at the end |
+| `moved_in` | home, name. A new neighbour |
 
 ## The client
 
@@ -117,7 +127,7 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 
 ## The town
 
-Positions, sizes, doors, fixtures and paths are in `data/places.json`, owned by the lead. Models are built around their place's centre at floor level, facing the way their door does, so they can be put at `pos` with no offset. `size[1]` is the height of the walls; roofs rise higher. Open doors and place prompts at the model's own `door` part, because porches set some doors back from the `door` point.
+Positions, sizes, doors, fixtures and paths are in `data/places.json`, owned by the lead. `data/floors.json` holds where a person fits inside each building; run `tools/floors.sh` after a building's model changes (a test tells when it is old). `sim.map.route(from, to)` goes by doors, round walls and furniture; `sim.map.can_stand(pos)` and `sim.map.standing(pos)` answer for one spot. Models are built around their place's centre at floor level, facing the way their door does, so they can be put at `pos` with no offset. `size[1]` is the height of the walls; roofs rise higher. Open doors and place prompts at the model's own `door` part, because porches set some doors back from the `door` point.
 
 ## Tests
 

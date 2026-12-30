@@ -1,0 +1,106 @@
+{
+ "recheck_min": 20,
+ "switch_by": 18,
+ "noise": 7,
+ "stand_m": 1.1,
+ "elbow_m": 0.8,
+ "public_taps": ["tea_stall/tap", "clinic/tap", "farm/well"],
+
+ "day": {"bed": 22.0, "late_bed_h": 1.7, "wake": 6.6, "late_wake_h": 1.8, "jitter_h": 0.6, "sleep_h": 8.0, "morning_h": 1.0, "late_slack_h": 0.45, "off_every": 7, "work_early_h": 0.25, "late_work_h": 0.7, "nap_below": 22, "up_from": 55, "wide_awake": 88, "early_most_min": 150},
+
+ "needs": {
+  "drink": {"must": 22, "soon": 45, "handy": 78, "until": 88},
+  "eat": {"must": 20, "soon": 48, "meal": 76, "meals": [[4.5, 9.5], [11.5, 14.0], [17.5, 21.0]], "want_kcal": 720, "cool_c": 60, "ill": 82},
+  "wash": {"must": 30, "soon": 52, "morning": 74}
+ },
+
+ "home": {
+  "days": 3, "low": 0.4, "claim_min": 150, "scraps_kcal": 110, "scraps_g": 160, "clean_safe": 80, "taste_least": 22, "same_dish_h": 40, "serves_most": 5,
+  "keep": {"rice": 480, "lentils": 170, "potato": 480, "onion": 240, "tomato": 210, "oil": 50, "salt": 25, "turmeric": 5, "chilli": 4, "garlic": 30, "egg": 200, "flour": 170, "milk": 200, "banana": 200, "sugar": 45},
+  "must": ["rice", "oil", "salt", "potato", "onion"],
+  "treats": {"fish": 200, "chicken": 250, "choc": 50, "coconut": 400, "ginger": 30},
+  "treat_kinds_most": 2,
+  "tools": {"pot": 1, "pan": 1, "bowl": 2, "board": 1, "knife": 1, "spoon": 1},
+  "snacks": {"bun": 140, "samosa": 120, "banana": 200, "banana_chips": 50, "sweet": 80, "tomato": 140},
+  "tidy_g": 150
+ },
+
+ "recipes": {
+  "porridge": {"in": "pot", "water": 470, "heat": 2, "add": {"rice": 55, "salt": 3}, "gentle": true},
+  "rice and vegetables": {"in": "pot", "water": 300, "heat": 2, "add": {"rice": 110, "potato": 80, "onion": 40, "tomato": 50, "oil": 10, "salt": 4, "turmeric": 1}, "cut": ["potato", "onion", "tomato"]},
+  "rice and lentils": {"in": "pot", "water": 330, "heat": 2, "add": {"rice": 85, "lentils": 50, "onion": 30, "tomato": 40, "garlic": 5, "oil": 8, "salt": 4, "turmeric": 1, "chilli": 0.8}, "cut": ["onion", "tomato", "garlic"]},
+  "lentil stew": {"in": "pot", "water": 330, "heat": 2, "add": {"lentils": 90, "potato": 120, "onion": 40, "tomato": 50, "garlic": 5, "oil": 12, "salt": 4, "turmeric": 1, "chilli": 0.8}, "cut": ["onion", "tomato", "garlic", "potato"]},
+  "potato curry": {"in": "pot", "water": 180, "heat": 2, "add": {"potato": 320, "onion": 50, "tomato": 60, "garlic": 5, "oil": 14, "salt": 4, "turmeric": 1, "chilli": 1}, "cut": ["onion", "tomato", "garlic", "potato"]},
+  "eggs and potatoes": {"in": "pot", "water": 140, "heat": 2, "add": {"egg": 100, "potato": 200, "onion": 60, "tomato": 70, "oil": 12, "salt": 4, "chilli": 1}, "cut": ["onion", "tomato", "potato"]},
+  "vegetable soup": {"in": "pot", "water": 420, "heat": 2, "add": {"potato": 180, "onion": 60, "tomato": 100, "garlic": 5, "oil": 12, "salt": 5}, "cut": ["potato", "onion", "tomato"]},
+  "chicken and rice": {"in": "pot", "water": 290, "heat": 2, "add": {"rice": 95, "chicken": 110, "onion": 40, "garlic": 5, "oil": 8, "salt": 4.5, "chilli": 1}, "cut": ["chicken", "onion", "garlic"], "treat": 3},
+  "fish curry": {"in": "pot", "water": 150, "heat": 2, "add": {"fish": 150, "potato": 180, "onion": 50, "tomato": 60, "garlic": 5, "oil": 14, "salt": 4, "turmeric": 1, "chilli": 1}, "cut": ["fish", "potato", "onion", "tomato"], "treat": 3},
+  "rice pudding": {"in": "pot", "water": 120, "heat": 1, "add": {"rice": 60, "milk": 260, "sugar": 25}, "treat": 1},
+  "omelette": {"in": "pan", "water": 0, "heat": 1, "add": {"egg": 150, "onion": 30, "oil": 8, "salt": 1.5}, "cut": ["onion"], "quick": true},
+  "pancakes": {"in": "pan", "water": 0, "heat": 1, "add": {"flour": 80, "egg": 50, "milk": 120, "sugar": 8, "oil": 8}, "quick": true, "serves_most": 2}
+ },
+ "cook": {"pan_serves": 2, "done": 0.95, "stir_min": 4, "most_min": 70, "too_ill": 25, "forgets": 0.04, "forgets_min": 14, "dry_ml": 8},
+
+ "money": {"hold_share": 0.85, "food_hold": 0.4, "keep": 150, "thrift_keep": 500, "treat_share": 0.2, "cafe_most": 45, "cafe_least": 18, "needs_job_below": 700},
+
+ "work": {"break_after_h": 3.0, "break_from": 11.2, "break_to": 14.2, "stretch_min": [70, 150], "refuse_m": 9, "refuse_min": 12, "refuse_feeling": -12},
+
+ "care": {"ill_from": 25, "rest_from": 30, "weak_health": 40, "clinic_from": 24, "feed_below": 55, "water_every_min": 200, "water_ml": 400, "bring_kind": 0.65, "bring_from": 10, "bring_to": 18, "bring_most": 2, "bring_days": 10, "by_bed_min": 60, "nobody_min": 25, "again_min": 150, "bring_g": {"bun": 140, "banana": 300, "samosa": 120}, "visit_every_h": 40, "escort_wait_min": 45},
+
+ "relations": {"start": 5, "family": ["mother", "father", "son", "daughter", "child", "wife", "husband", "brother", "sister", "grandmother", "grandson", "granddaughter", "grandfather", "cousin"], "drift_per_day": 0.01, "rest": {"family": 55, "friend": 30, "workmate": 15, "neighbour": 8}, "warm": 30, "cold": -22, "friend_from": 35},
+
+ "memory": {
+  "most": 36, "gone_below": 4, "strong": 60, "strong_slower": 3.0,
+  "hear_share": 0.55, "hops_most": 3, "tell_least": 7, "told_most": 8,
+  "kinds": {
+   "helped": {"feeling": 22, "warmth": 9, "days": 9, "news": 0.6},
+   "fed": {"feeling": 34, "warmth": 14, "days": 14, "news": 0.8},
+   "saved": {"feeling": 78, "warmth": 34, "days": 40, "news": 1.0},
+   "cured": {"feeling": 70, "warmth": 28, "days": 40, "news": 1.0},
+   "visited": {"feeling": 20, "warmth": 8, "days": 8, "news": 0.4},
+   "robbed": {"feeling": -65, "warmth": -45, "days": 25, "news": 1.4},
+   "stole": {"feeling": -34, "warmth": -22, "days": 15, "news": 1.4},
+   "insulted": {"feeling": -26, "warmth": -13, "days": 7, "news": 0.9},
+   "praised": {"feeling": 12, "warmth": 4, "days": 3, "news": 0.3},
+   "sorry": {"feeling": 10, "warmth": 4, "days": 4, "news": 0.3},
+   "ignored": {"feeling": -7, "warmth": -2, "days": 2, "news": 0.2},
+   "fun": {"feeling": 16, "warmth": 3, "days": 4, "news": 0.5},
+   "ill": {"feeling": -12, "warmth": 0, "days": 3, "news": 1.2},
+   "died": {"feeling": -30, "warmth": 0, "days": 12, "news": 2.0},
+   "got_job": {"feeling": 12, "warmth": 0, "days": 4, "news": 0.7},
+   "lost_job": {"feeling": -24, "warmth": 0, "days": 5, "news": 0.8},
+   "moved_in": {"feeling": 9, "warmth": 0, "days": 5, "news": 1.3},
+   "treated": {"feeling": 14, "warmth": 5, "days": 6, "news": 0.3},
+   "good_meal": {"feeling": 10, "warmth": 2, "days": 2, "news": 0.3}
+  },
+  "grief_per_warmth": 1.0, "grief_speaks": 25, "news_days": 4
+ },
+ "recall": {"least": 25, "most_a_day": 2},
+
+ "talk": {"meet_m": 6.0, "again_min": 100, "turn_min": [0.8, 1.6], "turns": [4, 9], "reply_min": [0.4, 0.8], "remember_lines": 10, "town_lines": 12, "tail": 0.45, "ignored_min": 9, "greet_again_h": 5, "ask_again_h": 9, "come_warmth": 35, "come_min": 50, "one_speaker_most": 4, "one_speaker_min": 6},
+
+ "fun": {
+  "slice_min": 30, "together_m": 9, "too_ill": 45,
+  "kinds": {
+   "sit": {"fixture": "seat", "at": ["green", "pond", "cemetery"], "seats": 3, "from": 6, "to": 23},
+   "ball": {"at": ["green"], "from": 7, "to": 21},
+   "music": {"at": ["green", "pond", "tea_stall", "home", "house_1", "house_2", "house_3", "house_4"], "from": 8, "to": 22},
+   "swim": {"fixture": "water", "at": ["pond"], "from": 9, "to": 19},
+   "fish": {"fixture": "water", "at": ["pond"], "from": 5, "to": 21}
+  },
+  "go_from": 9, "go_to": 21.0, "minutes": [50, 130], "invite_min": 45,
+  "catch": {"chance": 0.3, "grams": [80, 220]}
+ },
+
+ "funeral": {"pull": 97, "hour": 16.5, "not_before_h": 26, "gather_min": 75, "stand_min": 40, "cared_from": 14, "ring_m": 2.4, "rows": 5, "apart_m": 2.4},
+
+ "newcomers": {
+  "after_days": [3, 6], "money": [350, 650], "enter": [46, 0, 0],
+  "names": {"f": ["Amara", "Freya", "Mei", "Zofia", "Leila", "Nia", "Camila", "Hana", "Olga", "Tara", "Selma", "Ada", "Priya", "Rana", "Elin"], "m": ["Mateo", "Idris", "Lars", "Tomas", "Ravi", "Emil", "Hugo", "Kwame", "Bao", "Niko", "Rafi", "Otto", "Diego", "Anton", "Yusuf"]},
+  "age": [22, 58],
+  "groups": [["alone"], ["wife", "husband"], ["wife", "wife"], ["husband", "husband"], ["brother", "sister"], ["friend", "friend"]],
+  "likes": ["sit", "ball", "music", "swim", "fish"],
+  "goals": [["a bicycle", 600], ["a long journey", 1500], ["a room full of books", 900], ["a workshop of my own", 2200], ["a good winter coat", 500]],
+  "brings": {"pot": 1, "pan": 1, "bowl": 2, "board": 1, "knife": 1, "spoon": 2, "rice": 600, "salt": 80, "oil": 100, "potato": 480, "onion": 240}
+ }
+}
