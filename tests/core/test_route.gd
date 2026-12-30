@@ -62,3 +62,13 @@ func _through(a: Vector3, b: Vector3) -> String:
 			if AABB(map.centre(id) - size * 0.5, size).grow(-0.1).intersects_segment(a + Vector3.UP, b + Vector3.UP):
 				return id
 	return ""
+
+
+func test_many_towns_are_light() -> void:
+	Sim.new_game(1)
+	var before: int = OS.get_static_memory_usage()
+	var towns: Array[Sim] = []
+	for n: int in 20:
+		towns.append(Sim.new_game(n))
+	var each: float = (OS.get_static_memory_usage() - before) / 20.0 / 1048576.0
+	check(each < 1.0, "a town takes %.2f MB" % each)

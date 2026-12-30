@@ -9,11 +9,19 @@ const AROUND: float = 0.7
 var places: Dictionary
 var fixtures: Dictionary = {}
 var _graph: AStar3D = AStar3D.new()
+static var _shared: TownMap
 var _node_of: Dictionary = {}
 var _edges: Array[PackedInt64Array] = []
 var _walls: Array[AABB] = []
 var _floors: Dictionary[String, FloorPlan] = {}
 var _way_out: Dictionary[Vector3, Array] = {}
+
+
+## The map never changes, so all towns in one program share it: the floor plans are large.
+static func shared() -> TownMap:
+	if _shared == null:
+		_shared = TownMap.new()
+	return _shared
 
 
 func _init() -> void:
