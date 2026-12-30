@@ -21,6 +21,7 @@ func setup(town: Town) -> void:
 	_town = town
 	add_child(eye)
 	eye.near = 0.05
+	eye.far = float(Settings.level().view_m)
 	_probe.radius = float(_d().skin)
 	var roofs: StaticBody3D = StaticBody3D.new()
 	roofs.name = "Roofs"

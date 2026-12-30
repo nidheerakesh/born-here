@@ -49,6 +49,7 @@ func to_start() -> void:
 		player.camera.queue_free()
 		player.queue_free()
 		player = null
+	_backdrop.far = 260.0
 	_backdrop.make_current()
 	_show_player(false)
 	screens.show_start()
@@ -135,6 +136,8 @@ func pause(on: bool) -> void:
 func change_level() -> void:
 	Settings.apply(get_viewport())
 	town.level(Settings.level())
+	if player != null:
+		player.camera.eye.far = float(Settings.level().view_m)
 
 
 # --- While it runs ---

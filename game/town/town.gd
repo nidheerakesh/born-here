@@ -19,6 +19,9 @@ func build(looks: Dictionary = {}) -> void:
 	for id: String in World.sim.map.places:
 		if book.has(id):
 			buildings[id] = place(id, World.sim.map.centre(id))
+			for part: String in book[id].get("goods", []):  # painted food; the real things are drawn instead
+				for n: Node in buildings[id].find_children(part + "*", "Node3D", true, false):
+					(n as Node3D).visible = false
 	buildings["ground"] = place("ground", Vector3.ZERO)
 	scatter = TownScatter.new()
 	light = TownLight.new()

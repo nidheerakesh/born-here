@@ -24,6 +24,7 @@ func build(town: Town) -> void:
 	_dark.roughness = 0.4
 	sky.ground_bottom_color = Color(0.22, 0.21, 0.17)
 	sky.sun_angle_max = 3.0
+	sky.sky_cover = load(Town.DIR + "tex/clouds.png") as Texture2D
 	env.sky = Sky.new()
 	env.sky.sky_material = sky
 	env.background_mode = Environment.BG_SKY
@@ -34,9 +35,8 @@ func build(town: Town) -> void:
 	env.tonemap_white = 3.0
 	env.ssao_intensity = 1.0
 	env.fog_enabled = true
-	env.fog_density = 0.0011
+	env.fog_density = float(Data.dict("play").haze_density)
 	env.fog_sky_affect = 0.0
-	env.fog_aerial_perspective = 0.5
 	var we: WorldEnvironment = WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -90,7 +90,7 @@ func update(with_sky: bool = false) -> void:
 	sun.visible = float(now.energy) > 0.01
 	env.ambient_light_energy = now.ambient
 	env.ambient_light_color = now.fill
-	env.fog_light_color = (now.low as Color).lerp(now.top, 0.25)
+	env.fog_light_color = now.haze
 	for p: ReflectionProbe in _probes:
 		p.ambient_color_energy = _probes[p] * float(now.room)
 		p.intensity = _reflect * lerpf(0.15, 1.0, day)
@@ -98,6 +98,7 @@ func update(with_sky: bool = false) -> void:
 		_next_sky = float(Data.dict("play").sky_every_s)
 		sky.sky_top_color = now.top
 		sky.sky_horizon_color = now.low
+		sky.sky_cover_modulate = now.clouds
 		sky.ground_horizon_color = now.land
 	_lamps(float(now.room))
 
@@ -120,7 +121,7 @@ static func at_hour(h: float) -> Dictionary:
 	return out
 
 
-## Street lamps go by the hour. A room is lit when it is dark and somebody is up in it.
+## Street lamps go by the hour. A room is lit when it is dark and somebody is up in it, or it is open for work.
 func _lamps(room: float) -> void:
 	var l: Dictionary = Data.dict("play").lamps
 	var on: int = 1 if World.sim.clock.between(l.street[0], l.street[1]) else 0
@@ -135,6 +136,9 @@ func _lamps(room: float) -> void:
 		for p: Person in World.sim.living():
 			if p.is_awake():
 				up[p.place] = true
+	for id: String in l.open_lit:  # places of work keep their lamps on while they are open
+		if ThingFacts.open_now(id) == 1:
+			up[id] = true
 	for id: String in _rooms:
 		var lit: bool = up.has(id)
 		if _rooms[id].get("lit") == lit:

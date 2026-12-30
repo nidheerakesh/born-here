@@ -231,11 +231,11 @@ func _price_cards() -> void:
 		if not _cards.has(id):
 			var l: Label3D = Label3D.new()
 			l.font = Look.words_font(true)
-			l.font_size = 48
+			l.font_size = 64
 			l.pixel_size = 0.0007
 			l.modulate = Look.INK
 			l.outline_modulate = Look.CREAM
-			l.outline_size = 22
+			l.outline_size = 26
 			l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			l.no_depth_test = false
 			add_child(l)

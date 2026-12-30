@@ -6,6 +6,8 @@ class_name Player extends CharacterBody3D
 signal told(text: String)
 ## The person wants to speak: to somebody (their id), or to all (0).
 signal wants_talk(to: int)
+## The person steps up to the stove or counter to cook by hand.
+signal wants_kitchen(fixture: String)
 
 const Movement: GDScript = preload("res://sim/core/movement.gd")
 const SLOTS: int = 9
@@ -285,10 +287,10 @@ func do_act(key: String) -> Dictionary:
 		if Vector2(to.x, to.z).length() > 0.2:
 			_yaw = atan2(to.x, to.z)
 	if a.has("own"):
-		if a.own == "talk":
-			wants_talk.emit(int(target.id))
-		else:
-			_door()
+		match a.own:
+			"talk": wants_talk.emit(int(target.id))
+			"kitchen": wants_kitchen.emit(String(target.id))
+			"door": _door()
 		return {"ok": true, "why": ""}
 	return _ask(a.verb, a.args, a.get("who", ""))
 

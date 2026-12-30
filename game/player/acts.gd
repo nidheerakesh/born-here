@@ -3,7 +3,9 @@ class_name Acts extends RefCounted
 ## action keys, so there is never a list to choose from.
 ##
 ## A target is {type: "person" | "item" | "fixture", id, kind, place, at}. An act is
-## {text, verb, args} for the simulation, {text, own: "talk" | "door"} for the client, or {text, no: reason}.
+## {text, verb, args} for the simulation, {text, own: "talk" | "door" | "kitchen"} for the client, or {text, no: reason}.
+
+const KITCHEN: String = "res://game/kitchen/kitchen.tscn"
 
 
 ## {"act": {...}, "other": {...}}. Either may be missing.
@@ -110,6 +112,8 @@ static func _fixture(me: Person, t: Dictionary, held: Item) -> Dictionary:
 	var f: String = t.id
 	var name: String = Words.FIXTURES[t.kind]
 	var empty: Dictionary = {"text": name, "no": Words.NOTHING.hand}
+	if has_kitchen(t):
+		return {"act": {"text": "%s: cook" % name, "own": "kitchen"}}
 	match t.kind:
 		"stove":
 			if held != null and ThingFacts.goes_on_stove(held):
@@ -152,6 +156,11 @@ static func _fixture(me: Person, t: Dictionary, held: Item) -> Dictionary:
 		"ball": return {"act": {"text": "%s: kick" % name, "verb": &"play", "args": {"kind": "ball"}}}
 		"door": return {"act": {"text": Words.door(t.place), "own": "door"}}
 	return {}
+
+
+## True when cooking by hand has its own view here (game/kitchen). Without it the prompts do the work.
+static func has_kitchen(t: Dictionary) -> bool:
+	return t.place == "home" and t.kind in ["stove", "counter"] and ResourceLoader.exists(KITCHEN)
 
 
 static func _work(me: Person, place: String, name: String) -> Dictionary:

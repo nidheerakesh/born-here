@@ -5,6 +5,7 @@ var main: Node3D
 var hud: Hud
 var speech: SpeechLayer
 var page: Control
+var kitchen: Node
 var _root: Control = Control.new()
 var _dark: ColorRect = ColorRect.new()
 var _frames: Label
@@ -51,6 +52,9 @@ func _put(c: Control) -> void:
 
 func show_start() -> void:
 	_player = null
+	if kitchen != null:
+		kitchen.queue_free()
+		kitchen = null
 	hud.visible = false
 	speech.visible = false
 	_dark.color.a = 0.0
@@ -84,6 +88,7 @@ func show_play(player: Player) -> void:
 	_dark.color.a = 1.0
 	player.told.connect(hud.tell)
 	player.wants_talk.connect(show_talk)
+	player.wants_kitchen.connect(show_kitchen)
 	_listen(true)
 
 
@@ -99,6 +104,25 @@ func show_talk(to: int) -> void:
 	t.to = to
 	_listen(false)
 	_open(t)
+
+
+## Hands over to game/kitchen: Kitchen.open(fixture id), until it says `closed`.
+func show_kitchen(fixture: String) -> void:
+	if kitchen == null:
+		kitchen = (load(Acts.KITCHEN) as PackedScene).instantiate()
+		main.add_child(kitchen)
+		kitchen.connect("closed", _kitchen_closed)
+	_player.listening = false
+	hud.visible = false
+	_player.view().visible = false
+	kitchen.call("open", fixture)
+
+
+func _kitchen_closed() -> void:
+	hud.visible = true
+	_player.view().visible = true
+	_player.camera.eye.make_current()
+	_listen(true)
 
 
 func _open(p: Control) -> void:

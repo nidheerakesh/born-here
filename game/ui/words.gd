@@ -73,9 +73,9 @@ static func carried(i: Item) -> String:
 	return (thing(i) + (" " + a if a != "" else "") + off)
 
 
+## The tag on a stall. The name comes with the prompt, when you stand before it.
 static func price_card(row: Dictionary) -> String:
-	var a: String = amount(World.sim.item(row.item), float(row.portion))
-	return "%s%s\n%s" % [row.name, " " + a if a != "" and a != "1" else "", coins(int(row.price))]
+	return coins(int(row.price))
 
 
 static func coins(n: int) -> String:
