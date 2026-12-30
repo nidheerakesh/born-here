@@ -9,14 +9,16 @@ def patchy(x, z):
     return min(max(.5 + .8 * _soft((x * .55 + 4, 0, z * .60)) + .35 * _soft((x * 1.7, 2, z * 1.5)), 0), 1)
 
 
-def turf(p, x0, x1, z0, z1, quiet=False, y=-.012, step=1.0):
-    """Short grass; stripes from mowing, and bare soil in front of the goals unless `quiet`."""
+def turf(p, x0, x1, z0, z1, quiet=False, y=-.012, step=1.0, spot=(0, 0)):
+    """Short grass; stripes from mowing, and bare soil in front of the goals unless `quiet`. `spot` is where in town it lies, so that
+    its rim has the same green as the fields around."""
     nx, nz = round((x1 - x0) / step), round((z1 - z0) / step)
 
     def col(u, v):
         x, z = x0 + (x1 - x0) * u, z0 + (z1 - z0) * v
-        k = 1.02 + .05 * math.sin(z * 2.1) - .10 * patchy(x, z)
-        c = np.array([1.0, 1.02, .92]) * k
+        rim = min(min(x - x0, x1 - x, z - z0, z1 - z) / 3, 1)
+        k = 1 + rim * (.05 * math.sin(z * 2.1) - .08 * patchy(x, z))
+        c = (tone(x + spot[0], z + spot[1]) * (1 - .5 * rim) + np.array([.92, .94, .84]) * .5 * rim) * k
         if not quiet:
             w = max(math.exp(-(((abs(x) - 8.6) / 1.3) ** 2 + ((z - 2.2) / 1.5) ** 2)), .6 * math.exp(-((x / 1.6) ** 2 + ((z - 2.2) / 1.4) ** 2)), .5 * math.exp(-((x / .9) ** 2 + ((z + 8.8) / 1.8) ** 2)))
             c = c * (1 - w) + np.array([.80, .62, .52]) * w
@@ -35,8 +37,8 @@ SPURS = {"home": (-36, -8.85, 1.3, "flags"), "house_1": (-16, -8.6, 1.3, "gravel
          "house_4": (-12, 8.8, 1.3, "flags"), "market": (14, 12.9, 9.0, "gravel"), "tea_stall": (36, 9.0, 1.8, "brick"), "green": (-22, 22.2, 1.6, "soil"), "cemetery": (44, -19.2, 1.5, "gravel")}
 
 # other ways: points, width, material, colour, height above the grass paths' level
-TRACKS = [([(-52.2, 0), (-46.8, 0)], 2.6, "gravel", (240, 212, 156), .012), ([(46.8, 0), (49.3, 0)], 2.6, "soil", (214, 164, 112), .012),
-          ([(-46, 3.6), (-40, 6), (-37.5, 12), (-38, 20), (-34, 24)], .7, "soil", (214, 170, 116), .008),       # a short cut people have worn
+TRACKS = [([(-52.4, 0), (-45.4, 0)], 2.6, "gravel", (240, 212, 156), .012), ([(46.4, 0), (50.6, 0)], 2.6, "soil", (210, 172, 122), .012),
+          ([(-46, 3.6), (-40, 6), (-37.5, 12), (-38, 20), (-34, 24)], .7, "soil", (210, 178, 126), .008),       # a short cut people have worn
           ([(-1.6, 2.85), (-2.8, 6.4)], 1.5, "gravel", (240, 212, 156), .012)]
 
 
@@ -44,7 +46,7 @@ def tone(x, z):
     """Slow changes of green over the fields, so the grass never repeats to the eye."""
     a, b = _soft((x * .043, 0, z * .051)), _soft((x * .13 + 7, 1, z * .15))
     k = min(max(.55 + .75 * a + .45 * b, 0), 1)                 # deep green hollows, sunlit yellow-green rises
-    return np.array([.66, .84, .74]) * (1 - k) + np.array([1.0, 1.0, .84]) * k
+    return np.array([.58, .76, .78]) * (1 - k) + np.array([.98, .94, .80]) * k
 
 
 def ground(m):
@@ -70,11 +72,11 @@ def ground(m):
         path(m.part("paths", shade=False), n, *spur)
     from places import path_patch
     for i, (pts, wide, mat, colour, lift) in enumerate(TRACKS):
-        path_patch(m.part("paths"), pts, wide, mat, colour, PATH + lift, 5 + i)
+        path_patch(m.part("paths"), pts, wide, mat, colour, PATH + lift, 5 + i, (1.2, 1.2) if i < 3 else (.35, .35), .5 if wide > 1 else .36)
     puddles(m)
     for x0, x1, z0, z1 in ((-HALF_X, -76, -HALF_Z, HALF_Z), (-52, HALF_X, -HALF_Z, HALF_Z), (-76, -52, -HALF_Z, -12), (-76, -52, 12, HALF_Z)):
         m.solid(((x0 + x1) / 2, -.5, (z0 + z1) / 2), (x1 - x0, 1, z1 - z0), tag="Land")        # level all over; the pond has its own bed
-    m.note(ends={"kerb": 90.0}, hidden=["puddles"], no_shadow=["grass", "hills", "road", "paths"])
+    m.note(ends={"kerb": 90.0}, hidden=["puddles"], no_shadow=["*"])
 
 
 RINGS = [0, 14, 34, 60, 95, 140, 200]
@@ -100,7 +102,7 @@ def hills(m):
             p = spot(i, r)
             P.append(p)
             k = r / len(rings)
-            C.append(tone(p[0], p[2]) * (1 - .25 * k) * (1 - .10 * k, 1, 1 + .08 * k))
+            C.append(tone(p[0], p[2]) * (1 - .22 * k) * (1 - .26 * k, 1 - .06 * k, 1 + .30 * k))
     P = np.array(P)
     for r in range(len(rings) - 1):
         F += [[r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i] for i in range(n)]
@@ -119,7 +121,6 @@ def road(m):
     r = m.part("road", shade=False)
     (x0, x1), w = ROAD_X, ROAD_Z
     q = np.random.default_rng(6)
-    patches = [(x0 + 5 + (x1 - x0 - 10) * q.random(), (q.random() - .5) * 2.6, .7 + 1.1 * q.random(), .4 + .5 * q.random()) for _ in range(9)]
 
     def col(u, v):
         x, z = x0 + (x1 - x0) * u, -w + 2 * w * v
@@ -127,11 +128,6 @@ def road(m):
         return np.clip(np.array([1.0, .985, .955]) * k, 0, 1)
     s = SIZE["asphalt"]
     r.grid(lambda u, v: (x0 + (x1 - x0) * u, ROAD + .004 * (1 - (2 * v - 1) ** 2), -w + 2 * w * v), 188, 12, "asphalt", None, uv=lambda u, v: ((x0 + (x1 - x0) * u) / s, (-w + 2 * w * v) / s), flip=True, col=col)
-    for x, z, a, b in patches:              # mended places, newer and darker
-        n = 9
-        ring = [(x + a * (.9 + .2 * q.random()) * np.sign(math.cos(t)) * abs(math.cos(t)) ** .5, ROAD + .008, z + b * (.9 + .2 * q.random()) * np.sign(math.sin(t)) * abs(math.sin(t)) ** .5) for t in np.arange(n) / n * 2 * math.pi]
-        pts = [(x, ROAD + .009, z)] + ring
-        r.add(pts, [(0, 1, 0)] * (n + 1), [(p[0] / s + .3, p[2] / s + .4) for p in pts], [[0, 1 + (i + 1) % n, 1 + i] for i in range(n)], "asphalt", np.array([[.70, .70, .70]] * (n + 1)))
     k = m.part("kerb")
     gaps = {1: [], -1: []}
     for x, z, wide, kind in SPURS.values():
@@ -166,9 +162,9 @@ def path(p, name, x, end, wide, kind):
     q = np.random.default_rng(int(abs(x) * 10))
     if kind in ("gravel", "soil"):
         pts = [(x, z0), (x + .12, z0 + (end - z0) * .35), (x - .10, z0 + (end - z0) * .7), (x, end)]
-        path_patch(p, pts, wide * 1.08, kind, (240, 212, 156) if kind == "gravel" else (214, 170, 116), PATH + .012, seed)
+        path_patch(p, pts, wide * 1.08, kind, (240, 212, 156) if kind == "gravel" else (210, 178, 126), PATH + .012, seed, (.12, .7))
         return
-    p.panel((x - wide / 2 - .06, PATH - .006, min(z0, end)), (wide + .12, 0, 0), (0, 0, abs(end - z0)), (0, 1, 0), "soil", (176, 149, 105), step=1.2)
+    path_patch(p, [(x, z0), (x, end)], wide + .02, "soil", (188, 158, 108), PATH - .004, seed, (.05, .05), .34)       # bare earth in the joints, thin at the sides
     if kind == "concrete":
         n = round(abs(end - z0) / 1.5)
         for i in range(n):

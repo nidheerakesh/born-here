@@ -220,6 +220,11 @@ def build(name):
         well(m, (0, 0, 0), hood=(60, 150, 190))
     else:
         globals()[name](m)
+    # Small things by the road stop being drawn where nobody can make them out, and low ones cast no shadow.
+    end, quiet = {"fence_picket": (45, 1), "fence_rail": (60, 1), "letter_box": (45, 1), "planter": (45, 1), "bin": (45, 1), "grave_mound": (45, 1), "headstone_1": (55, 1), "headstone_2": (55, 1),
+                  "headstone_3": (55, 1), "bench": (50, 0), "washing_line": (55, 0), "public_well": (70, 0)}.get(name, (0, 0))
+    if end:
+        m.note(ends={"": float(end), **m.info.get("ends", {})}, **({"no_shadow": ["*"]} if quiet else {}))
     m.folder = "street"
     m.light = dict(near=.4, far=2, rays=32, strength=.85, room=0, ground=True)
     return m

@@ -5,9 +5,11 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from kit import tint
+from kit import lin, tint
+from materials import BARE, LAYERS
 from paths import OUT
 
+CHROME = lin((.86, .87, .88))
 AXES = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)      # Godot to Blender
 SEE_THROUGH = ("glass", "jar", "flame", "leaves", "plants", "water", "pond")
 
@@ -49,6 +51,7 @@ def shade(model, near=0.9, far=7.0, rays=40, strength=0.70, room=0.28, ground=Tr
                 shiny[f] = True
         P, N, C = np.concatenate(part.p), np.concatenate(part.n), np.concatenate(part.c)
         seen = {}
+        tiles = {i for f, m in zip(part.f, part.m) if m in ("roof", "decor") for i in f}        # a chimney must not stain the whole roof, nor a frame its picture
         for i in np.nonzero(~skip)[0]:
             n = N[i]
             key = (*np.round(P[i], 3), *np.round(n, 1))
@@ -69,8 +72,71 @@ def shade(model, near=0.9, far=7.0, rays=40, strength=0.70, room=0.28, ground=Tr
                             a += (1 - hit / near) ** 1.3
                 k = (1 - (strength if not shiny[i] else strength * .5) * a / rays) * (1 - room * max(0.0, b / rays - 0.45) / 0.55)
                 seen[key] = k
-            C[i] = C[i] * k ** WARM
+            C[i] = C[i] * (max(k, .90) if i in tiles else k) ** WARM
         part.c = [C]
+
+
+def back_faces(P, faces):
+    """Open sheets of cloth are seen from both sides, closed cushions are not: returns the faces that need a back."""
+    key, ids, up = {}, [], {}
+    for q in np.round(P, 4):
+        ids.append(key.setdefault(tuple(q), len(key)))
+
+    def top(i):
+        while up.setdefault(i, i) != i:
+            i = up[i]
+        return i
+    edges = {}
+    for f in faces:
+        for a, b in zip(f, f[1:] + f[:1]):
+            a, b = ids[a], ids[b]
+            if a != b:
+                up[top(a)] = top(b)
+                edges[min(a, b), max(a, b)] = edges.get((min(a, b), max(a, b)), 0) + 1
+    loose = {top(a) for (a, _), n in edges.items() if n == 1}
+    high = {}
+    for i, q in zip(ids, P):
+        lo, hi = high.get(top(i), (9e9, -9e9))
+        high[top(i)] = min(lo, q[1]), max(hi, q[1])
+    loose = {k for k in loose if high[k][1] - high[k][0] > .02}        # nobody looks under a mat
+    return [f for f in faces if top(ids[f[0]]) in loose]
+
+
+def to_sheet(part):
+    """Gives a part's solid surfaces the one shared material, and returns for each point its texture layer."""
+    layer = np.zeros((part.count, 2))
+    cloth = [f for f, m in zip(part.f, part.m) if m == "cloth"]
+    if cloth and not part.name.startswith("bed"):         # bedding lies on its mattress
+        used = sorted({i for f in cloth for i in f})
+        P, N, UV, C = (np.concatenate(q) for q in (part.p, part.n, part.uv, part.c))
+        back = back_faces(P, cloth)
+        if back:
+            new = {i: part.count + k for k, i in enumerate(sorted({i for f in back for i in f}))}
+            pick = list(new)
+            part.p, part.n, part.uv, part.c = [P, P[pick]], [N, -N[pick]], [UV, UV[pick]], [C, C[pick]]
+            part.f += [[new[i] for i in f][::-1] for f in back]
+            part.m += ["cloth"] * len(back)
+            part.count += len(pick)
+            layer = np.zeros((part.count, 2))
+    c = np.concatenate(part.c)
+    for k, (f, m) in enumerate(zip(part.f, part.m)):
+        m = "cloth" if m == "padding" else m
+        if m.startswith("trail_"):
+            layer[f, 0] = LAYERS.index(m[6:])
+            part.m[k] = "trail"
+            continue
+        if m in LAYERS:
+            layer[f] = LAYERS.index(m), 0
+        elif m in BARE:
+            layer[f] = -1 - BARE[m][1], BARE[m][0]
+        else:
+            continue
+        part.m[k] = "sheet"
+    c[layer[:, 0] < -1.5] *= CHROME
+    part.c = [c]
+    for start, a in part.fade:
+        layer[start:start + len(a), 1] = a
+    return layer
 
 
 def write(model, folder="", colour_floor=0.012):
@@ -80,6 +146,7 @@ def write(model, folder="", colour_floor=0.012):
         if not part.count:
             ob = bpy.data.objects.new(part.name, None)
         else:
+            layer = to_sheet(part) if getattr(model, "sheet", True) else None
             P = np.concatenate(part.p)
             N, UV, C = np.concatenate(part.n), np.concatenate(part.uv), np.clip(np.concatenate(part.c), colour_floor, 1)
             faces = []
@@ -103,8 +170,13 @@ def write(model, folder="", colour_floor=0.012):
             me.polygons.foreach_set("use_smooth", [True] * len(faces))
             vi = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", vi)
             me.uv_layers.new(name="UVMap").data.foreach_set("uv", UV[vi].astype(np.float32).ravel())
+            if {"sheet", "trail"} & set(names):
+                me.uv_layers.new(name="Layer").data.foreach_set("uv", (layer * (1, -1) + (0, 1))[vi].astype(np.float32).ravel())     # glTF turns v over
             attr = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
-            attr.data.foreach_set("color", np.concatenate([C, np.ones((len(C), 1))], 1).astype(np.float32).ravel())
+            hue, own = getattr(model, "hue", 0.0), np.ones((len(C), 1))          # see turn_hue in leaf.gdshader
+            if hue:
+                own[sorted({i for f, m in zip(part.f, part.m) if m in ("foliage", "leaves") for i in f} - part.keep)] = 1 + hue / 2 if hue < 0 else .5 - hue / 2
+            attr.data.foreach_set("color", np.concatenate([C, own], 1).astype(np.float32).ravel())
             me.normals_split_custom_set((N[vi] @ AXES.T).tolist())
             me.validate(); me.update()
             ob = bpy.data.objects.new(part.name, me)
@@ -136,7 +208,8 @@ def write(model, folder="", colour_floor=0.012):
             print(f"   {t:6d} {k}", flush=True)
         for k, t in sorted(tally.items(), key=lambda q: -q[1]["triangles"])[:30]:
             print(f"   {k:28s}{t['triangles']:7d}", flush=True)
-    return {"triangles": total, "far_triangles": far, "materials": names, "parts": len(model.parts), "kb": os.path.getsize(path) // 1024}
+    goods = [k for k in model.parts if k.startswith("goods")]
+    return {"triangles": total, "far_triangles": far, "materials": names, "parts": len(model.parts), "kb": os.path.getsize(path) // 1024, **({"goods": goods} if goods else {})}
 
 
 def _import(path, root):

@@ -47,15 +47,25 @@ static func bounds(model: Node, far: bool = false) -> AABB:
 	return box
 
 
+## Each mesh counts once: a shadow-only part that shows the same mesh again adds nothing to the model.
 static func triangles(model: Node, far: bool) -> int:
 	var sum: int = 0
 	for m: MeshInstance3D in meshes(model):
+		if borrowed(m, model):
+			continue
 		if String(m.name).ends_with("_far") == far:
 			for i: int in m.mesh.get_surface_count():
 				var a: Array = m.mesh.surface_get_arrays(i)
 				var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 				sum += index.size() / 3
 	return sum
+
+
+## True for a part that only casts a shadow and uses the mesh of another, drawn part.
+static func borrowed(part: MeshInstance3D, model: Node) -> bool:
+	if part.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+		return false
+	return meshes(model).any(func(m: MeshInstance3D) -> bool: return m != part and m.mesh == part.mesh and m.cast_shadow != part.cast_shadow)
 
 
 ## Every surface must use one of the town's shared materials.

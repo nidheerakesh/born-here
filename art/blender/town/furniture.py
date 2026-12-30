@@ -57,8 +57,8 @@ def stove(m, x, z, name="stove", colour=WHITE, w=0.6, top=0.9, worn=True, y=0.0)
     for i, (bx, bz) in enumerate(spots, 1):
         r = (.042, .034, .050, .034)[i - 1]
         s.push((bx, top - .006, bz))
-        s.lathe([(0, .0), (r + .022, .0), (r + .018, .006), (r + .004, .008), (r + .002, .018), (r - .004, .020), (0, .020)], "metal", (120, 116, 110), n=14)
-        s.lathe([(0, .020), (r - .002, .020), (r, .024), (r - .006, .029), (0, .030)], "iron", BLACK, n=14)
+        s.lathe([(0, .0), (r + .022, .0), (r + .018, .006), (r + .004, .008), (r + .002, .018), (r - .004, .020), (0, .020)], "metal", (120, 116, 110), n=10)
+        s.lathe([(0, .020), (r - .002, .020), (r, .024), (r - .006, .029), (0, .030)], "iron", BLACK, n=10)
         s.pop()
         fl = m.part(f"{name}_flame_{i}", (x + bx, y + top + .012, z + bz))
         fl.push((x + bx, y + top + .012, z + bz))
@@ -74,7 +74,7 @@ def stove(m, x, z, name="stove", colour=WHITE, w=0.6, top=0.9, worn=True, y=0.0)
         kx = (-.21, -.075, .075, .21)[i - 1] * w / .6
         kn = m.part(f"{name}_knob_{i}", (x + kx, y + top - .115, z + f + .019))
         kn.push((x + kx, y + top - .115, z + f + .019), pitch=90)
-        kn.lathe([(0, 0), (.038, 0), (.040, .006), (.034, .012), (.032, .028), (.026, .036), (0, .038)], "gloss", KNOB, n=18, crease=60)
+        kn.lathe([(0, 0), (.038, 0), (.040, .006), (.034, .012), (.032, .028), (.026, .036), (0, .038)], "gloss", KNOB, n=12, crease=60)
         kn.box((0, .040, 0), (.016, .016, .058), "gloss", KNOB, 0)
         kn.box((0, .0485, -.017), (.007, .003, .018), "plain", (255, 250, 238), 0)
         kn.pop()
@@ -286,16 +286,16 @@ def chair(m, name, at, yaw=0.0, colour=WOOD, seat="wood", back="slats", h=.45, s
 
 def stool(p, at, h=.45, r=.16, colour=WOOD, yaw=0.0, mat="wood"):
     p.push(at, yaw=yaw)
-    p.lathe([(0, h - .05), (r - .010, h - .05), (r + .006, h - .040), (r + .008, h - .014), (r - .010, h), (r * .5, h - .004), (0, h - .006)], mat, colour, n=20, crease=60)
+    p.lathe([(0, h - .05), (r - .010, h - .05), (r + .006, h - .040), (r + .008, h - .014), (r - .010, h), (r * .5, h - .004), (0, h - .006)], mat, colour, n=14, crease=60)
     for k in range(4):
         a = math.radians(45 + 90 * k)
         c, s = math.cos(a), math.sin(a)
-        p.cyl((c * r * 1.05, 0, s * r * 1.05), (c * r * .66, h - .028, s * r * .66), .012, mat, colour, n=8, r2=.015)
+        p.cyl((c * r * 1.05, 0, s * r * 1.05), (c * r * .66, h - .028, s * r * .66), .012, mat, colour, n=6, r2=.015)
     for k in range(4):
         a, b = math.radians(45 + 90 * k), math.radians(135 + 90 * k)
         yy = h * (.32 if k % 2 else .42)
         g = r * (1.05 - .39 * yy / h)
-        p.cyl((math.cos(a) * g, yy, math.sin(a) * g), (math.cos(b) * g, yy, math.sin(b) * g), .008, mat, colour, n=6)
+        p.cyl((math.cos(a) * g, yy, math.sin(a) * g), (math.cos(b) * g, yy, math.sin(b) * g), .008, mat, colour, n=5, ends=False)
     p.pop()
 
 
@@ -402,13 +402,13 @@ def curtain(p, x0, x1, y0, y1, colour, folds=6, deep=.05, mat="cloth", two=True,
         a = (1 - v) * .5 + .5
         s = u * folds * 2 * math.pi + seed
         return np.array([x0 + (x1 - x0) * u + .012 * math.sin(s * 2) * a, y0 + (y1 - y0) * v + .006 * math.sin(s), deep * a * (.7 * math.sin(s) + .3 * math.sin(s * 1.7 + 1 + v * 1.5))])
-    p.grid(fn, folds * 4, 2, "decor" if c else mat, None if c else colour, uv=(lambda u, v: c(u, v)) if c else None, col=lambda u, v: .88 + .12 * math.sin(u * folds * 2 * math.pi + seed))
+    p.grid(fn, folds * 4, 1, "decor" if c else mat, None if c else colour, uv=(lambda u, v: c(u, v)) if c else None, col=lambda u, v: .88 + .12 * math.sin(u * folds * 2 * math.pi + seed))
 
 
 def rod(p, x0, x1, y, z=0.0, colour=(146, 92, 58)):
     p.cyl((x0, y, z), (x1, y, z), .014, "wood", colour, n=6, ends=False)
     for x in (x0, x1):
-        p.ball((x, y, z), .036, "wood", colour, 6, 4)
+        p.ball((x, y, z), .036, "wood", colour, 6, 3)
 
 
 def rug(p, at, w, d, name, yaw=0.0):
@@ -428,14 +428,14 @@ def pendant(m, name, at, drop, r=.16, colour=(70, 92, 84), style="dome"):
     p = m.part(name, at)
     r *= 1.22
     p.push(at)
-    p.lathe([(0, 0), (.060, 0), (.054, -.026), (.016, -.036)], "plain", (226, 222, 212), n=14)
+    p.lathe([(0, 0), (.060, 0), (.054, -.026), (.016, -.036)], "plain", (226, 222, 212), n=10)
     p.cyl((0, -.02, 0), (0, -drop + .12, 0), .0035, "plain", BLACK, n=6)
     p.push((0, -drop, 0))
     if style == "dome":
         out = [(.030, .150), (.040, .132), (.060, .122), (r * .50, .108), (r * .78, .070), (r * .95, .025), (r, 0)]
     else:
         out = [(.022, .17), (r * .45, .165), (r * .9, 0), (r * .92, 0)]
-    p.lathe(out + [(r - .012, 0)] + [(max(a - .012, .01), b - .010) for a, b in out[::-1][1:]], "cloth" if style != "dome" else "glaze", colour, n=14, crease=50)
+    p.lathe(out + [(r - .012, 0)] + [(max(a - .012, .01), b - .010) for a, b in out[::-1][1:]], "cloth" if style != "dome" else "glaze", colour, n=12, crease=50)
     p.pop(); p.pop()
     b = m.part(name + "_bulb", (at[0], at[1] - drop + .04, at[2]), name)
     b.lathe([(0, -.038), (.024, -.033), (.040, -.006), (.034, .022), (.017, .048), (.017, .066)], "glow", None, at=(at[0], at[1] - drop + .035, at[2]), n=10)
@@ -454,7 +454,7 @@ def books(p, at, w, h=.24, yaw=0.0, name="books", d=.15):
 def pot_plant(p, at, r=.09, h=.15, leaf=5, tall=.34, colour=(214, 112, 72), n=9, wide=.8, mat="stone"):
     """A plant in a clay pot. `leaf` is a cell of the plants sheet."""
     p.push(at)
-    p.lathe([(0, 0), (r * .74, 0), (r * .84, h * .10), (r * 1.02, h * .70), (r * 1.20, h * .72), (r * 1.24, h * .80), (r * 1.22, h * .97), (r * 1.14, h), (r * .98, h * .98), (r * .94, h * .86), (0, h * .84)], "plaster", colour, n=12)
+    p.lathe([(0, 0), (r * .74, 0), (r * .84, h * .10), (r * 1.02, h * .70), (r * 1.20, h * .72), (r * 1.24, h * .80), (r * 1.22, h * .97), (r * 1.14, h), (r * .98, h * .98), (r * .94, h * .86), (0, h * .84)], "plaster", colour, n=10)
     p.lathe([(0, h * .86), (r * .93, h * .85)], "soil", None, n=9)
     c = cell(leaf)
     for k in range(n):
@@ -470,10 +470,10 @@ def pot_plant(p, at, r=.09, h=.15, leaf=5, tall=.34, colour=(214, 112, 72), n=9,
 def jar(p, at, r=.045, h=.13, fill=None, lid=(232, 150, 70), level=.75, mat="flesh"):
     """A glass jar with dry goods inside."""
     p.push(at)
-    p.lathe([(0, .002), (r - .004, .002), (r, .010), (r, h * .82), (r * .80, h * .93), (r * .80, h)], "jar", None, n=12)
+    p.lathe([(0, .002), (r - .004, .002), (r, .010), (r, h * .82), (r * .80, h * .93), (r * .80, h)], "jar", None, n=10)
     if fill:
-        p.lathe([(0, .004), (r - .005, .005), (r - .004, h * level), (0, h * level + .004)], "plaster", fill, n=10)
-    p.lathe([(r * .98, h * .93), (r * 1.02, h + .012), (r * .90, h + .026), (0, h + .028)], "wood", lid, n=12)
+        p.lathe([(0, .004), (r - .005, .005), (r - .004, h * level), (0, h * level + .004)], "plaster", fill, n=8)
+    p.lathe([(r * .98, h * .93), (r * 1.02, h + .012), (r * .90, h + .026), (0, h + .028)], "wood", lid, n=10)
     p.pop()
 
 
@@ -523,10 +523,10 @@ def shoes(p, at, colour, yaw=0.0, size=.26):
 def bottle(p, at, r=.034, h=.24, colour=None, mat="jar", neck=.35, fill=None, cap=(60, 56, 52)):
     p.push(at)
     q = h * (1 - neck)
-    p.lathe([(0, 0), (r - .003, 0), (r, .005), (r, q), (r * .55, q + h * neck * .45), (r * .36, q + h * neck * .55), (r * .36, h)], mat, colour, n=10, crease=60)
+    p.lathe([(0, 0), (r - .003, 0), (r, .005), (r, q), (r * .55, q + h * neck * .45), (r * .36, q + h * neck * .55), (r * .36, h)], mat, colour, n=8, crease=60)
     if fill:
         p.lathe([(0, .004), (r - .004, .004), (r - .004, q * .8), (0, q * .8)], "gloss", fill, n=8)
-    p.lathe([(r * .42, h - .018), (r * .42, h + .006), (0, h + .007)], "plain", cap, n=8)
+    p.lathe([(r * .42, h - .018), (r * .42, h + .006), (0, h + .007)], "plain", cap, n=6)
     p.pop()
 
 

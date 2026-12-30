@@ -5,6 +5,8 @@ from atlases import FOOD
 from decor import *
 from furniture import *
 from kit import Model, _soft, cell, tint, turn
+from ground import tone
+from merge import indoors
 from market import sack
 from shell import Wall, board, ceiling, far_shell, floor, gable_roof, gable_top, partition
 
@@ -40,7 +42,7 @@ def bench(m, p, at, yaw=0.0, w=1.6, colour=(226, 150, 86), feet="iron"):
 def clinic(m):
     out, inn, glass = m.part("shell"), m.part("in_walls"), m.part("glass", shade=False)
     x0, x1, zb, zf, H, T = -6.6, 6.6, -4.7, 4.55, 2.75, .22
-    WHITE_, GREEN, PALE = (255, 255, 252), (40, 164, 156), (238, 252, 246)
+    WHITE_, GREEN, PALE = (255, 255, 252), (40, 164, 156), (255, 234, 202)
     eave, pitch = H - .02, 19
     mid = (zb + zf) / 2
     side = lambda s, x: Wall(m, s, (x, 0, mid), zf - zb, H, T, gable_top(s, (x, 0, mid), eave, 5.0, 0, pitch))
@@ -49,11 +51,11 @@ def clinic(m):
     front.door(out, "door", 0, 1.10, 2.10, GREEN, frame=WHITE_, style="panel", window=True, trim=GREEN)
     kw = dict(trim=GREEN, inn=inn)
     for a in (-4.4, -2.2, 2.6, 4.7):
-        front.window(out, glass, a, 1.15, .95, 2.15, WHITE_, (2, 2), **kw)
+        front.window(out, glass, a, 1.15, .95, 2.15, WHITE_, (2, 2), drapes=((255, 212, 134), .14), **kw)
     for a in (-3.0, 1.0, 4.2):          # seen from inside: x = 3.0, -1.0, -4.2
-        back.window(out, glass, a, 1.0, 1.35, 2.15, WHITE_, (2, 1), drapes=((255, 247, 232), .5) if a > 4 else None, **kw)
+        back.window(out, glass, a, 1.0, 1.35, 2.15, WHITE_, (2, 1), drapes=((255, 212, 134), .5 if a > 4 else .14), **kw)
     right.window(out, glass, -2.0, 1.0, 1.0, 2.1, WHITE_, (2, 2), **kw)
-    left.window(out, glass, 1.8, 1.2, 1.0, 2.1, WHITE_, (2, 2), **kw)
+    left.window(out, glass, 1.8, 1.2, 1.0, 2.1, WHITE_, (2, 2), drapes=((255, 212, 134), .14), **kw)
     ws = (front, back, right, left)
     for w in ws:
         w.build(out, inn, "plaster", (252, 250, 240), colour_in=PALE, base=("plaster", (128, 214, 204), .62, .06), step=.7)
@@ -61,15 +63,15 @@ def clinic(m):
     slopes = gable_roof(m, out, -7, 7, -5, 5, eave, pitch, "roof", (48, 160, 154), WHITE_, gutters=(WHITE_, .055, .945, .24, .39))
     far = far_shell(m, [(w, "plaster", (252, 250, 240)) for w in ws], slopes)
     ia, ib, za, zc = x0 + T, x1 - T, zb + T, zf - T
-    floor(inn, ia, ib, za, zc, "tile", (255, 247, 232), step=.8)
-    ceiling(inn, ia, ib, za, zc, H)
+    floor(inn, ia, ib, za, zc, step=.8)
+    ceiling(inn, ia, ib, za, zc, H, beams=6, beam_colour=(214, 156, 100))
     for a, b, z, nz in ((ia, ib, zc, -1), (ia, ib, za, 1)):         # a washable green band round the room, broken at the door
         for u, v in (((a, -.62), (.62, b)) if nz < 0 else ((a, b),)):
-            inn.panel((u, .10, z + nz * .004), (v - u, 0, 0), (0, .80, 0), (0, 0, nz), "plain", (172, 232, 222), step=1.2, lines_v=(.12, .30, .68))
-            inn.box(((u + v) / 2, .915, z + nz * .010), (v - u, .03, .02), "paint", GREEN, 0)
+            inn.panel((u, .10, z + nz * .004), (v - u, 0, 0), (0, .80, 0), (0, 0, nz), "paint", (150, 212, 188), step=1.2, lines_v=(.12, .30, .68))
+            inn.box(((u + v) / 2, .915, z + nz * .010), (v - u, .035, .024), "wood", (214, 156, 100), 0)
     for x, nx in ((ia, 1), (ib, -1)):
-        inn.panel((x + nx * .004, .10, za), (0, 0, zc - za), (0, .80, 0), (nx, 0, 0), "plain", (172, 232, 222), step=1.2, lines_v=(.12, .30, .68))
-        inn.box((x + nx * .010, .915, (za + zc) / 2), (.02, .03, zc - za), "paint", GREEN, 0)
+        inn.panel((x + nx * .004, .10, za), (0, 0, zc - za), (0, .80, 0), (nx, 0, 0), "paint", (150, 212, 188), step=1.2, lines_v=(.12, .30, .68))
+        inn.box((x + nx * .010, .915, (za + zc) / 2), (.024, .035, zc - za), "wood", (214, 156, 100), 0)
     p = m.part("in_rooms")
     waiting(m, p, ia, zc)
     # desk: the clinician sits behind it and faces the door
@@ -95,7 +97,8 @@ def clinic(m):
     extras(m, p, ia, ib, za)
     m.info.setdefault("points", {}).update({"desk_front": [.0, 0, -1.2], "desk_seat": [.1, .47, -2.7], "bed_1_front": [-2.6, 0, -2.2]})
     for i, (x, z) in enumerate(((0, -1.6), (-3.8, 1.6), (4.0, 1.2), (-4.0, -3.0)), 1):
-        pendant(m, f"lamp_{i}", (x, H - .001, z), .42, .19, (46, 166, 158))
+        pendant(m, f"lamp_{i}", (x, H - .001, z), .60, .20, (244, 172, 74))
+        m.info["lights"][-1].update(range=4.6, energy=2.6)             # a warm pool under each lamp, not an even flood
     # outside: ramp with rail, sign, bench, pots
     out.box((0, -.07, zf + .36), (2.4, .16, .74), "concrete", (207, 196, 179), .012)
     for s in (-1, 1):
@@ -109,8 +112,8 @@ def clinic(m):
     m.solid((-1.45, .2, zf + .22), (.32, .4, .32), tag="pot"); m.solid((1.55, .2, zf + .22), (.32, .4, .32), tag="pot")
     bench(m, out, (-3.3, 0, zf + .24), 0, 1.5, feet="stone")
     out.box((5.7, .55, zb - .22), (.8, .8, .34), "metal", (223, 219, 208), .012); m.solid((5.7, .5, zb - .20), (.8, 1.0, .36), tag="box")
-    m.note(far_from=70.0, ends={**{k: 24.0 for k in ("in_", "tap", "bed", "chair", "desk", "cabinet", "counter", "screen", "lamp")}, "in_walls": 36.0},
-           probe={"at": [0, 1.38, (za + zc) / 2], "size": [ib - ia + .1, H + .1, zc - za + .1], "colour": [.94, .93, .87]})
+    indoors(m, 70.0, "screen", "counter", "waiting_bench_2")
+    m.note(probe={"at": [0, 1.38, (za + zc) / 2], "size": [ib - ia + .1, H + .1, zc - za + .1], "colour": [.98, .88, .74], "energy": .86})
 
 
 def cross(p, at, yaw):
@@ -148,15 +151,20 @@ def waiting(m, p, ia, zc):
         q.pop()
         m.solid((x, .24, z), (1.7, .48, .48), tag="bench")
         m.info.setdefault("points", {})[f"waiting_{i}"] = [x, .46, z - .02]
+    rug(p, (-3.9, 0, 1.55), 2.5, 1.8, "rug2", 4)
+    rug(p, (.05, 0, -2.05), 2.6, 1.9, "rug", -2)
     p.box((-3.36, .20, zc - .32), (.34, .40, .36), "wood", (198, 132, 69), .006); m.solid((-3.36, .2, zc - .32), (.34, .4, .36), tag="table")
     for i, c in enumerate(((203, 78, 41), (94, 162, 176), (229, 185, 73))):
         p.box((-3.36 + .02 * i, .408 + i * .007, zc - .32), (.20, .006, .27), "plain", c, 0, yaw=14 * i - 12)
-    pot_plant(p, (ia + .62, 0, zc - .60), .16, .32, 10, .80, (124, 180, 157), n=13)
+    pot_plant(p, (ia + .62, 0, zc - .60), .20, .36, 10, 1.15, (240, 132, 84), n=13)
     m.solid((ia + .62, .3, zc - .60), (.4, .6, .4), tag="plant")
     clock(p, (.95, 2.15, zc - .012), .15, 180, (46, 140, 140))
-    for i, (x, w, h, n) in enumerate(((-3.36, .42, .30, "hills"), (1.5, .34, .44, "notice"))):
+    for i, (x, w, h, n) in enumerate(((-3.31, .46, .36, "hills"), (1.45, .34, .44, "notice"))):
         picture(p, (x, 1.58, zc - .010), w, h, n, 180, WOOD) if i == 0 else poster(p, (x, 1.55, zc - .010), w, h, n, 180, 1)
-    p.box((0, .008, zc - .55), (1.2, .014, .75), "weave", (46, 140, 140), .004)
+    p.box((0, .008, zc - .55), (1.2, .014, .75), "weave", (232, 142, 84), .004)
+    for z, y, w, h, n, c in ((.36, 1.62, .66, .48, "sea", WOOD), (-.28, 1.72, .30, .30, "bird", (240, 132, 84)), (-.28, 1.28, .30, .30, "fruit", (46, 166, 158))):
+        picture(p, (ia + .008, y, z), w, h, n, 90, c)
+    picture(p, (.30, 1.82, -4.47), .72, .50, "hills", 0, WOOD); picture(p, (4.72, 1.66, -4.47), .40, .40, "abstract", 0, (240, 132, 84))
 
 
 def treatment(m, p, ia, za):
@@ -183,8 +191,8 @@ def treatment(m, p, ia, za):
     s.tube([(ia + .02, 2.25, -1.75), (-2.75, 2.25, -1.75), (-2.55, 2.25, -1.95), (-2.55, 2.25, za + .02)], .011, "metal", STEEL, n=6)
     for x in (-5.0, -3.4):
         s.cyl((x, 2.25, -1.75), (x, 2.74, -1.75), .006, "metal", STEEL, n=5)
-    s.push((0, 0, -1.75)); curtain(s, ia + .06, ia + .95, .30, 2.24, (168, 226, 226), 9, .06, seed=1); s.pop()
-    s.push((-2.55, 0, za + .06), yaw=-90); curtain(s, .02, .55, .30, 2.24, (168, 226, 226), 6, .06, seed=4); s.pop()
+    s.push((0, 0, -1.75)); curtain(s, ia + .06, ia + .95, .30, 2.24, (255, 206, 140), 9, .06, seed=1); s.pop()
+    s.push((-2.55, 0, za + .06), yaw=-90); curtain(s, .02, .55, .30, 2.24, (255, 206, 140), 6, .06, seed=4); s.pop()
     # trolley with steel trays
     t = (-2.95, 0, -3.95)
     for y in (.35, .82):
@@ -243,7 +251,7 @@ def cabinet(m, at, w):
                     bottle(c, (a, y, z + .13 + .04 * q.random()), .020 + .008 * q.random(), .10 + .08 * q.random(), ((184, 89, 26), (255, 247, 232), (129, 188, 178), (100, 142, 170))[q.integers(0, 4)], "gloss", .3, cap=(255, 247, 232))
                 else:
                     c.box((a, y + .035, z + .14), (.05, .07 + .02 * q.random(), .08), "plain", ((255, 247, 232), (88, 167, 184), (223, 97, 45), (237, 208, 101))[q.integers(0, 4)], 0, yaw=8 * q.random())
-            a += .062 + .035 * q.random()
+            a += .090 + .045 * q.random()
             i += 1
     for s in (-1, 1):
         d = m.part(f"cabinet_glass_door_{1 if s < 0 else 2}", (x + s * (w / 2 - .002), 1.42, z + .315), "cabinet")
@@ -261,9 +269,9 @@ def wet_side(m, p, ib, za):
     z = za + .33
     c = m.part("counter", (4.2, 0, z))
     col = (96, 204, 196)
-    cupboard(c, 2.75, 4.55, z, (255, 247, 232), 3, 2, wood="plain")
-    cupboard(c, 4.55, ib - .02, z, (255, 247, 232), 3, 0, wood="plain")
-    worktop(c, 2.73, 4.5, za, za + .64, "plain", (221, 223, 210)); worktop(c, 4.5, ib, za, za + .64, "plain", (221, 223, 210), hole=(4.68, 5.32, za + .16, za + .58))
+    cupboard(c, 2.75, 4.55, z, (112, 190, 168), 3, 2, wood="paint")
+    cupboard(c, 4.55, ib - .02, z, (112, 190, 168), 3, 0, wood="paint")
+    worktop(c, 2.73, 4.5, za, za + .64, "wood", (214, 156, 100)); worktop(c, 4.5, ib, za, za + .64, "wood", (214, 156, 100), hole=(4.68, 5.32, za + .16, za + .58))
     sink(m, 5.0, z + .02, w=.62, d=.40, kind="ceramic")
     m.solid(((2.75 + ib) / 2, .45, z), (ib - 2.75, .9, .62), tag="counter")
     for i, x in enumerate(np.arange(2.82, ib - .05, .15)):
@@ -289,9 +297,9 @@ def wet_side(m, p, ib, za):
 
 
 def extras(m, p, ia, ib, za):
-    """Wheelchair, chairs along the wall, files behind the desk, a floor stripe that leads to the couch."""
+    """Wheelchair, chairs along the wall, files behind the desk."""
     for i, z in enumerate((-.10, .62, 1.34, 2.06), 3):
-        chair(m, f"chair_{i}", (ia + .34, 0, z), 90, (46, 166, 158), "cloth", "slats", paint=True, fabric=((255, 206, 104), (244, 124, 84))[i % 2])
+        chair(m, f"chair_{i}", (ia + .34, 0, z), 90, ((46, 166, 158), (218, 150, 92))[i % 2], "cloth", "slats", paint=i % 2 == 0, fabric=((255, 206, 104), (244, 124, 84))[i % 2])
     for i in range(2):
         p.box((.95 + i * .50, .66, za + .26), (.48, 1.30, .50), "plain", (255, 214, 120), .008)
         for y in (.20, .52, .84, 1.16):
@@ -302,9 +310,9 @@ def extras(m, p, ia, ib, za):
     p.push((x, 0, z), yaw=-104)
     for s in (-1, 1):
         for r, t, mt, c in ((.29, .014, "plain", (66, 64, 82)), (.265, .006, "chrome", None)):
-            p.tube([(s * .29, .30 + r * math.sin(a), -.06 + r * math.cos(a)) for a in np.linspace(0, 6.2832, 21)], t, mt, c, n=5, ends=False)
-        for k in range(8):
-            a = k * .785
+            p.tube([(s * .29, .30 + r * math.sin(a), -.06 + r * math.cos(a)) for a in np.linspace(0, 6.2832, 17)], t, mt, c, n=4, ends=False)
+        for k in range(6):
+            a = k * 1.047
             p.tube([(s * .29, .30, -.06), (s * .29, .30 + .28 * math.sin(a), -.06 + .28 * math.cos(a))], .0025, "chrome", n=3, ends=False)
         p.tube([(s * .235, .92, -.40), (s * .235, .90, -.27), (s * .235, .44, -.20), (s * .235, .44, .22), (s * .235, .14, .36)], .012, "chrome", n=6)
         p.tube([(s * .235, .66, -.22), (s * .235, .66, .14), (s * .235, .44, .18)], .011, "chrome", n=6); p.box((s * .235, .68, -.03), (.05, .03, .28), "plain", (66, 64, 82), 0)
@@ -313,10 +321,6 @@ def extras(m, p, ia, ib, za):
     p.pillow((0, .46, .02), (.45, .05, .42), "cloth", (61, 116, 153), power=6, nu=12, nv=4); p.pillow((0, .70, -.24), (.45, .44, .035), "cloth", (61, 116, 153), power=6, nu=12, nv=4, pitch=-8)
     p.pop()
     m.solid((x, .45, z), (.80, .9, .72), tag="wheelchair")
-    for a, b in (((0, 3.4), (0, -1.0)), ((0, -1.0), (-2.4, -1.0)), ((-2.4, -1.0), (-2.4, -2.6))):
-        q = np.array([(a[0] + b[0]) / 2, .0015, (a[1] + b[1]) / 2])
-        d = np.abs(np.array(b) - a) + .09
-        p.panel(q - (d[0] / 2, 0, d[1] / 2), (d[0], 0, 0), (0, 0, d[1]), (0, 1, 0), "plain", (74, 190, 180), step=2)
 
 
 def children(m, p, ib, zc):
@@ -333,6 +337,14 @@ def children(m, p, ib, zc):
     for i, c in enumerate(((203, 53, 32), (94, 162, 176), (76, 156, 127), (223, 156, 33))):
         p.box((x - .12 + .055 * (i % 3), .505 + .05 * (i == 3), z - .05 + .04 * (i % 2)), (.05, .05, .05), "paint", c, .004, yaw=20 * i)
     poster(p, (ib - .008, 1.25, z), .34, .34, "sun", -90, 2); poster(p, (ib - .008, 1.32, z - .55), .30, .30, "fruit", -90, -3)
+    picture(p, (ib - .008, 1.60, .02), .60, .48, "bird", -90, WOOD); picture(p, (ib - .008, 1.66, -2.3), .90, .62, "rug2", -90, (240, 132, 84))
+    shelf(p, (ib - .11, 1.66, z - .1), 1.0, .20, WOOD, yaw=-90)
+    books(p, (ib - .11, 1.685, z + .14), .34, .22, -90, "books2"); pot_plant(p, (ib - .11, 1.68, z - .40), .06, .10, 9, .26, (240, 132, 84), n=7)
+    pot_plant(p, (2.95, .90, -4.22), .08, .14, 5, .36, (46, 166, 158), n=8)
+    pot_plant(p, (5.75, 1.80, 3.75), .12, .18, 9, .54, (240, 132, 84), n=7)        # hangs from the ceiling by three cords
+    for k in range(3):
+        a = k * 2.094
+        p.tube([(5.75 + .14 * math.cos(a), 1.96, 3.75 + .14 * math.sin(a)), (5.75, 2.75, 3.75)], .004, "cloth", (255, 236, 200), n=3, ends=False)
     rug(p, (x - .1, 0, z - .1), 1.7, 1.5, "rug", 0)
 
 
@@ -429,22 +441,35 @@ def rail_fence(m, p, pts, gap=2.0, h=1.15, colour=OLD, solid=True, rails=(.42, .
                 m.solid((c[0], h / 2, c[2]), (L, h, .12), yaw=yaw, tag="Fence")
 
 
-def path_patch(p, pts, w, mat, colour=None, y=.0, seed=0.0):
-    """A worn strip of ground through points with ragged edges."""
+def path_patch(p, pts, w, mat, colour=None, y=.0, seed=0.0, ends=(.9, .9), soft=.42):
+    """A worn strip of ground through points. It thins out into the grass at the sides over `soft` metres, and over `ends` metres at
+    its start and finish."""
+    w = w + soft
     pts = np.array(pts, float)
+    for _ in range(3 if len(pts) > 2 else 0):         # feet cut corners: every bend becomes a curve
+        a, b = pts[:-1], pts[1:]
+        pts = np.concatenate([pts[:1], np.stack([a * .75 + b * .25, a * .25 + b * .75], 1).reshape(-1, 2), pts[-1:]])
     seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
     tt = np.concatenate([[0], np.cumsum(seg)]) / seg.sum()
-    n = max(6, int(seg.sum() / .8))
+    n = max(8, int(seg.sum() / .55))
     from kit import SIZE
     ctr = lambda t: np.array([np.interp(t, tt, pts[:, 0]), np.interp(t, tt, pts[:, 1])])
 
     def fn(u, v):
         c, d = ctr(v), ctr(min(v + .01, 1)) - ctr(max(v - .01, 0))
         d = d / max(np.linalg.norm(d), 1e-6)
-        c = c + d * .35 * _soft((u * 5 + seed, 3, v * 9)) * (v < .01 or v > .99)          # ragged ends
         s = (u - .5) * w * (1 + .14 * _soft((v * seg.sum() * 1.4 + seed, u, 0)))
         return (c[0] - d[1] * s, y + .012 * (1 - (2 * u - 1) ** 2) - .012, c[1] + d[0] * s)
-    p.grid(fn, 6, n, mat, colour, uv=lambda u, v: (fn(u, v)[0] / SIZE[mat], fn(u, v)[2] / SIZE[mat]), flip=True)
+    long = seg.sum()
+
+    def edge(u, v):
+        """0 at the rim to 1 on the beaten ground; the shader breaks the line up."""
+        side = min(u, 1 - u) * w / soft
+        tip = min(v * long / max(ends[0], .01) if ends[0] else 9, (1 - v) * long / max(ends[1], .01) if ends[1] else 9)
+        return np.clip(min(side, tip), 0, 1)
+    nu = 8
+    p.fade.append((p.count, np.array([edge(i / nu, j / n) for j in range(n + 1) for i in range(nu + 1)])))
+    p.grid(fn, nu, n, "trail_" + mat, colour, uv=lambda u, v: (fn(u, v)[0] / SIZE[mat], fn(u, v)[2] / SIZE[mat]), flip=True)
     p.n[-1][:] = (0, 1, 0)
 
 
@@ -466,11 +491,11 @@ def farm(m):
         gt.box((x, .68, .030), (.09, .92, .030), "wood", (255, 244, 226), 0)
     board(gt, (.08, .30, -.03), (2.80, 1.05, -.03), .08, .025, "wood", (255, 244, 226), 0)
     gt.pop()
-    path_patch(g, [(-15.0, 0), (-12.8, .3), (-9, .1), (0, 0), (5, -.4), (8.6, -4), (9.6, -7.2)], 1.7, "soil", (214, 164, 112), .0, 3)
+    path_patch(g, [(-15.0, 0), (-12.8, .3), (-9, .1), (0, 0), (5, -.4), (8.6, -4), (9.6, -7.2)], 1.7, "soil", (210, 172, 122), .004, 3, (.2, 1.6))
     well(m, (-11, 0, 0))
     shed(m, p, g)
     yard(m, p, g)
-    m.note(ends={"yard": 60.0, "field_1_": 75.0, "field_2_": 75.0, "well": 80.0, "shed_door": 60.0})
+    m.note(ends={"yard": 55.0, "field_1_": 70.0, "field_2_": 70.0, "well": 60.0, "well_": 40.0, "shed_door": 55.0, "gate": 60.0, "lamp": 45.0}, no_shadow=["field_*", "lamp*", "well_*"])
     m.info["points"].update({"well_front": [-11, 0, 1.3], "crop_store": [-12, 0, -3]})
 
 
@@ -685,22 +710,26 @@ def pond(m):
         box = 12 / max(abs(math.cos(a)), abs(math.sin(a)))
         d = box if r == 9 else min(shore(a) * (r + (.035 * _soft((i * 1.9, 0, 3)) if .9 < r < 1.1 else 0)), box * (.90 + .08 * (r - 1)))
         return d * math.cos(a), d * math.sin(a)
-    for mat, lo, hi in (("soil", 0, 9), ("grass", 9, 12)):          # bare earth up to the shore, grass from there out
+    for mat, lo, hi in (("soil", 0, 9), ("grass", 9, 12), ("trail_gravel", 7, 10)):      # bare earth up to the shore, grass from there out, and sand along the line, thinning into the grass
         P, N, UV, C, F = [], [], [], [], []
         for r in rings[lo:hi + 1]:
             for i in range(n):
                 x, z = spot(i, r)
                 y = depth(x, z)
                 k = 1 - .10 * _soft((x * .5, 0, z * .5))
-                P.append((x, y, z)); N.append(slope(x, z)); UV.append((x / (3.0 if mat == "grass" else 2.4), z / (3.0 if mat == "grass" else 2.4)))
-                C.append(np.array([1, 1, 1]) * k * (.80 if r < 1.06 else 1) if mat == "grass" else np.array([.95, .90, .78]) * k * (.60 if y < WATER else .80))
+                if mat == "trail_gravel":
+                    s.fade.append((s.count + len(P), np.array([(1, 1, .75, 0)[rings.index(r) - 7]])))
+                P.append((x, y + (.012 if mat == "trail_gravel" else 0), z)); N.append(slope(x, z)); UV.append((x / (3.0 if mat == "grass" else 2.4), z / (3.0 if mat == "grass" else 2.4)))
+                C.append(tint("gravel", (236, 212, 160)) * (1 if y > WATER else .8) if mat == "trail_gravel" else tone(x - 64, z) * (.84 if r < 1.06 else 1) if mat == "grass" else np.array([.95, .90, .78]) * k * (.60 if y < WATER else .80))
         for r in range(hi - lo):
             F += [[r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i] for i in range(n)]
         s.add(P, N, UV, F, mat, np.array(C))
     s.shade = False
     w = m.part("pond_water", (0, WATER, 0), shade=False)
-    w.panel((-11.2, WATER, -11.2), (22.4, 0, 0), (0, 0, 22.4), (0, 1, 0), "pond", None, step=2.8)
-    w.c = [np.ones_like(c) for c in w.c]
+    rows, n2 = (0, .45, .72, .84, .92, .98, 1.05), 56           # finer towards the shore; the colour says how shallow it is there
+    P = [(shore(i / n2 * 2 * math.pi) * r * math.cos(i / n2 * 2 * math.pi), WATER, shore(i / n2 * 2 * math.pi) * r * math.sin(i / n2 * 2 * math.pi)) for r in rows for i in range(n2)]
+    F = [[r * n2 + i, r * n2 + (i + 1) % n2, (r + 1) * n2 + (i + 1) % n2, (r + 1) * n2 + i] for r in range(len(rows) - 1) for i in range(n2)]
+    w.add(P, [(0, 1, 0)] * len(P), [(q_[0] / 3, q_[2] / 3) for q_ in P], F, "pond", np.array([[np.clip(1 - (WATER - depth(q_[0], q_[2])) / .45, 0, 1)] * 3 for q_ in P]))
     jetty(m)
     v = m.part("plants", shade=False)
     q = np.random.default_rng(23)
@@ -728,7 +757,7 @@ def pond(m):
         v.ball((x, depth(x, z) + k * .10, z), (k * 1.2, k * .7, k), "stone", (232, 218, 196), 11, 7, shape=lambda t, h, i=i: 1 + .13 * math.sin(2 * t + i) + .10 * math.sin(3 * t + h * 3 + i), rot=turn(q.random() * 360))
     b = m.part("bench_1", (10, 0, -5))
     bench(m, b, (10, depth(10, -5) + .02, -5), -63, 1.6, (184, 141, 94))
-    m.note(walk_on=["bed"], ends={"plants": 60.0, "pads": 60.0}, meta={"water_height": WATER, "deepest": 2.25})
+    m.note(walk_on=["bed"], ends={"plants": 60.0, "pads": 60.0, "bench": 45.0}, no_shadow=["bed", "pads", "plants", "pond_water"], meta={"water_height": WATER, "deepest": 2.25})
     m.info.setdefault("points", {}).update({"jetty_end": [5.1, .10, 0], "bank_1": [9, round(depth(9, 4), 3), 4], "bench_1_sit": [10, .47, -5], "swim": [0, WATER, 0]})
 
 
@@ -777,7 +806,7 @@ def pads(m, q, edge):
 def green(m):
     """A patch of common ground: worn grass, two plain goals, two benches. Its big tree is placed with the others."""
     from ground import turf
-    turf(m.part("turf", shade=False), -12, 12, -10, 10)
+    turf(m.part("turf", shade=False), -12, 12, -10, 10, spot=(-22, 32))
     for n, s in ((1, -1), (2, 1)):
         goal(m, n, (s * 9.6, 0, 2.2), 90 * -s)
     for n, x in ((1, -9), (2, 9)):
@@ -785,7 +814,7 @@ def green(m):
         bench(m, b, (x, 0, -8), 0, 1.7)
         m.info.setdefault("points", {})[f"bench_{n}_sit"] = [x, .46, -7.95]
     m.info["points"].update({"tree": [-6.5, 0, 6.6], "kick_off": [0, 0, 2.2]})
-    m.note(ends={"goal": 90.0})
+    m.note(ends={"goal": 90.0, "goal_1_net": 45.0, "goal_2_net": 45.0, "bench": 45.0}, no_shadow=["turf", "goal_1_net", "goal_2_net"])
 
 
 def goal(m, n, at, yaw):
@@ -860,9 +889,9 @@ def cemetery(m):
         g.pop(); g.pop()
     b = m.part("bench_1", (-6, 0, 5))
     bench(m, b, (-6, 0, 5), 118, 1.5, (184, 154, 114), "stone")
-    turf(m.part("turf", shade=False), -x1 - .3, x1 + .3, zb - .25, zf + .25, quiet=True)
+    turf(m.part("turf", shade=False), -x1 - .3, x1 + .3, zb - .25, zf + .25, quiet=True, spot=(44, -26))
     w = m.part("walk", shade=False)
-    path_patch(w, [(0, 7.0), (0, 4.5), (.1, 1), (0, -3.6)], 1.25, "gravel", (244, 220, 170), .012, 2)
+    path_patch(w, [(0, 7.0), (0, 4.5), (.1, 1), (0, -3.6)], 1.25, "gravel", (244, 220, 170), .012, 2, (.2, 1.4))
     m.info.setdefault("points", {}).update({"bench_1_sit": [-5.95, .46, 4.98]})
     r = 0
     for z in (2.2, -1.2, -4.6):         # where graves can go, facing the walk

@@ -60,7 +60,12 @@ func test_everything_fits_in_the_space_allowed() -> void:
 func test_textures_are_small_enough() -> void:
 	for f: String in DirAccess.get_files_at(ModelCheck.DIR + "tex"):
 		if f.ends_with(".import"):
-			var t: Texture2D = load(ModelCheck.DIR + "tex/" + f.trim_suffix(".import")) as Texture2D
+			var file: Resource = load(ModelCheck.DIR + "tex/" + f.trim_suffix(".import"))
+			if file is TextureLayered:             # the shared sheet: each of its layers counts as one texture
+				var sheet: TextureLayered = file as TextureLayered
+				check(sheet.get_width() <= 1024 and sheet.get_height() <= 1024 and sheet.get_layers() <= 20, f + " has layers that are too big or too many")
+				continue
+			var t: Texture2D = file as Texture2D
 			check(t != null and t.get_width() <= 1024 and t.get_height() <= 1024, f + " is too big or missing")
 
 
@@ -68,6 +73,26 @@ func test_vessels_match_their_models() -> void:
 	var sizes: Dictionary = ModelCheck.read(ModelCheck.DIR + "vessels.json")
 	for n: String in sizes:
 		check(_book.has(n), "no model for vessel " + n)
+
+
+## Food and jars that the game hides when it draws real stock: listed in models.json, there in the model, and under the triangle count like the rest.
+func test_goods_can_be_hidden() -> void:
+	for n: String in ["home", "house_1", "house_2", "house_3", "house_4", "market", "tea_stall"]:
+		var goods: Array = _book[n].get("goods", [])
+		check(not goods.is_empty(), n + " lists no goods")
+		var model: Node3D = ModelCheck.open(_book[n].file)
+		check(ModelCheck.parts(model, goods).is_empty(), n + " has goods in the list but not in the model")
+		model.free()
+
+
+## Buildings cast a plain shadow from afar, made from meshes they already have.
+func test_shadow_parts_borrow_their_mesh() -> void:
+	for n: String in ["home", "house_1", "house_2", "house_3", "house_4", "clinic", "market", "tea_stall"]:
+		var model: Node3D = ModelCheck.open(_book[n].file)
+		for part: String in ["shell_shadow", "far_shadow"]:
+			var m: MeshInstance3D = model.find_child(part, true, false) as MeshInstance3D
+			check(m != null and ModelCheck.borrowed(m, model), "%s: %s is missing or has a mesh of its own" % [n, part])
+		model.free()
 
 
 ## The checks themselves must notice a broken model.
@@ -79,6 +104,10 @@ func test_a_broken_model_is_caught() -> void:
 	mesh.surface_set_material(0, null)
 	knob.mesh = mesh
 	check(ModelCheck.materials(model).size() == 1, "a missing material went unnoticed")
+	var shade: MeshInstance3D = model.find_child("far_shadow", true, false) as MeshInstance3D
+	var was: int = ModelCheck.triangles(model, false)
+	shade.mesh = shade.mesh.duplicate() as Mesh
+	check(not ModelCheck.borrowed(shade, model) and ModelCheck.triangles(model, false) > was, "a shadow part with its own mesh went uncounted")
 	knob.name = "nob"
 	check(ModelCheck.parts(model, _want.place_parts.home).size() == 1, "a missing part went unnoticed")
 	for s: CollisionShape3D in ModelCheck.shapes(model):

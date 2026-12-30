@@ -3,7 +3,9 @@ import math
 import numpy as np
 from decor import *
 from furniture import *
+from goods import on_shelf
 from kit import Model, cell, turn
+from merge import indoors
 from shell import Wall, ceiling, far_shell, floor, gable_roof, partition
 
 NAMES = ["home"]
@@ -21,10 +23,11 @@ def build(_name="home"):
     slopes = gable_roof(m, out, -6, 6, -5, 5, H - .02, 25, "roof", ROOF, FRAME, (206, 82, 54), gutters=((255, 244, 222), .06, .955, .16, .44))
     far = far_shell(m, [(w, "plaster", OUT) for w in walls], slopes)
     top = H + 5 * math.tan(math.radians(25))
-    for p in (out, far):
+    ch = m.part("chimney")        # without a shadow: it made a dark square on the roof
+    for p in (ch, far):
         p.box((-3.5, top - .20, -1.35), (.72, 1.62, .66), "brick", None, .03, roll=2.5)
-    out.box((-3.5, top + .60, -1.35), (.90, .16, .84), "concrete", (250, 232, 200), .03, roll=2.5)
-    out.lathe([(.17, 0), (.19, .02), (.155, .28), (.19, .30), (.195, .36), (.15, .37), (.12, .30), (.12, .05)], "plaster", (214, 112, 72), at=(-3.52, top + .66, -1.35), n=16)
+    ch.box((-3.5, top + .60, -1.35), (.90, .16, .84), "concrete", (250, 232, 200), .03, roll=2.5)
+    ch.lathe([(.17, 0), (.19, .02), (.155, .28), (.19, .30), (.195, .36), (.15, .37), (.12, .30), (.12, .05)], "plaster", (214, 112, 72), at=(-3.52, top + .66, -1.35), n=16)
     wx, wz = WASHROOM
     floor(inn, ix0, wx, iz0, iz1)
     floor(inn, wx, ix1, iz0, wz)
@@ -35,9 +38,10 @@ def build(_name="home"):
     sleeping(m, ix1, iz0)
     wash(m, ix1, iz1)
     outside(m, out)
-    m.wobble(["shell", "glass", "home_far"])
-    ends = {**{k: 24.0 for k in ("in_", "stove", "tap", "bed", "chair", "table", "wardrobe", "counter", "shelf", "lamp")}, "in_walls": 36.0}
-    m.note(far_from=70.0, ends=ends, probe={"at": [0, 1.25, -.1], "size": [ix1 - ix0 + .1, H + .1, iz1 - iz0 + .1]})
+    m.wobble(["shell", "chimney", "glass", "home_far"])
+    indoors(m, 70.0)
+    m.info["no_shadow"].append("chimney")
+    m.note(probe={"at": [0, 1.25, -.1], "size": [ix1 - ix0 + .1, H + .1, iz1 - iz0 + .1]})
     return m
 
 
@@ -91,8 +95,9 @@ def kitchen(m, iz0):
     for i in range(6):
         pts[f"shelf_slot_{i + 1}"] = [-3.25 + (i % 3) * .55, 1.66 if i < 3 else 2.06, iz0 + .12]
     pts["counter_top"] = [-1.5, .90, z]
+    on_shelf(m, [f"shelf_slot_{i}" for i in range(1, 7)], ("pot", "bowls", "jars", "jars", "pot", "bottles"))
     for i, (x, col, lv) in enumerate([(-4.76, (255, 240, 206), .8), (-4.64, (240, 150, 60), .7), (-4.52, (150, 80, 48), .8), (-4.41, (250, 206, 90), .6)]):
-        jar(k, (x, 1.66, iz0 + .09), .054, .13 + .02 * (i % 2), col, level=lv)
+        jar(m.part("goods_shelf"), (x, 1.66, iz0 + .09), .054, .13 + .02 * (i % 2), col, level=lv)
     k.cyl((-1.40, 1.50, iz0 + .05), (-.25, 1.50, iz0 + .05), .006, "chrome", n=8)      # rail with utensils
     for i, x in enumerate((-1.3, -1.16, -1.0)):
         k.tube([(x, 1.515, iz0 + .05), (x, 1.50, iz0 + .058), (x, 1.33 - .02 * i, iz0 + .052)], .005, "metal", STEEL, n=6)
@@ -102,7 +107,7 @@ def kitchen(m, iz0):
             k.box((x, 1.24, iz0 + .052), (.07, .10, .003), "metal", STEEL, .001)
         else:
             for q in range(5):
-                k.tube([(x, 1.30, iz0 + .052), (x + (q - 2) * .012, 1.25, iz0 + .052 + .01 * (q % 2)), (x + (q - 2) * .008, 1.20, iz0 + .052), (x, 1.185, iz0 + .052)], .0014, "chrome", n=4)
+                k.tube([(x, 1.30, iz0 + .052), (x + (q - 2) * .012, 1.25, iz0 + .052 + .01 * (q % 2)), (x + (q - 2) * .008, 1.20, iz0 + .052), (x, 1.185, iz0 + .052)], .0014, "chrome", n=3)
     towel(k, (-.55, 1.50, iz0 + .05), .30, .42, None, pattern="stripes")
     pot_plant(k, (1.42, .90, iz0 + .17), .07, .12, 11, .26, n=10)
     bottle(k, (-3.04, .90, iz0 + .10), .032, .27, (240, 196, 60), "gloss", cap=(206, 190, 150))
@@ -125,7 +130,7 @@ def dish_rack(k, at):
     for s in (-1, 1):
         k.cyl((-.14, .012, s * .07), (.14, .012, s * .07), .003, "chrome", n=6)
     for q in (-.09, -.055):
-        k.lathe([(0, 0), (.05, 0), (.095, .013), (.098, .016), (.05, .006), (0, .005)], "glaze", (226, 222, 208), at=(q, .112, 0), n=22, rot=turn(0, 0, 82))
+        k.lathe([(0, 0), (.05, 0), (.095, .013), (.098, .016), (.05, .006), (0, .005)], "glaze", (226, 222, 208), at=(q, .112, 0), n=14, rot=turn(0, 0, 82))
     k.pop()
 
 

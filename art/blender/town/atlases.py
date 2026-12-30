@@ -373,6 +373,9 @@ def decor():
 
     def put(name, c):
         k = DECOR.index(name)
+        if name in ("hills", "sea", "portrait", "abstract", "bird", "fruit"):       # pictures on a wall must still glow in a lamp-lit room
+            c = np.clip(c, 0, 1) ** .66
+            c = c.mean(-1, keepdims=True) * -.35 + c * 1.35
         out[k // 4 * M:k // 4 * M + M, k % 4 * M:k % 4 * M + M] = np.clip(c, 0, 1)
 
     paper = 1 + 0.02 * cloud(M, 601, 30, 120, 0.3)
