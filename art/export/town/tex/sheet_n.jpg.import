@@ -3,7 +3,7 @@
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
 uid="uid://dp3cgry607ld7"
-path.bptc="res://.godot/imported/sheet_n.jpg-13902ef16813890320c4ec74cb7043e6.bptc.ctexarray"
+path.s3tc="res://.godot/imported/sheet_n.jpg-13902ef16813890320c4ec74cb7043e6.s3tc.ctexarray"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,7 +12,7 @@ metadata={
 [deps]
 
 source_file="res://art/export/town/tex/sheet_n.jpg"
-dest_files=["res://.godot/imported/sheet_n.jpg-13902ef16813890320c4ec74cb7043e6.bptc.ctexarray"]
+dest_files=["res://.godot/imported/sheet_n.jpg-13902ef16813890320c4ec74cb7043e6.s3tc.ctexarray"]
 
 [params]
 
