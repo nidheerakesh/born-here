@@ -749,7 +749,7 @@
  },
  "home": {
   "file": "home.glb",
-  "triangles": 45446,
+  "triangles": 44062,
   "far_triangles": 316,
   "materials": [
    "flame",
@@ -761,7 +761,7 @@
    "water"
   ],
   "parts": 30,
-  "kb": 2231,
+  "kb": 2169,
   "goods": [
    "goods_shelf"
   ]

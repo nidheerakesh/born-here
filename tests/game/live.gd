@@ -306,6 +306,7 @@ func _cook() -> void:
 		k.call("close")
 		await frames(5)
 		say(k.get("is_open") == false and player.listening, "and it gives the keys back")
+		OS.delay_msec(450)  # one press of Esc counts once
 		return
 	for i: Item in sim.carried(1):
 		sim.move_item(i, Sim.at_place("home", World.me().pos))

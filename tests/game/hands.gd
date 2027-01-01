@@ -77,6 +77,8 @@ func _mouths() -> void:
 
 
 func _stove() -> void:
+	# At home the stove opens the kitchen; the keys alone do the work at any other one.
+	var stove: String = "house_1/stove"
 	# The pot fills both hands, so what is taken next goes in the bag, and is then the picked thing.
 	var pot: Item = sim.carried(1, "hands")[0]
 	var shelf: Item = sim.lying_in("home").filter(func(i: Item) -> bool: return i.kind == "shelf")[0]
@@ -86,11 +88,11 @@ func _stove() -> void:
 	say(await aim(rice.id), "the rice can be pointed at: %s" % [player.target])
 	await press("act")
 	say(player.held() != null and player.held().kind == "rice", "what was taken last is the picked thing. %s" % told())
-	await _stand_at("home/stove")
-	await _aim_at(_spot("home/stove"))
+	await _stand_at(stove)
+	await _aim_at(_spot(stove))
 	say(_text("act") == "Stove: put on water", "the pot in the hands still goes on the stove: %s" % _text("act"))
 	await press("act")
-	say(sim.fixture_state.get("home/stove", {}).get("vessel", 0) == pot.id and player.held() != null and player.held().kind == "rice", "and the rice stays picked")
+	say(sim.fixture_state.get(stove, {}).get("vessel", 0) == pot.id and player.held() != null and player.held().kind == "rice", "and the rice stays picked")
 	await aim(pot.id)
 	say(_text("act").begins_with("Pot: add rice"), "so the rice goes in with the same key: %s" % _text("act"))
 	await press("act")
@@ -98,10 +100,10 @@ func _stove() -> void:
 	var heats: Array[int] = []
 	var seen: Array[String] = []
 	for key: String in ["act", "act", "act", "act", "other", "other", "other"]:
-		await _aim_at(_spot("home/stove"))
+		await _aim_at(_spot(stove))
 		await press(key)
 		seen.append("%s %s" % [player.target.get("id", ""), player.acts])
-		heats.append(int(sim.fixture_state["home/stove"].heat))
+		heats.append(int(sim.fixture_state[stove].heat))
 	say(heats == [1, 2, 3, 3, 2, 1, 0], "E turns the flame up and F turns it down: %s %s" % [heats, seen[0]])
 	for i: Item in sim.carried(1):
 		sim.destroy_item(i, "test")
@@ -167,7 +169,7 @@ func _only_what_is_looked_at() -> void:
 
 
 ## A kitchen that only keeps what it was given.
-class Kitchen:
+class EmptyKitchen:
 	extends Node
 	signal closed()
 	signal told(text: String)
@@ -183,7 +185,7 @@ class Kitchen:
 func _kitchen() -> void:
 	var s: Screens = main.get("screens")
 	var town: Town = main.get("town")
-	var k: Kitchen = Kitchen.new()
+	var k: EmptyKitchen = EmptyKitchen.new()
 	await _stand_at("home/stove")
 	var pot: Item = sim.make_item("pot", 1, Sim.at_place("home", World.me().pos))
 	town.things.sync()
