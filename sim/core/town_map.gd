@@ -5,6 +5,10 @@ class_name TownMap extends RefCounted
 const OPEN: Array[String] = ["farm", "pond", "green", "cemetery"]
 ## How far from a wall people go round a corner, in metres.
 const AROUND: float = 0.7
+## The floor plans keep people a little way from walls. Whoever steers by hand can come closer, by this many metres.
+const CLOSER: float = 0.15
+## How much longer than the straight line a way round something may be, in metres, for a steered step.
+const DETOUR: float = 1.0
 
 var places: Dictionary
 var fixtures: Dictionary = {}
@@ -80,6 +84,60 @@ func has_floor_plan(place: String) -> bool:
 ## The nearest place to stand, which is `pos` itself unless something solid is there.
 func standing(pos: Vector3) -> Vector3:
 	return pos if can_stand(pos) else _floors[place_at(pos)].beside(pos)
+
+
+## The way for someone who steers by hand: straight there, round a corner that is in the way, or
+## up to the wall that stops them.
+func steer(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var stop: Vector3 = _straight(from, to)
+	if stop == to:
+		return [to]
+	if can_stand(to):
+		var way: Array[Vector3] = route(from, to)
+		if _length(from, way) <= from.distance_to(to) + DETOUR and _free(from, way):
+			return way
+	return [stop]
+
+
+## Whether every leg of a way can be walked.
+func _free(from: Vector3, way: Array[Vector3]) -> bool:
+	for p: Vector3 in way:
+		if _straight(from, p) != p:
+			return false
+		from = p
+	return true
+
+
+## How far a straight walk gets before something solid.
+func _straight(from: Vector3, to: Vector3) -> Vector3:
+	var steps: int = maxi(ceili(from.distance_to(to) / 0.05), 1)
+	var last: Vector3 = from
+	# Someone lying on a bed is inside it, and can get off it, but not on through the wall.
+	var getting_off: bool = _solid(from)
+	var place: String = place_at(from)
+	# Whoever leans on a house from the street is not in it.
+	var outside: bool = place == "street"
+	for i: int in range(1, steps + 1):
+		var p: Vector3 = from.lerp(to, float(i) / steps)
+		if can_stand(p) if outside else not _solid(p):
+			if getting_off and place_at(p) != place:
+				return from
+			getting_off = false
+			if can_stand(p):
+				last = p
+		elif not getting_off:
+			return last
+	return to
+
+
+## Whether a point is well inside a wall or a piece of furniture.
+func _solid(pos: Vector3) -> bool:
+	if can_stand(pos):
+		return false
+	for by: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK] as Array[Vector3]:
+		if can_stand(pos + by * CLOSER) or can_stand(pos + by * CLOSER * 0.5):
+			return false
+	return true
 
 
 ## Waypoints from one point to another, leaving and entering places by the door and going

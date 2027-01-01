@@ -54,6 +54,63 @@ func test_two_spots_on_one_road_need_no_detour() -> void:
 	check(far < here.distance_to(map.door("house_2")) + 6.0, "walks %s m" % far)
 
 
+## Pushes a player against every building, in short steps as the client sends them.
+func test_a_steered_player_stops_at_walls() -> void:
+	var bad: Array[String] = []
+	var pushes: int = 0
+	for id: String in map.places:
+		if map.places[id].kind in TownMap.OPEN or map.places[id].kind == "tea_stall" or map.places[id].kind == "market":
+			continue
+		var c: Vector3 = map.centre(id)
+		var half: Vector3 = Data.vec(map.places[id].size) * 0.5
+		for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK] as Array[Vector3]:
+			for along: float in range(-8, 9):
+				var out: Vector3 = c + side * (half + Vector3.ONE * 0.4) + side.cross(Vector3.UP) * half * (along / 9.0)
+				if map.place_at(out) != "street" or out.distance_to(map.door(id)) < 1.6:
+					continue
+				for inward: bool in [true, false]:
+					var at: Vector3 = out if inward else map.standing(out - side * 1.6)
+					var dir: Vector3 = -side if inward else side
+					var from: Vector3 = at
+					var deep: bool = false
+					for n: int in 40:
+						for p: Vector3 in map.steer(at, at + dir * 1.6):
+							var next: Vector3 = at.move_toward(p, 0.3)
+							deep = deep or _inside_something(at.lerp(next, 0.5)) or _inside_something(next)
+							at = next
+					pushes += 1
+					if deep:
+						bad.append("%s from %s going %s to %s" % [id, from, dir, at])
+	check(pushes > 400, "only %d pushes" % pushes)
+	check(bad.is_empty(), "%d went through, such as %s" % [bad.size(), bad.slice(0, 5)])
+
+
+func test_a_steered_player_gets_in_by_the_door_and_off_the_bed() -> void:
+	for id: String in ["home", "house_1", "clinic"]:
+		var at: Vector3 = map.door(id)
+		for p: Vector3 in map.route(at, map.centre(id)):
+			while at.distance_to(p) > 0.02:
+				var was: Vector3 = at
+				at = at.move_toward(map.steer(at, at.move_toward(p, 0.4))[0], 0.4)
+				if at.distance_to(was) < 0.001:
+					break
+		check(at.distance_to(map.centre(id)) < 0.6, "%s: stuck at %s" % [id, at])
+	for f: String in map.fixtures:
+		if map.fixtures[f].kind == "bed":
+			var bed: Vector3 = map.fixtures[f].pos
+			var beside: Vector3 = map.standing(bed)
+			same(map.steer(bed, beside).back(), beside, f + " can be left")
+
+
+## Solid here and 25 cm to every side. Walls are at least half a metre deep for the middle of a body.
+func _inside_something(pos: Vector3) -> bool:
+	for x: int in range(-5, 6):
+		for z: int in range(-5, 6):
+			if map.can_stand(pos + Vector3(x, 0, z) * 0.05):
+				return false
+	return true
+
+
 ## The building a straight walk goes through, more than a door's depth in.
 func _through(a: Vector3, b: Vector3) -> String:
 	for id: String in map.places:
