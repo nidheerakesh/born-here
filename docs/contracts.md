@@ -92,7 +92,7 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | `play` | kind, object, stop | Fun: sit, ball, music, swim, fish. `activity` is `{verb: "play", kind, object?, since}` | `not_here`, `closed`, `too_ill`, `too_far`, `in_use`, `bad_kind`, `cannot` |
 | `visit_clinic` | none | Sees the clinic: pays the fee. The sickest of the actor and those of the same home standing close is treated | `not_here`, `closed`, `no_money`, `not_needed` |
 
-`cook` ops: `add` item to vessel by `amount`; `take` a `share` of `lot` from vessel `into` another vessel; `pour` vessel `into` another; `stir`; `cut` a lot, or everything; `crack`; `flatten`.
+`cook` ops: `add` item to vessel by `amount`; `take` a `share` of `lot` from vessel `into` another vessel; `pour` vessel `into` another; `stir`; `cut` a `share` of a lot, a whole lot, or everything; `crack`; `flatten`.
 
 ## Events
 
