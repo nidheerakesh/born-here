@@ -26,7 +26,12 @@ func _ready() -> void:
 	v.add_child(s)
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_theme_constant_override("separation", 8)
-	s.add_child(_rows)
+	var room: MarginContainer = MarginContainer.new()  # for the ring round the row in use, and the scroll bar
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side: String in ["left", "top", "bottom", "right"]:
+		room.add_theme_constant_override("margin_" + side, 5 if side != "right" else 18)
+	s.add_child(room)
+	room.add_child(_rows)
 	v.add_child(_no)
 	_no.visible = false
 	v.add_child(_button(Words.LIVES.back, screens.show_start))

@@ -3,11 +3,15 @@ extends "res://tests/game/live.gd"
 
 ## A wall is there when a line this long through the spot, in and out, meets one.
 const LOOK_M: float = 0.9
+## The simulation may stop this much further from a wall than the body, so the two can stand either side of a border.
+const NEAR_M: float = 0.25
 
 
 func _all() -> void:
 	await boot()
 	World.ask(&"sleep", {"wake": true})
+	main.call("put_player", Vector3(-14, 0, 1))
+	say(World.me().pos.distance_to(Vector3(-14, 0, 1)) < 0.1, "pictures are taken where they are asked for: %s" % World.me().pos)
 	for id: String in ["home", "house_1", "clinic", "tea_stall"]:
 		await _push(id)
 	await _stays_at_the_wall()
@@ -51,8 +55,9 @@ func _push(id: String) -> void:
 			Input.action_release("forward")
 			Input.action_release("run")
 			await frames(12)
-			if World.me().place != sim.map.place_at(player.global_position):
-				through.append("body and person apart at %s" % player.global_position)
+			var apart: float = Vector2(World.me().pos.x - player.global_position.x, World.me().pos.z - player.global_position.z).length()
+			if World.me().place != sim.map.place_at(player.global_position) and apart > NEAR_M:
+				through.append("body and person %.2f m apart at %s" % [apart, player.global_position])
 	say(through.is_empty(), "%s: nobody came through a wall in %d pushes; %d did: %s" % [id, tries, through.size(), through.slice(0, 5)])
 
 

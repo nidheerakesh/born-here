@@ -124,7 +124,7 @@ func _begin() -> void:
 ## Through the same verbs as any other day: over to the bed, a few minutes in it, and up again.
 func _first_morning() -> void:
 	var bed: String = "home/bed_2"
-	World.ask(&"move_to", {"pos": World.sim.map.standing(World.sim.map.fixtures[bed].pos)})
+	World.ask(&"move_to", {"pos": World.sim.map.standing(World.sim.map.fixtures[bed].pos), "find_way": true})
 	for n: int in 40:
 		if World.sim.can_reach_fixture(World.me(), bed) and World.me().path.is_empty():
 			break
@@ -299,7 +299,7 @@ func put_player(at: Vector3) -> void:
 	if place != "street" and place != World.me().place:
 		World.ask(&"move_to", {"place": place, "run": true})
 		_until_there()
-	World.ask(&"move_to", {"pos": at, "run": true})
+	World.ask(&"move_to", {"pos": at, "run": true, "find_way": true})
 	_until_there()
 	player.stand_where_i_am()
 
