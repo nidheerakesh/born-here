@@ -24,7 +24,7 @@ func test_package() -> void:
 		check(need.has(f) or out, "nothing uses it: %s" % f)
 		if not need.has(f):
 			spare.append(f.trim_prefix("res://"))
-	for p: String in ["tests/x.gd", "tools/x.gd", "game/town/bench.gd", "game/town/bench.tscn", "game/town/art_check.gd", "game/town/art_check.tscn"]:
+	for p: String in ["shots/x.png", "tests/x.gd", "tools/x.gd", "game/town/bench.gd", "game/town/bench.tscn", "game/town/art_check.gd", "game/town/art_check.tscn"]:
 		check(left.any(func(e: String) -> bool: return p.match(e)), "not for the player: %s" % p)
 	if not failures.is_empty():
 		print("cost: unused %d: %s" % [spare.size(), ",".join(spare)])

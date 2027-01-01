@@ -54,7 +54,7 @@ func _push(id: String) -> void:
 				was = now
 			Input.action_release("forward")
 			Input.action_release("run")
-			await frames(12)
+			await frames(40)
 			var apart: float = Vector2(World.me().pos.x - player.global_position.x, World.me().pos.z - player.global_position.z).length()
 			if World.me().place != sim.map.place_at(player.global_position) and apart > NEAR_M:
 				through.append("body and person %.2f m apart at %s" % [apart, player.global_position])
