@@ -40,14 +40,14 @@ void fragment() {
 		}
 	}
 	float grainy = 1.0 - mush * 0.85;
-	vec3 c = colour * mix(1.0, (0.55 + 0.45 * smoothstep(0.0, 0.7, top)) * (0.92 + 0.10 * tone), grainy);
+	vec3 c = lit(colour) * mix(1.0, (0.55 + 0.45 * smoothstep(0.0, 0.7, top)) * (0.92 + 0.10 * tone), grainy);
 	float n = noise2(at.xz * 90.0) * 0.6 + noise2(at.xz * 260.0) * 0.4;
 	float b = brown * (0.45 + 1.1 * n);
 	c = browned(c, b);
-	ALBEDO = c * CALM;
+	ALBEDO = shown(c * CALM);
 	vec3 nn = normalize(vec3(-slope.x * 0.55 * grainy, 1.0, -slope.y * 0.55 * grainy));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
 	ROUGHNESS = mix(0.62, 0.24, shine) + 0.3 * smoothstep(0.8, 1.2, brown);
 	SPECULAR = mix(0.5, 0.12, smoothstep(0.8, 1.4, brown));
-	EMISSION = CALM * c * 0.08 * (1.0 - smoothstep(0.6, 1.0, brown));
+	EMISSION = shown(c) * CALM * 0.08 * (1.0 - smoothstep(0.6, 1.0, brown));
 }

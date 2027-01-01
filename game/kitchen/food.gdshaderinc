@@ -1,10 +1,16 @@
 // Shared by everything edible: noise and the way food browns. `brown` is the simulation's number: 0 raw, 0.5 golden, 1 burnt, 1.7 charcoal.
 
-// The browser's renderer adds its lights up brighter, and pale food would lose all its shape in white.
+// The browser's renderer keeps colours as the screen shows them, the other one as amounts of light. The sums here are
+// all made with light: `lit` brings a uniform or a picture to that, `shown` goes back. The browser also adds its lights
+// up brighter, and pale food would lose all its shape in white, hence CALM.
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 const float CALM = 0.74;
+vec3 lit(vec3 c) { return pow(c, vec3(2.2)); }
+vec3 shown(vec3 c) { return pow(max(c, vec3(0.0)), vec3(0.4545)); }
 #else
 const float CALM = 1.0;
+vec3 lit(vec3 c) { return c; }
+vec3 shown(vec3 c) { return c; }
 #endif
 
 float hash(vec2 p) {

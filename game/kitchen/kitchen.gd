@@ -58,6 +58,7 @@ var _flying: Array = []
 var _was_mouse: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _caught: bool = false
 var _open_for: float = 0.0
+var _aside: StandAside = StandAside.new()
 
 static var _k: Dictionary = Data.dict("kitchen")
 
@@ -132,6 +133,7 @@ func _open(fixture: String) -> bool:
 	camera.lean_in(plan, _want_along, get_viewport().get_camera_3d())
 	camera.glide(_want_along, 0.0)
 	_extra.open()
+	_aside.look_for(get_tree().root)
 	set_process(true)
 	set_physics_process(true)
 	_caught = false
@@ -161,6 +163,7 @@ func close() -> void:
 	pointer.boxes.clear()
 	_held_view.clear()
 	_hands.hide_all()
+	_aside.back()
 	sound.hush()
 	_extra.close()
 	visible = false
@@ -183,7 +186,7 @@ func _exit_tree() -> void:
 	FoodMeshes.forget()
 
 
-## Ids of the things drawn here, so that the town can hide its own pictures of them meanwhile.
+## Ids of the things drawn here.
 func drawn() -> Array:
 	return views.keys() + _things.keys() if is_open else []
 
@@ -226,6 +229,7 @@ func _process(delta: float) -> void:
 			v.touch()
 		v.draw()
 	_extra.step(delta)
+	_aside.step(drawn(), me_id)
 	sound.step(self, delta)
 	input.moved = Vector2.ZERO
 

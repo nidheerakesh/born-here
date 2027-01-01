@@ -32,7 +32,7 @@ void fragment() {
 		c = mix(vec3(1.0, 0.36, 0.008), vec3(1.0, 0.50, 0.075), smoothstep(0.5, 1.4, state.x));
 		c = browned(c, max(brown - 0.42, 0.0) * 1.5 * (0.7 + 0.6 * n));
 		ROUGHNESS = mix(0.10, 0.34, smoothstep(0.5, 1.4, state.x)) + 0.4 * smoothstep(0.8, 1.2, brown);
-		EMISSION = CALM * c * 0.16 * (1.0 - smoothstep(0.6, 1.0, brown));
+		EMISSION = shown(c) * CALM * 0.16 * (1.0 - smoothstep(0.6, 1.0, brown));
 		ALPHA = 1.0;
 	} else {
 		c = mix(vec3(0.86, 0.84, 0.70), vec3(0.985, 0.965, 0.90), set);
@@ -40,9 +40,9 @@ void fragment() {
 		c = browned(c, brown * (edge * 1.45 + 0.30 * n) + max(brown - 0.75, 0.0) * 1.2);
 		ROUGHNESS = mix(0.07, 0.27, set) + 0.45 * smoothstep(0.8, 1.2, brown);
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4((n - 0.5) * 0.35 * set, 0.0, (noise2(at.zx * 420.0) - 0.5) * 0.35 * set, 0.0)).xyz);
-		EMISSION = CALM * c * 0.10 * set * (1.0 - smoothstep(0.6, 1.0, brown));
+		EMISSION = shown(c) * CALM * 0.10 * set * (1.0 - smoothstep(0.6, 1.0, brown));
 		ALPHA = mix(0.34 + 0.20 * UV.x, 1.0, smoothstep(0.02, 0.55, state.x));
 	}
-	ALBEDO = c * CALM;
+	ALBEDO = shown(c * CALM);
 	SPECULAR = mix(0.6, 0.12, smoothstep(0.8, 1.4, brown));
 }
