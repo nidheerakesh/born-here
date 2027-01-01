@@ -63,6 +63,7 @@ func _breathe(part: float) -> void:
 func renew(looks: Dictionary) -> void:
 	people.renew(looks)
 	things.renew()
+	doors.renew()
 	light.update(true)
 
 

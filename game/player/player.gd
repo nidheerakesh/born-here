@@ -407,7 +407,9 @@ func _ask(verb: StringName, args: Dictionary, who: String) -> Dictionary:
 		if bag.ok:
 			r = bag
 	if not r.ok:
-		told.emit(Words.no(verb, r.why, who))
+		var other: Person = World.sim.person(int(args.get("eater", args.get("drinker", 0))))
+		var asleep: bool = r.why == "refused" and other != null and other.activity.get("verb", "") == "sleep"
+		told.emit(Words.ASLEEP % other.name if asleep else Words.no(verb, r.why, who))
 		return r
 	var body: PersonView = view()
 	match verb:

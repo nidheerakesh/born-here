@@ -22,6 +22,14 @@ func _add(n: MeshInstance3D, place: String) -> void:
 	all.append({"node": n, "rest": n.rotation.y, "at": middle, "side": -1.0 if out < 0.0 else 1.0, "place": place, "main": n.name == "door", "open": 0.0, "kept": false})
 
 
+## Every door shut, for another life.
+func renew() -> void:
+	for row: Dictionary in all:
+		row.kept = false
+		row.open = 0.0
+		(row.node as Node3D).rotation.y = float(row.rest)
+
+
 func _process(delta: float) -> void:
 	var d: Dictionary = Data.dict("play").doors
 	var near: float = float(d.near_m)

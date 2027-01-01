@@ -44,15 +44,6 @@ func sync() -> void:
 			views.erase(p.id)
 
 
-func remake(id: int, look: Dictionary) -> void:
-	_looks[id] = look
-	for each: int in views.keys():
-		if each == id or _is_kin(World.sim.person(each), id):
-			views[each].free()
-			views.erase(each)
-	sync()
-
-
 func _look_of(p: Person) -> Dictionary:
 	if _looks.has(p.id):
 		return _looks[p.id]

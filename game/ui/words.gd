@@ -1,8 +1,7 @@
 class_name Words extends RefCounted
 ## Every word the screens and prompts can show. They say what is there and what is true, and never
-## what would be good to do. tests/game/test_words.gd reads all of it.
+## what would be good to do. tests/game/words_case.gd reads all of it.
 
-const TITLE: String = "Born Here"
 const START: Dictionary = {"new": "New life", "go_on": "Go on", "settings": "Settings", "leave": "Leave"}
 const NO_LIFE: String = "No life has been kept yet"
 const UNREAD: String = "The kept life cannot be read"
@@ -10,8 +9,8 @@ const NOT_KEPT: String = "This life is not kept: the file cannot be written"
 const LIVES: Dictionary = {"title": "Lives", "row": "%s, day %d", "unread": "A life that cannot be read", "delete": "Delete", "sure": "Delete %s?", "no": "No", "back": "Back"}
 const BUILDING: String = "The town, %d%%"
 const MAKE: Dictionary = {"title": "Who are you?", "name": "Name", "sex": "Sex", "f": "Woman", "m": "Man", "face": "Face", "tone": "Skin", "hair": "Hair", "hair_colour": "Hair colour", "eyes": "Eyes", "build": "Build", "outfit": "Clothes", "begin": "Be born", "back": "Back", "no_name": "The name is empty"}
-const PAUSE: Dictionary = {"title": "Paused", "go_on": "Go on", "settings": "Settings", "leave": "Start screen", "keys": "Keys", "saved": "Kept %s"}
-const SETTINGS: Dictionary = {"title": "Settings", "level": "Graphics", "chip": "Graphics chip: %s", "mouse": "Mouse speed", "invert": "Turn up and down round", "full_screen": "Full screen", "keys_shown": "Keys beside prompts", "back": "Back", "keys": "Keys", "pad": "Gamepad", "yes": "Yes", "no": "No"}
+const PAUSE: Dictionary = {"title": "Paused", "go_on": "Go on", "settings": "Settings", "leave": "Start screen", "saved": "Kept %s"}
+const SETTINGS: Dictionary = {"title": "Settings", "level": "Graphics", "chip": "Graphics chip: %s", "mouse": "Mouse speed", "invert": "Turn up and down round", "full_screen": "Full screen", "keys_shown": "Keys beside prompts", "back": "Back", "keys": "Keys"}
 const BODY: Dictionary = {"hunger": "Food", "thirst": "Water", "energy": "Energy", "temp_c": "Warmth", "hygiene": "Clean", "health": "Health"}
 const TALK: Dictionary = {"to": "To %s", "all": "To everyone near", "empty": "Nothing said"}
 const NURSED: Dictionary = {"title": "The clinic", "cause": "%s", "bill": "Bill: %d coins", "owed": "Still owed: %d coins"}
@@ -33,9 +32,10 @@ const NO: Dictionary = {
 const NO_BY_VERB: Dictionary = {
 	"eat full": "Full", "drink refused": "Already full of water", "give asleep": "%s is asleep", "work closed": "Outside working hours", "play closed": "Too dark for it",
 	"cook cannot": "That does not go in", "put cannot": "That does not go in", "take cannot": "It would spill", "visit_clinic not_needed": "Nobody here is ill", "sleep asleep": "Already asleep"}
+const ASLEEP: String = "%s is asleep"
 const DOOR_KEPT: String = "The door stays open"
 const DOOR_FREE: String = "The door is free"
-const NOTHING: Dictionary = {"front": "Nothing in reach", "highest": "The flame is at its highest", "hand": "Nothing in hand", "eat": "Not food", "slot": "Nothing there", "asleep": "Asleep", "fainted": "Fainted", "nursed": "In the clinic bed", "work_none": "No work free here", "no_other": "Nothing in hand"}
+const NOTHING: Dictionary = {"front": "Nothing in reach", "highest": "The flame is at its highest", "hand": "Nothing in hand", "eat": "Not food", "slot": "Nothing there", "asleep": "Asleep", "fainted": "Fainted", "nursed": "In the clinic bed", "work_none": "No work free here"}
 
 
 # --- Things ---

@@ -115,6 +115,10 @@ func _begin() -> void:
 	_show_player(true)
 	_keep_in = float(Data.dict("play").save_every_s)
 	screens.show_play(player)
+	var now: Dictionary = World.me().activity
+	if now.get("verb", "") == "nursed":
+		var owed: float = ((World.sim.system(&"needs") as Object).call("inner", World.me()) as Dictionary).bill
+		screens.nursed({"cause": now.cause, "bill": int(Data.dict("needs").rescue.bill), "owed": int(owed)})
 
 
 ## Through the same verbs as any other day: over to the bed, a few minutes in it, and up again.

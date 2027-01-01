@@ -188,7 +188,3 @@ func _lamps(room: float) -> void:
 			o.visible = lit
 		for b: MeshInstance3D in _rooms[id].bulbs:
 			b.material_override = null if lit else _dark
-
-
-func is_lit(place: String) -> bool:
-	return _rooms.get(place, {}).get("lit", false)

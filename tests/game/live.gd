@@ -21,7 +21,7 @@ func say(ok: bool, what: String) -> void:
 func boot(life: bool = true) -> void:
 	await get_tree().process_frame
 	main = (load("res://game/main.tscn") as PackedScene).instantiate()
-	_lives().folder = "user://test_lives"
+	_lives().folder = "user://test_lives_%d" % OS.get_process_id()
 	_sweep()
 	get_tree().root.add_child(main)
 	var longest: int = 0
@@ -38,6 +38,7 @@ func boot(life: bool = true) -> void:
 
 func finish() -> void:
 	_sweep()
+	DirAccess.remove_absolute(_lives().folder)
 	print("DONE")
 	get_tree().quit()
 
@@ -136,9 +137,11 @@ func _screens() -> void:
 		Settings.values.level = l
 		main.call("change_level")
 		await frames(2)
+		var want: Dictionary = Data.dict("play").levels[l]
+		var light: TownLight = (main.get("town") as Town).light
+		say(light.sun.directional_shadow_max_distance == float(want.shadow_m) and light.env.ssao_enabled == bool(want.ssao) and is_equal_approx(get_viewport().scaling_3d_scale, float(want.scale)), "the level %s is what is drawn: %.0f m of shadow, %.2f of the size" % [l, light.sun.directional_shadow_max_distance, get_viewport().scaling_3d_scale])
 	Settings.values.level = "low"
 	main.call("change_level")
-	say(true, "all three levels can be set")
 	s.show_make()
 	await frames(2)
 	var m: MakePage = s.page
@@ -296,7 +299,13 @@ func _onions() -> float:
 ## Water and rice in a pot on the stove, by the same acts the prompts name.
 func _cook() -> void:
 	if ResourceLoader.exists(Acts.KITCHEN):
-		say(true, "game/kitchen has the cooking")
+		await _stand_at("home/stove")
+		player.wants_kitchen.emit("home/stove")
+		var k: Node = (main.get("screens") as Screens).kitchen
+		say(k != null and k.get("is_open") == true, "the stove opens the kitchen")
+		k.call("close")
+		await frames(5)
+		say(k.get("is_open") == false and player.listening, "and it gives the keys back")
 		return
 	for i: Item in sim.carried(1):
 		sim.move_item(i, Sim.at_place("home", World.me().pos))

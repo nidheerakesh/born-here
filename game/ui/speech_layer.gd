@@ -15,7 +15,7 @@ func _process(_delta: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if not visible or cam == null or World.me() == null:
 		return
-	var far: float = float(Data.dict("play").speech.far_m)
+	var far: float = float(Data.dict("body").talk_m)
 	var heard: Array[int] = []
 	for id: int in town.people.speech:
 		var p: Person = World.sim.person(id)

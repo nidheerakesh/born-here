@@ -140,8 +140,8 @@ func _cannot_write() -> void:
 	await press("pause")
 	say(s.page is PausePage and _labels(s.page).contains("Kept Day"), "the pause screen says that it is kept: %s" % _labels(s.page))
 	await press("pause")
-	_write("user://in_the_way", PackedByteArray([1]))
-	lives.folder = "user://in_the_way"
+	_write("user://in_the_way_%d" % OS.get_process_id(), PackedByteArray([1]))
+	lives.folder = "user://in_the_way_%d" % OS.get_process_id()
 	say(not main.call("keep"), "a place that cannot be written to is noticed")
 	await press("pause")
 	say(not _labels(s.page).contains("Kept Day") and _labels(s.page).contains(Words.NOT_KEPT), "and the pause screen says that it is not kept: %s" % _labels(s.page))
@@ -151,7 +151,7 @@ func _cannot_write() -> void:
 	say(not main.get("playing"), "a second press opens it")
 	lives.folder = was
 	lives.forget(main.get("life"))
-	DirAccess.remove_absolute("user://in_the_way")
+	DirAccess.remove_absolute("user://in_the_way_%d" % OS.get_process_id())
 
 
 func _labels(at: Node) -> String:

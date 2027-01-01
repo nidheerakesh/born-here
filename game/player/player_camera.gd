@@ -13,6 +13,7 @@ var inside: float = 0.0
 var gap: float = 2.0
 
 var _town: Town
+var _roofs: StaticBody3D = StaticBody3D.new()
 var _far: float = 2.0
 var _probe: SphereShape3D = SphereShape3D.new()
 
@@ -23,11 +24,10 @@ func setup(town: Town) -> void:
 	eye.near = 0.05
 	eye.far = float(Settings.level().view_m)
 	_probe.radius = float(_d().skin)
-	var roofs: StaticBody3D = StaticBody3D.new()
-	roofs.name = "Roofs"
-	roofs.collision_layer = ROOF_LAYER
-	roofs.collision_mask = 0
-	town.add_child(roofs)
+	_roofs.name = "Roofs"
+	_roofs.collision_layer = ROOF_LAYER
+	_roofs.collision_mask = 0
+	town.add_child(_roofs)
 	for id: String in town.buildings:
 		var room: AABB = town.room(id)
 		if room.size == Vector3.ZERO:
@@ -38,7 +38,12 @@ func setup(town: Town) -> void:
 		s.shape = b
 		s.position = room.get_center()
 		s.position.y = room.end.y - 0.04 + 1.5
-		roofs.add_child(s)
+		_roofs.add_child(s)
+
+
+## The roofs go with the eye they are for.
+func _exit_tree() -> void:
+	_roofs.queue_free()
 
 
 static func _d() -> Dictionary:
