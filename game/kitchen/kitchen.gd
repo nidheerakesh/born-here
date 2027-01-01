@@ -57,6 +57,7 @@ var _parts: Dictionary = {}
 var _flying: Array = []
 var _was_mouse: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _caught: bool = false
+var _open_for: float = 0.0
 
 static var _k: Dictionary = Data.dict("kitchen")
 
@@ -73,7 +74,7 @@ func _ready() -> void:
 	input.pressed.connect(_press)
 	input.wheel.connect(_wheel)
 	input.wants_out.connect(func() -> void:
-		if camera.on_way > 0.3:  # not by the same key press that opened it
+		if _open_for > 0.2:  # not by the same key press that opened it
 			close())
 	visible = false
 	set_process(false)
@@ -134,6 +135,7 @@ func _open(fixture: String) -> bool:
 	set_process(true)
 	set_physics_process(true)
 	_caught = false
+	_open_for = 0.0
 	if listening:
 		_was_mouse = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -200,6 +202,7 @@ func _notification(what: int) -> void:
 # --- Every frame ---
 
 func _process(delta: float) -> void:
+	_open_for += delta
 	var me: Person = sim.person(me_id)
 	if me == null or not me.is_awake():
 		close()

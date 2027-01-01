@@ -22,10 +22,31 @@ func _go(what: String) -> void:
 	if what == "cost":
 		await _cost(k)
 	else:
+		await _says_closed(k)
 		await _hands(k)
 	print("right" if bad.is_empty() else "WRONG: " + "\n".join(bad.slice(0, 5)))
 	room.free()
 	quit(0 if bad.is_empty() else 1)
+
+
+## Whoever opened it waits for `closed`: after closing, and also when it cannot open.
+func _says_closed(k: Node3D) -> void:
+	var said: Array[int] = [0]
+	k.connect("closed", func() -> void: said[0] += 1)
+	k.get("input").emit_signal("wants_out")
+	if not k.get("is_open"):
+		bad.append("the key press that opened it also closed it")
+	await create_timer(0.5).timeout
+	k.get("input").emit_signal("wants_out")
+	if said[0] != 1 or k.get("is_open"):
+		bad.append("leaving says closed %d times" % said[0])
+	if k.call("open", "no/such thing"):
+		bad.append("opens what is not there")
+	await _frames(2)
+	if said[0] != 2:
+		bad.append("closed is not said when it cannot open")
+	if not k.call("open", "home/stove"):
+		bad.append("does not open again")
 
 
 func _frames(n: int) -> void:
