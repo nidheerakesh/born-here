@@ -72,14 +72,23 @@ func _ready() -> void:
 	input.let_go.connect(_let_go)
 	input.pressed.connect(_press)
 	input.wheel.connect(_wheel)
-	input.wants_out.connect(close)
+	input.wants_out.connect(func() -> void:
+		if camera.on_way > 0.3:  # not by the same key press that opened it
+			close())
 	visible = false
 	set_process(false)
 	set_physics_process(false)
 
 
-## Leans in. Returns false when there is no stove or counter there, or it is out of reach.
+## Leans in. When there is no stove or counter there, or it is out of reach, it returns false and says `closed`.
 func open(fixture: String) -> bool:
+	if _open(fixture):
+		return true
+	closed.emit.call_deferred()
+	return false
+
+
+func _open(fixture: String) -> bool:
 	if is_open:
 		return true
 	var world: Node = get_node_or_null("/root/World")

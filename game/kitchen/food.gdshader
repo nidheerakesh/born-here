@@ -41,9 +41,9 @@ void fragment() {
 	float n = noise3((at + state.w * 0.31) * grain) * 0.65 + noise3((at + state.w * 0.77) * grain * 2.7) * 0.35;
 	float b = state.y * (0.62 + 0.76 * n);
 	c = browned(c, b);
-	ALBEDO = c;
+	ALBEDO = c * CALM;
 	float shine = state.z * (1.0 - smoothstep(0.75, 1.1, state.y));
 	ROUGHNESS = mix(clamp(rough + 0.05, 0.3, 0.9), 0.16, shine * 0.8) + 0.25 * smoothstep(0.9, 1.4, state.y);
 	SPECULAR = mix(0.5 + 0.2 * shine, 0.12, smoothstep(0.8, 1.4, state.y));
-	EMISSION = c * glow * (1.0 - smoothstep(0.6, 1.0, state.y));
+	EMISSION = CALM * c * glow * (1.0 - smoothstep(0.6, 1.0, state.y));
 }

@@ -293,6 +293,9 @@ func crowd() -> void:
 	await quiet(1.0)
 	if out != "":
 		await save(Vector2(0.45, 0.55))
+		k.visible = false  # the same view without anything of the kitchen, to know what it adds
+		await save(Vector2(0.45, 0.55))
+		k.visible = true
 
 
 ## The first look, up to the shelf, along to the tap, and the pot under it.

@@ -21,7 +21,7 @@ func setup(the_kitchen: Kitchen) -> void:
 	_light = SpotLight3D.new()
 	_light.light_color = Color(1.0, 0.90, 0.74)
 	# The browser's renderer adds light up in another way and comes out brighter.
-	_light.light_energy = 0.9 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 2.4
+	_light.light_energy = 0.3 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 2.4
 	_light.spot_range = 2.6
 	_light.spot_angle = 52.0
 	_light.spot_angle_attenuation = 0.7

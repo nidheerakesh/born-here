@@ -1,5 +1,12 @@
 // Shared by everything edible: noise and the way food browns. `brown` is the simulation's number: 0 raw, 0.5 golden, 1 burnt, 1.7 charcoal.
 
+// The browser's renderer adds its lights up brighter, and pale food would lose all its shape in white.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+const float CALM = 0.74;
+#else
+const float CALM = 1.0;
+#endif
+
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
 	p += dot(p, p + 45.32);
