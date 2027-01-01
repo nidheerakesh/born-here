@@ -132,3 +132,13 @@ Positions, sizes, doors, fixtures and paths are in `data/places.json`, owned by 
 ## Tests
 
 `tests/<folder>/test_*.gd` extends `TestCase`. `tools/test.sh <folder>` runs one folder, `tools/test.sh` runs all, side by side. A test file should finish in under 30 seconds. `tools/shot.sh <scene> <out.png> [frames] [key=value]` takes a screenshot; a scene may have `shot(options)` to set itself up.
+
+## Weather
+
+System `weather` (`sim/weather/`, numbers in `data/weather.json`). The same weather for the whole town, made from the town's own random numbers, so that saves and repeats agree.
+
+- `facts(sim)` gives `{rain: 0 to 1, cloud: 0 to 1, wet_ground: 0 to 1}`.
+- `wetness(sim, person)` gives 0 (dry) to 1 (soaked). Under a roof nobody gets wet. Wet people dry by themselves, faster in a warm room.
+- Events `rain_started` and `rain_stopped`, with no actor.
+- Wet people lose warmth; the needs and illness rules do the rest. Rain helps the fields grow.
+- Nothing ever announces rain before it comes, except the sky.
