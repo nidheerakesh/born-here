@@ -43,8 +43,7 @@ func _seen_at(f: String, row: Dictionary) -> Vector3:
 	var at: Vector3 = row.pos
 	match row.kind:
 		"stove":
-			var top: Vector3 = _town.mark(place, "stove_burner_3", at + Vector3.UP * 0.9)
-			return top.lerp(_town.mark(place, "stove_front", at), 0.28)
+			return _town.mark(place, "stove_knob_3", at + Vector3.UP * 0.8)  # the knob, as a pot hides the burner
 		"tap":
 			if f == "farm/well":
 				return at + Vector3.UP * 0.9

@@ -28,6 +28,10 @@ var _look_in: float = 0.0
 var _asked: bool = false
 var _low: float = 0.0
 var _was_still: bool = false
+var _marked: ThingView
+## The tap act while its key is held, or {}.
+var _fills: Dictionary = {}
+var _fill_in: float = 0.0
 
 
 func setup(the_town: Town) -> void:
@@ -241,6 +245,8 @@ func _process(delta: float) -> void:
 	if body != null:
 		body.drive(global_position, _yaw)
 		body.visible = camera.gap > float(Data.dict("play").camera.see_through_below)
+	if not World.paused:
+		_fill(delta)
 	_look_in -= delta
 	if _look_in <= 0.0:
 		_look_in = float(Data.dict("play").reach.every_s)
@@ -249,10 +255,23 @@ func _process(delta: float) -> void:
 
 ## Finds what is in front and what the hands could do with it.
 func look() -> void:
-	target = Reach.find(town, World.me(), camera.eye.global_position, camera.ahead(), _yaw)
+	target = Reach.find(town, World.me(), camera.eye.global_position, camera.ahead())
 	if held_id != 0 and held() == null:
 		held_id = 0
 	acts = Acts.of(World.me(), target, held())
+	_mark()
+
+
+## The thing in front gets an outline, so that small things can be told from the shelf.
+func _mark() -> void:
+	var v: ThingView = town.things.views.get(target.id) if target.get("type", "") == "item" else null
+	if v == _marked:
+		return
+	if is_instance_valid(_marked):
+		_marked.mark(false)
+	if v != null:
+		v.mark(true)
+	_marked = v
 
 
 func _turn(by: Vector2) -> void:
@@ -311,6 +330,9 @@ func step_pick(by: int) -> void:
 func do_act(key: String) -> Dictionary:
 	look()
 	var a: Dictionary = acts.get(key, {})
+	if key == "act" and target.get("far", false):
+		told.emit(Words.NO.too_far)
+		return {"ok": false, "why": "too_far"}
 	if a.is_empty():
 		var why: String = Words.NOTHING.front if key == "act" and target.is_empty() else (Words.NOTHING.hand if held() == null else (Words.NOTHING.eat if key == "other" else Words.NOTHING.front))
 		told.emit(why)
@@ -328,7 +350,35 @@ func do_act(key: String) -> Dictionary:
 			"kitchen": wants_kitchen.emit(String(target.id))
 			"door": _door()
 		return {"ok": true, "why": ""}
+	if a.has("hold"):
+		_fills = a
+		_fill_in = 0.0
+		return _fill(0.0)
 	return _ask(a.verb, a.args, a.get("who", ""))
+
+
+func filling() -> bool:
+	return not _fills.is_empty()
+
+
+## Water runs while the key is held and the tap is in front, a little at a time.
+func _fill(delta: float) -> Dictionary:
+	if _fills.is_empty():
+		return {}
+	var f: Dictionary = Data.dict("play").fill
+	if not listening or not Input.is_action_pressed("act") or String(target.get("id", "")) != _fills.args.object:
+		_fills = {}
+		return {}
+	_fill_in -= delta
+	if _fill_in > 0.0:
+		return {}
+	_fill_in += float(f.every_s)
+	var args: Dictionary = (_fills.args as Dictionary).duplicate()
+	args.set = float(f.ml_per_s) * float(f.every_s)
+	var r: Dictionary = _ask(&"use", args, "")
+	if not r.ok:
+		_fills = {}
+	return r
 
 
 func put_down() -> Dictionary:
@@ -360,9 +410,9 @@ func _ask(verb: StringName, args: Dictionary, who: String) -> Dictionary:
 	var body: PersonView = view()
 	match verb:
 		&"take":
-			held_id = int(r.data.item) if r.data.slot == "hands" else held_id
+			held_id = int(r.data.item)  # what was taken last is the picked thing, in the hands or the bag
 		&"use":
-			if args.has("item") and String(args.object).ends_with("stove"):
+			if args.get("item", 0) == held_id and String(args.object).ends_with("stove"):
 				held_id = 0
 			if String(args.object).ends_with("tap") or String(args.object).ends_with("well"):
 				town.fixtures.run_tap_near(World.me())

@@ -14,6 +14,10 @@ func test_saving() -> void:
 	_run("part.tscn", "saving.gd")
 
 
+func test_hands() -> void:
+	_run("part.tscn", "hands.gd")
+
+
 func test_words() -> void:
 	_run("cases.tscn", "words_case.gd")
 

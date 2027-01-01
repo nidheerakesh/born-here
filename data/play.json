@@ -3,10 +3,12 @@
  "camera": {
   "outside": {"back": 2.7, "side": 0.48, "up": 1.52, "fov": 62},
   "inside": {"back": 1.55, "side": 0.36, "up": 1.5, "fov": 70},
-  "skin": 0.16, "in_speed": 22.0, "out_speed": 3.5, "low_deg": -62, "high_deg": 50, "see_through_below": 0.55, "ceiling": 0.22, "follow": 14.0
+  "skin": 0.16, "in_speed": 22.0, "out_speed": 3.5, "low_deg": -78, "high_deg": 50, "see_through_below": 0.55, "ceiling": 0.22, "follow": 14.0
  },
  "look": {"mouse": 0.0022, "pad_deg_per_s": 150, "pad_dead": 0.18},
- "reach": {"off_centre_m": 0.55, "near_m": 1.5, "every_s": 0.1, "name_m": 6.0},
+ "reach": {"off_centre_m": 0.55, "every_s": 0.1, "name_m": 6.0, "thing_m": 4.0, "thing_off_m": 0.22},
+ "fill": {"ml_per_s": 180, "every_s": 0.1},
+ "outline": {"wide_m": 0.007, "colour": [1.0, 0.98, 0.94, 0.75]},
  "speed": {"asleep": 150, "nursed": 400, "fainted": 40, "ease": 3.0},
  "save_every_s": 180,
  "speech": {"seconds": 2.2, "per_letter": 0.055, "most": 9.0, "far_m": 11.0, "lines": 3},
@@ -46,7 +48,7 @@
   "right": {"name": "Walk right", "key": "D", "pad_axis": [0, 1]},
   "run": {"name": "Run", "key": "Shift", "pad": 7},
   "act": {"name": "Use what is in front", "key": "E", "pad": 0},
-  "other": {"name": "Eat, drink, feed, stir", "key": "F", "pad": 2},
+  "other": {"name": "Other use: eat, feed, stir, turn down", "key": "F", "pad": 2},
   "down": {"name": "Put down", "key": "Q", "pad": 1},
   "talk": {"name": "Talk", "key": "T", "pad": 3},
   "next": {"name": "Next thing carried", "wheel": "down", "pad": 10},

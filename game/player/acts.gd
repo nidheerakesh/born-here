@@ -10,6 +10,8 @@ const KITCHEN: String = "res://game/kitchen/kitchen.tscn"
 
 ## {"act": {...}, "other": {...}}. Either may be missing.
 static func of(me: Person, target: Dictionary, held: Item) -> Dictionary:
+	if target.get("far", false):
+		return {}
 	var busy: Dictionary = _busy(me)
 	if not busy.is_empty():
 		return busy
@@ -116,16 +118,23 @@ static func _fixture(me: Person, t: Dictionary, held: Item) -> Dictionary:
 		return {"act": {"text": "%s: cook" % name, "own": "kitchen"}}
 	match t.kind:
 		"stove":
-			if held != null and ThingFacts.goes_on_stove(held):
-				return {"act": {"text": "Stove: put on %s" % Words.plain(held), "verb": &"use", "args": {"object": f, "item": held.id}}}
-			var heat: int = int(sim.fixture_state.get(f, {}).get("heat", 0))
-			var next: int = (heat + 1) % 4
-			var how: String = "light" if heat == 0 else ("turn off" if next == 0 else "turn up")
-			return {"act": {"text": "%s: %s" % [name if heat == 0 else "Stove, %s" % Words.HEATS[heat], how], "verb": &"use", "args": {"object": f, "set": next}}}
+			var state: Dictionary = sim.fixture_state.get(f, {})
+			var pot: Item = _in_hands(me, held, ThingFacts.goes_on_stove)
+			if pot != null and (pot == held or sim.item(int(state.get("vessel", 0))) == null):
+				return {"act": {"text": "Stove: put on %s" % Words.plain(pot), "verb": &"use", "args": {"object": f, "item": pot.id}}}
+			var heat: int = int(state.get("heat", 0))
+			if heat == 0:
+				return {"act": {"text": "%s: light" % name, "verb": &"use", "args": {"object": f, "set": 1}}}
+			var so: String = "%s, %s" % [name, Words.HEATS[heat]]
+			var up: Dictionary = {"text": "%s: turn up" % so, "verb": &"use", "args": {"object": f, "set": heat + 1}}
+			return {"act": up if heat < 3 else {"text": so, "no": Words.NOTHING.highest},
+				"other": {"text": "%s: turn %s" % [so, "off" if heat == 1 else "down"], "verb": &"use", "args": {"object": f, "set": heat - 1}}}
 		"tap":
 			var out: Dictionary = {"other": {"text": "%s: drink" % name, "verb": &"drink", "args": {"object": f}}}
-			if held != null and ThingFacts.is_vessel(held):
-				out.act = {"text": "%s: fill %s" % [name, String(held.def().name).to_lower()], "verb": &"use", "args": {"object": f, "item": held.id}}
+			var into: Item = _in_hands(me, held, ThingFacts.is_vessel)
+			if into != null:  # the water runs for as long as the key is held
+				var ml: float = ThingFacts.water_in(into)
+				out.act = {"text": "%s: fill %s%s" % [name, String(into.def().name).to_lower(), ", %d ml" % roundi(ml) if ml >= 1.0 else ""], "verb": &"use", "args": {"object": f, "item": into.id}, "hold": true}
 			else:
 				out.act = {"text": "%s: wash" % name, "verb": &"use", "args": {"object": f}}
 			return out
@@ -133,7 +142,7 @@ static func _fixture(me: Person, t: Dictionary, held: Item) -> Dictionary:
 			if held != null:
 				var top: Vector3 = t.at
 				var at: Vector3 = Vector3(clampf(me.pos.x, top.x - 0.75, top.x + 0.75), top.y, top.z)
-				return {"act": {"text": "%s: put down %s" % [name, Words.plain(held)], "verb": &"put", "args": {"item": held.id, "pos": at}}}
+				return _or_work({"text": "%s: put down %s" % [name, Words.plain(held)], "verb": &"put", "args": {"item": held.id, "pos": at}}, me, t, name)
 			return {"act": _work(me, t.place, name)} if t.place == "tea_stall" else {"act": empty}
 		"bed": return {"act": {"text": "%s: lie down" % name, "verb": &"sleep", "args": {"object": f}}}
 		"desk":
@@ -145,8 +154,9 @@ static func _fixture(me: Person, t: Dictionary, held: Item) -> Dictionary:
 				var much: float = float(held.def().get("portion", held.amount))
 				var price: int = (sim.system(&"economy") as Object).call("offer_for", sim, shop, held, much)
 				if price > 0:
-					return {"act": {"text": "%s: sell %s, %s" % [name, Words.plain(held), Words.coins(price)], "verb": &"sell", "args": {"item": held.id, "shop": shop, "amount": much}}}
-				return {"act": {"text": name, "no": Words.NO.not_wanted}}
+					return _or_work({"text": "%s: sell %s, %s" % [name, Words.plain(held), Words.coins(price)], "verb": &"sell", "args": {"item": held.id, "shop": shop, "amount": much}}, me, t, name)
+				var work: Dictionary = _work(me, t.place, name)
+				return {"act": work if not work.has("no") else {"text": name, "no": Words.NO.not_wanted}}
 			return {"act": _work(me, t.place, name)}
 		"seat": return {"act": {"text": "%s: sit" % name, "verb": &"play", "args": {"kind": "sit", "object": f}}}
 		"water":
@@ -156,6 +166,23 @@ static func _fixture(me: Person, t: Dictionary, held: Item) -> Dictionary:
 		"ball": return {"act": {"text": "%s: kick" % name, "verb": &"play", "args": {"kind": "ball"}}}
 		"door": return {"act": {"text": Words.door(t.place), "own": "door"}}
 	return {}
+
+
+## The picked thing if it will do, else one in the hands that does: both hands may hold a pot while
+## something from the bag is picked.
+static func _in_hands(me: Person, held: Item, fits: Callable) -> Item:
+	if held != null and fits.call(held):
+		return held
+	for i: Item in World.sim.carried(me.id, "hands"):
+		if fits.call(i):
+			return i
+	return null
+
+
+## Work stays on the other key where there is some, whatever is in the hand.
+static func _or_work(act: Dictionary, me: Person, t: Dictionary, name: String) -> Dictionary:
+	var w: Dictionary = _work(me, t.place, name) if t.place in ["market", "tea_stall"] else {"no": ""}
+	return {"act": act} if w.has("no") else {"act": act, "other": w}
 
 
 ## True when cooking by hand has its own view here (game/kitchen). Without it the prompts do the work.

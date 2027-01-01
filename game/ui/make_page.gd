@@ -52,6 +52,14 @@ func _ready() -> void:
 	_eye.make_current()
 	_list()
 	Look.focus(name_line)
+	var side: PanelContainer = PanelContainer.new()
+	side.add_theme_stylebox_override("panel", Look.box(Look.CREAM, Look.EDGE, 32))
+	add_child(side)
+	side.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT)
+	side.offset_right = -60
+	side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	side.grow_vertical = Control.GROW_DIRECTION_BOTH
+	side.add_child(SettingsPage.keys_table())
 
 
 func _exit_tree() -> void:

@@ -132,6 +132,8 @@ func _show_front(me: Person) -> void:
 		var p: Person = World.sim.person(t.id)
 		var seen: String = Words.looks(p)
 		who = p.name + (", " + seen if seen != "" else "")
+	elif t.get("far", false) and World.sim.item(t.id) != null:
+		who = Words.thing(World.sim.item(t.id))
 	_who.text = who
 	_who.visible = who != ""
 	for row: Array in [[_act, "act"], [_other, "other"]]:
@@ -167,13 +169,13 @@ func _show_slots() -> void:
 		_slots.add_child(p)
 
 
-## A small ring on the thing that is in front.
+## A small ring on a fixed thing that is in front. What can be taken has an outline instead.
 func _draw() -> void:
 	if player == null or player.target.is_empty() or not World.me().is_awake():
 		return
 	var cam: Camera3D = player.camera.eye
 	var at: Vector3 = player.target.at
-	if player.target.type == "person" or player.target.kind == "door" or cam.is_position_behind(at):
+	if player.target.type == "person" or player.target.type == "item" or player.target.kind == "door" or cam.is_position_behind(at):
 		return
 	var p: Vector2 = cam.unproject_position(at)
 	draw_circle(p, 7.0, Look.INK)

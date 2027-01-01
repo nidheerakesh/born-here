@@ -27,7 +27,8 @@ static func mouth_verb(i: Item) -> String:
 	var f: Dictionary = food(i)
 	if f.is_empty():
 		return "drink" if is_vessel(i) and water_in(i) > 5.0 else ""
-	if float(f.water_ml) >= float(f.grams) * float(Data.dict("needs").thirst.liquid_from):
+	var pours: bool = is_vessel(i) or i.def().get("unit", "g") == "ml"  # an onion is nearly all water too
+	if pours and float(f.water_ml) >= float(f.grams) * float(Data.dict("needs").thirst.liquid_from):
 		return "drink"
 	return "eat"
 

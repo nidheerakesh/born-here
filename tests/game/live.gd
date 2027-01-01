@@ -304,7 +304,7 @@ func _cook() -> void:
 	var pot: Item = sim.make_item("pot", 1, Sim.in_hands(me))
 	var rice: Item = sim.make_item("rice", 100, Sim.in_bag(me))
 	await _stand_at("home/tap")
-	await _do(_fix("home/tap", "tap"), pot, "fill")
+	await _do(_fix("home/tap", "tap"), pot, "fill")  # without the key held there is no amount, so a cup
 	say(ThingFacts.water_in(pot) > 100.0, "the pot has water in it: %.0f ml" % ThingFacts.water_in(pot))
 	await _do({"type": "item", "id": pot.id, "kind": "pot", "place": "home", "at": me.pos}, rice, "add")
 	await _stand_at("home/stove")
@@ -318,8 +318,8 @@ func _cook() -> void:
 	sim.step(30.0)
 	var f: Dictionary = ThingFacts.food(pot)
 	say(not f.is_empty() and float(f.temp_c) > 70.0, "after half an hour it is hot food: %s" % f.get("name", ""))
-	await _do(_fix("home/stove", "stove"), null, "turn up")
-	await _do(_fix("home/stove", "stove"), null, "turn off")
+	await _do(_fix("home/stove", "stove"), null, "turn down", "other")
+	await _do(_fix("home/stove", "stove"), null, "turn off", "other")
 	var bowl: Item = sim.make_item("bowl", 1, Sim.in_hands(me))
 	World.ask(&"take", {"item": pot.id})
 	player.held_id = pot.id
@@ -350,8 +350,8 @@ func _fix(id: String, kind: String) -> Dictionary:
 	return {"type": "fixture", "id": id, "kind": kind, "place": "home", "at": sim.map.fixtures[id].pos}
 
 
-func _do(target: Dictionary, held: Item, word: String) -> void:
-	var a: Dictionary = Acts.of(World.me(), target, held).get("act", {})
+func _do(target: Dictionary, held: Item, word: String, key: String = "act") -> void:
+	var a: Dictionary = Acts.of(World.me(), target, held).get(key, {})
 	var r: Dictionary = World.ask(a.get("verb", &"none"), a.get("args", {}))
 	say(word in String(a.get("text", "")) and r.ok, "\"%s\" works. %s" % [a.get("text", "nothing"), r.why])
 	await frames(1)

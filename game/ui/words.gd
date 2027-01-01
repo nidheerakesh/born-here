@@ -35,7 +35,7 @@ const NO_BY_VERB: Dictionary = {
 	"cook cannot": "That does not go in", "put cannot": "That does not go in", "take cannot": "It would spill", "visit_clinic not_needed": "Nobody here is ill", "sleep asleep": "Already asleep"}
 const DOOR_KEPT: String = "The door stays open"
 const DOOR_FREE: String = "The door is free"
-const NOTHING: Dictionary = {"front": "Nothing in reach", "hand": "Nothing in hand", "eat": "Not food", "slot": "Nothing there", "asleep": "Asleep", "fainted": "Fainted", "nursed": "In the clinic bed", "work_none": "No work free here", "no_other": "Nothing in hand"}
+const NOTHING: Dictionary = {"front": "Nothing in reach", "highest": "The flame is at its highest", "hand": "Nothing in hand", "eat": "Not food", "slot": "Nothing there", "asleep": "Asleep", "fainted": "Fainted", "nursed": "In the clinic bed", "work_none": "No work free here", "no_other": "Nothing in hand"}
 
 
 # --- Things ---

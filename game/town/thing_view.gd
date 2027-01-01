@@ -7,7 +7,9 @@ var id: int
 var _sign: String = ""
 var _food: MeshInstance3D
 var _size: Vector3 = Vector3.ONE * 0.1
+var _lit: bool = false
 
+static var _line: StandardMaterial3D
 static var _models: Dictionary = {}
 static var _vessels: Dictionary = {}
 
@@ -23,8 +25,35 @@ func show_item(i: Item) -> void:
 			c.queue_free()
 		_food = null
 		_make(i, pieces)
+		mark(_lit)
 	if i.state.has("vessel"):
 		_fill(i)
+
+
+## A soft line round it while it is what the eye points at.
+func mark(on: bool) -> void:
+	_lit = on
+	for g: Node in get_children():
+		if g is GeometryInstance3D:
+			(g as GeometryInstance3D).material_overlay = _outline() if on else null
+
+
+func is_marked() -> bool:
+	return _lit
+
+
+## The same shape a little larger, seen only from behind.
+static func _outline() -> StandardMaterial3D:
+	if _line == null:
+		var o: Dictionary = Data.dict("play").outline
+		_line = StandardMaterial3D.new()
+		_line.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_line.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_line.cull_mode = BaseMaterial3D.CULL_FRONT
+		_line.grow = true
+		_line.grow_amount = float(o.wide_m)
+		_line.albedo_color = Color(o.colour[0], o.colour[1], o.colour[2], o.colour[3])
+	return _line
 
 
 ## Middle of the thing, for aiming at.

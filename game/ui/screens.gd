@@ -161,6 +161,9 @@ func _listen(on: bool) -> void:
 
 ## A browser gives the mouse only after a click, and takes it back on Esc without telling: then time stops.
 func _input(e: InputEvent) -> void:
+	if e.is_action_pressed("pause") and get_viewport().gui_get_focus_owner() is LineEdit:
+		get_viewport().set_input_as_handled()  # a line to type in would keep the first Esc for itself
+		_step_back()
 	if e is InputEventMouseButton and e.is_pressed() and _wants_mouse() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -181,22 +184,28 @@ func mind_mouse() -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_action_pressed("pause") and Time.get_ticks_msec() - _freed_at < 400:
-		return  # the same press of Esc that freed the mouse
 	if e.is_action_pressed("frames"):
 		_frames.visible = not _frames.visible
-	elif e.is_action_pressed("pause") and main.playing:
-		get_viewport().set_input_as_handled()
-		if page == null:
-			show_pause()
-		elif page is TalkLine:
-			close_talk()
-		elif page is SettingsPage:
-			(page as SettingsPage).back.call()
-		else:
-			resume()
-	elif e.is_action_pressed("pause") and page != null and not page is StartPage:
-		show_start()
+	elif e.is_action_pressed("pause"):
+		_step_back()
+
+
+## Esc, one step back each time.
+func _step_back() -> void:
+	if Time.get_ticks_msec() - _freed_at < 400:
+		return  # the same press of Esc that freed the mouse
+	if not main.playing:
+		if page != null and not page is StartPage:
+			show_start()
+		return
+	if page == null:
+		show_pause()
+	elif page is TalkLine:
+		close_talk()
+	elif page is SettingsPage:
+		(page as SettingsPage).back.call()
+	else:
+		resume()
 
 
 # --- Asleep, fainted, nursed ---
