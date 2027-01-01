@@ -22,6 +22,10 @@ func test_words() -> void:
 	_run("cases.tscn", "words_case.gd")
 
 
+func test_pack() -> void:
+	_run("cases.tscn", "pack_case.gd")
+
+
 func test_parts() -> void:
 	_run("cases.tscn", "parts_case.gd")
 
