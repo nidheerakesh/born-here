@@ -12,6 +12,11 @@ const TWO_HANDS: Array[String] = ["pot", "steam", "basket", "board"]
 
 var person: Person
 var body: StandIn
+## True while another view draws this person, as the kitchen does with the hands.
+var away: bool = false:
+	set(on):
+		away = on
+		visible = not on
 ## What was last asked of the body because of the simulation, and moments that pass.
 var _state: String = ""
 var _clip: String = ""
@@ -54,6 +59,11 @@ func setup(town: Town, p: Person, look: Dictionary = {}) -> void:
 func drive(at: Vector3, yaw: float) -> void:
 	body.driven = true
 	body.place(at, yaw)
+
+
+## {skin, cloth} of the hands and sleeves.
+func hand_colours() -> Dictionary:
+	return body.hand_colours
 
 
 func at() -> Vector3:

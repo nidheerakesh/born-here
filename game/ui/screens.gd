@@ -6,6 +6,8 @@ var hud: Hud
 var speech: SpeechLayer
 var page: Control
 var kitchen: Node
+## The place where the kitchen is open, or "".
+var _kitchen_at: String = ""
 var _root: Control = Control.new()
 var _dark: ColorRect = ColorRect.new()
 var _frames: Label
@@ -53,6 +55,7 @@ func _put(c: Control) -> void:
 # --- Which screen ---
 
 func show_start() -> void:
+	_kitchen_closed()
 	_player = null
 	if kitchen != null:
 		kitchen.queue_free()
@@ -112,22 +115,42 @@ func show_talk(to: int) -> void:
 	_open(t)
 
 
-## Hands over to game/kitchen: Kitchen.open(fixture id), until it says `closed`.
+## Hands over to game/kitchen: Kitchen.open(fixture id), until it says `closed`. It draws the hands, and
+## what it cooks with, itself.
 func show_kitchen(fixture: String) -> void:
 	if kitchen == null:
-		kitchen = (load(Acts.KITCHEN) as PackedScene).instantiate()
-		main.add_child(kitchen)
-		kitchen.connect("closed", _kitchen_closed)
+		take_kitchen((load(Acts.KITCHEN) as PackedScene).instantiate())
+	var me: PersonView = _player.view()
+	for k: String in ["skin", "cloth"]:
+		kitchen.set(k, me.hand_colours()[k])
+	_kitchen_at = World.me().place
 	_player.listening = false
-	hud.visible = false
-	_player.view().visible = false
+	hud.step_aside(true)
+	me.away = true
+	main.town.fixtures.hide_at(_kitchen_at)
 	kitchen.call("open", fixture)
 
 
+func take_kitchen(k: Node) -> void:
+	kitchen = k
+	main.add_child(k)
+	k.connect("closed", _kitchen_closed)
+	if k.has_signal("told"):
+		k.connect("told", hud.tell)
+
+
 func _kitchen_closed() -> void:
-	hud.visible = true
-	_player.view().visible = true
+	if _kitchen_at == "":
+		return
+	main.town.fixtures.show_at(_kitchen_at)
+	main.town.things.show_at(_kitchen_at)
+	_kitchen_at = ""
+	hud.step_aside(false)
+	if _player == null:
+		return
+	_player.view().away = false
 	_player.camera.eye.make_current()
+	_freed_at = Time.get_ticks_msec()  # the Esc that left the kitchen does not pause too
 	_listen(true)
 
 
@@ -194,6 +217,8 @@ func _unhandled_input(e: InputEvent) -> void:
 func _step_back() -> void:
 	if Time.get_ticks_msec() - _freed_at < 400:
 		return  # the same press of Esc that freed the mouse
+	if _kitchen_at != "":
+		return  # the kitchen has its own way out
 	if not main.playing:
 		if page != null and not page is StartPage:
 			show_start()

@@ -38,6 +38,11 @@ func mark(on: bool) -> void:
 			(g as GeometryInstance3D).material_overlay = _outline() if on else null
 
 
+## The line is as wide on the screen from afar as from near.
+static func outline_from(metres: float) -> void:
+	_outline().grow_amount = float(Data.dict("play").outline.wide_per_m) * metres
+
+
 func is_marked() -> bool:
 	return _lit
 
@@ -51,8 +56,12 @@ static func _outline() -> StandardMaterial3D:
 		_line.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_line.cull_mode = BaseMaterial3D.CULL_FRONT
 		_line.grow = true
-		_line.grow_amount = float(o.wide_m)
 		_line.albedo_color = Color(o.colour[0], o.colour[1], o.colour[2], o.colour[3])
+		var wash: StandardMaterial3D = StandardMaterial3D.new()  # a little light on the thing itself
+		wash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		wash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		wash.albedo_color = Color(o.wash[0], o.wash[1], o.wash[2], o.wash[3])
+		_line.next_pass = wash
 	return _line
 
 

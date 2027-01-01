@@ -11,6 +11,7 @@ var _tap_until: Dictionary[String, float] = {}
 var _clock: float = 0.0
 var _left: float = 0.0
 var _ball: Node3D
+var _hidden: Array[String] = []
 var _graves: int = -1
 var _stones: Array[Node3D] = []
 
@@ -57,6 +58,16 @@ func _seen_at(f: String, row: Dictionary) -> Vector3:
 	return at + Vector3.UP * 0.15
 
 
+## While the kitchen moves the flames, the knob and the water of a place itself, the town lets them be.
+func hide_at(place: String) -> void:
+	if place not in _hidden:
+		_hidden.append(place)
+
+
+func show_at(place: String) -> void:
+	_hidden.erase(place)
+
+
 func _process(delta: float) -> void:
 	_clock += delta
 	for f: String in _tap_until.keys():
@@ -76,7 +87,7 @@ func _process(delta: float) -> void:
 
 func _flames(s: Dictionary) -> void:
 	var b: Node3D = _town.buildings.get(s.place)
-	if b == null:
+	if b == null or s.place in _hidden:
 		return
 	var heat: int = int(World.sim.fixture_state.get(s.id, {}).get("heat", 0))
 	for n: int in range(1, 5):
@@ -107,7 +118,7 @@ func run_tap_near(p: Person) -> void:
 func _stream(f: String, on: bool) -> void:
 	var b: Node3D = _town.buildings.get(f.get_slice("/", 0))
 	var n: Node3D = b.find_child("tap_stream", true, false) as Node3D if b != null else null
-	if n != null:
+	if n != null and f.get_slice("/", 0) not in _hidden:
 		n.visible = on
 
 

@@ -15,6 +15,8 @@ var _spots: Dictionary[int, Dictionary] = {}
 ## Which spot each thing or kind has: {container id: {key: [group, number]}}. Kept while it is there.
 var _kept: Dictionary[int, Dictionary] = {}
 var _lifted: Dictionary[int, Array] = {}
+## {place: ids} of what hide_at() took out of sight.
+var _hidden: Dictionary[String, Array] = {}
 var _cards: Dictionary[int, MeshInstance3D] = {}
 
 
@@ -30,6 +32,23 @@ func renew() -> void:
 	_kept.clear()
 	_spots.clear()
 	_lifted.clear()
+	_hidden.clear()
+	sync()
+
+
+## While another view draws these things, as the kitchen does, the town does not. Without ids it is the
+## vessels that stand about in that place, and not those on its shelves.
+func hide_at(place: String, ids: Array = []) -> void:
+	if ids.is_empty():
+		for i: Item in World.sim.lying_in(place):
+			if ThingFacts.is_vessel(i):
+				ids.append(i.id)
+	_hidden[place] = ids
+	sync()
+
+
+func show_at(place: String) -> void:
+	_hidden.erase(place)
 	sync()
 
 
@@ -69,6 +88,7 @@ func _show(i: Item, at: Vector3, seen: Dictionary[int, bool]) -> void:
 			v.rotation.y = float((i.id * 37) % 20 - 10) * 0.02
 		v.show_item(i)
 		v.position = at if i.where.in == "item" else _lift(i, at)
+		v.visible = not _hidden.values().any(func(ids: Array) -> bool: return i.id in ids)
 		seen[i.id] = true
 	if i.def().has("holds_g"):
 		_show_inside(i, seen)

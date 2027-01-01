@@ -244,7 +244,7 @@ func _process(delta: float) -> void:
 	var body: PersonView = view()
 	if body != null:
 		body.drive(global_position, _yaw)
-		body.visible = camera.gap > float(Data.dict("play").camera.see_through_below)
+		body.visible = not body.away and camera.gap > float(Data.dict("play").camera.see_through_below)
 	if not World.paused:
 		_fill(delta)
 	_look_in -= delta
@@ -265,6 +265,8 @@ func look() -> void:
 ## The thing in front gets an outline, so that small things can be told from the shelf.
 func _mark() -> void:
 	var v: ThingView = town.things.views.get(target.id) if target.get("type", "") == "item" else null
+	if v != null:
+		ThingView.outline_from(camera.eye.global_position.distance_to(v.middle()))
 	if v == _marked:
 		return
 	if is_instance_valid(_marked):

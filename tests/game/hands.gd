@@ -12,6 +12,7 @@ func _all() -> void:
 	_stall()
 	await _small_things()
 	await _only_what_is_looked_at()
+	await _kitchen()
 	await _esc()
 	await _table_of_keys()
 	finish()
@@ -163,6 +164,48 @@ func _only_what_is_looked_at() -> void:
 		if off > 0.9 or to.dot(player.camera.ahead()) < 0.0:
 			wrong.append("%s %.1f m beside" % [t.id, off])
 	say(wrong.is_empty(), "nothing is offered that the eye does not point at: %s" % [wrong])
+
+
+## A kitchen that only keeps what it was given.
+class Kitchen:
+	extends Node
+	signal closed()
+	signal told(text: String)
+	var skin: Color
+	var cloth: Color
+	var at: String = ""
+
+	func open(fixture: String) -> bool:
+		at = fixture
+		return true
+
+
+func _kitchen() -> void:
+	var s: Screens = main.get("screens")
+	var town: Town = main.get("town")
+	var k: Kitchen = Kitchen.new()
+	await _stand_at("home/stove")
+	var pot: Item = sim.make_item("pot", 1, Sim.at_place("home", World.me().pos))
+	town.things.sync()
+	s.take_kitchen(k)
+	player.wants_kitchen.emit("home/stove")
+	var mine: Dictionary = player.view().hand_colours()
+	say(k.at == "home/stove" and k.skin == mine.skin and k.cloth == mine.cloth and k.skin != Color(), "the kitchen opens with the skin and sleeves of the player: %s %s" % [k.skin, k.cloth])
+	town.things.hide_at("home")
+	await frames(40)
+	say(not player.view().visible and not town.things.views[pot.id].visible, "the body and the pots of the town stay out of sight meanwhile")
+	k.told.emit("Too hot")
+	await frames(2)
+	say(told() == "Too hot" and s.hud.is_visible_in_tree() and not s.hud._clock.is_visible_in_tree(), "only plain facts are on the screen")
+	await type(KEY_ESCAPE)
+	say(not World.paused and s.page == null, "Esc belongs to the kitchen")
+	k.closed.emit()
+	await frames(20)
+	say(player.view().visible and town.things.views[pot.id].visible and player.listening and s.hud._clock.is_visible_in_tree(), "and all is back when it closes")
+	sim.destroy_item(pot, "test")
+	k.queue_free()
+	s.kitchen = null
+	OS.delay_msec(450)  # one press of Esc counts once
 
 
 func _esc() -> void:

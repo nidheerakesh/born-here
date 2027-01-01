@@ -18,6 +18,8 @@ var person: Person
 var driven: bool = false
 ## Metres per second over the ground.
 var speed: float = 0.0
+## {skin, cloth} of the hands and sleeves, for a closer view of them.
+var hand_colours: Dictionary = {}
 var action: String = ""
 
 var _hips: Node3D = Node3D.new()
@@ -351,6 +353,7 @@ func _build(look: Dictionary, wide: float) -> void:
 	var n: int = int(look.outfit)
 	var shirt: Color = TOPS[n % TOPS.size()]
 	var low: Color = LOWS[(n * 3 + 1) % LOWS.size()]
+	hand_colours = {"skin": skin, "cloth": shirt}
 	var skirt: bool = person.sex == "f" and n % 3 == 1
 	_add(_hips, _ball(0.155), low if not skirt else shirt, Vector3(0, 0.0, 0), Vector3(1.05 * wide, 0.8, 0.85))
 	if skirt:

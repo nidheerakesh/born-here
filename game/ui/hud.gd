@@ -20,6 +20,8 @@ var _told: PanelContainer = PanelContainer.new()
 var _told_text: Label = Look.label("", 24, Look.CREAM, true)
 var _told_left: float = 0.0
 var _next: float = 0.0
+var _panels: Array[PanelContainer] = []
+var _aside: bool = false
 
 
 func _init() -> void:
@@ -74,9 +76,19 @@ func _init() -> void:
 	middle.add_child(_slots)
 
 
+## Leaves only the plain facts on the screen while the kitchen is open.
+func step_aside(on: bool) -> void:
+	_aside = on
+	for p: Control in _panels:
+		p.visible = not on
+	_slots.visible = not on
+	_front.visible = _front.visible and not on
+
+
 func _panel(corner: LayoutPreset, off: Vector2) -> VBoxContainer:
 	var p: PanelContainer = PanelContainer.new()
 	add_child(p)
+	_panels.append(p)
 	p.set_anchors_and_offsets_preset(corner)
 	p.position += off
 	if corner == PRESET_BOTTOM_LEFT:
@@ -91,6 +103,7 @@ func setup(the_town: Town, the_player: Player) -> void:
 	town = the_town
 	player = the_player
 	_slots_sign = "-"
+	step_aside(false)
 	_told.visible = false
 
 
@@ -107,6 +120,8 @@ func _process(delta: float) -> void:
 	if _told_left > 0.0:
 		_told_left -= delta
 		_told.visible = _told_left > 0.0
+	if _aside:
+		return
 	_next -= delta
 	if _next > 0.0:
 		return
@@ -171,7 +186,7 @@ func _show_slots() -> void:
 
 ## A small ring on a fixed thing that is in front. What can be taken has an outline instead.
 func _draw() -> void:
-	if player == null or player.target.is_empty() or not World.me().is_awake():
+	if player == null or _aside or player.target.is_empty() or not World.me().is_awake():
 		return
 	var cam: Camera3D = player.camera.eye
 	var at: Vector3 = player.target.at
