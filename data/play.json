@@ -1,0 +1,63 @@
+{
+ "body": {"radius": 0.24, "height": 1.5, "clear_below": 0.32, "speed_up": 9.0, "slow_down": 11.0, "turn": 11.0, "lead_s": 0.45, "ask_every_s": 0.12, "carry_off_m": 3.0, "pull_from_m": 0.9, "pull": 2.5, "elbow_room_m": 0.5, "wall_m": 0.7, "rest_gap_m": 0.25},
+ "camera": {
+  "outside": {"back": 2.7, "side": 0.48, "up": 1.52, "fov": 62},
+  "inside": {"back": 1.55, "side": 0.36, "up": 1.5, "fov": 70},
+  "skin": 0.16, "in_speed": 22.0, "out_speed": 3.5, "low_deg": -78, "high_deg": 50, "see_through_below": 0.55
+ },
+ "look": {"mouse": 0.0022, "pad_deg_per_s": 150, "pad_dead": 0.18},
+ "reach": {"off_centre_m": 0.55, "every_s": 0.1, "name_m": 6.0, "thing_m": 4.0, "thing_off_m": 0.22},
+ "fill": {"ml_per_s": 180, "every_s": 0.1},
+ "outline": {"wide_per_m": 0.008, "colour": [0.788, 0.231, 0.086, 0.8], "wash": [1.0, 0.96, 0.85, 0.28]},
+ "speed": {"asleep": 150, "nursed": 400, "fainted": 40, "ease": 3.0},
+ "save_every_s": 180,
+ "speech": {"seconds": 2.2, "per_letter": 0.055, "most": 9.0},
+ "doors": {"open_deg": -95, "near_m": 1.5, "speed": 4.5},
+ "light_every_s": 0.5,
+ "sky_every_s": 5.0,
+ "lamps": {"street": [18.2, 6.4], "street_energy": 7.0, "windows_below": 0.5, "room_below": 0.6, "open_lit": ["clinic", "tea_stall"]},
+ "light": {"full": {"sun": 1.0, "fill": 1.0, "room": 1.0, "lamps": 1.0}, "plain": {"sun": 0.65, "fill": 0.9, "room": 1.1, "lamps": 0.85}},
+ "haze_density": 0.0017,
+ "first_wake_s": 2.5,
+ "serving_g": 350,
+ "levels": {
+  "low": {"name": "Low", "scale": 0.7, "shadow_m": 30, "shadow_bands": 2, "shadow_size": 2048, "ssao": false, "msaa": 0, "fxaa": true, "view_m": 170, "lod": 2.0, "tufts": 0.4, "tuft_m": 20, "lamp_m": 16, "sky": 64, "room_reflections": false},
+  "medium": {"name": "Medium", "scale": 1.0, "shadow_m": 55, "shadow_bands": 2, "shadow_size": 3072, "ssao": false, "msaa": 0, "fxaa": true, "view_m": 260, "lod": 1.2, "tufts": 0.75, "tuft_m": 30, "lamp_m": 26, "sky": 128, "room_reflections": true},
+  "high": {"name": "High", "scale": 1.0, "shadow_m": 80, "shadow_bands": 4, "shadow_size": 4096, "ssao": true, "msaa": 2, "fxaa": false, "view_m": 400, "lod": 1.0, "tufts": 1.0, "tuft_m": 38, "lamp_m": 35, "sky": 128, "room_reflections": true}
+ },
+ "sky": [
+  {"h": 0.0, "pitch": -48, "yaw": 20, "sun": [0.55, 0.66, 0.9], "energy": 0.20, "top": [0.02, 0.035, 0.11], "low": [0.07, 0.11, 0.24], "land": [0.04, 0.06, 0.11], "ambient": 0.9, "fill": [0.30, 0.38, 0.62], "room": 0.12, "day": 0.0, "haze": [0.05, 0.08, 0.17], "clouds": [0.03, 0.036, 0.055]},
+  {"h": 4.6, "pitch": -26, "yaw": 78, "sun": [0.55, 0.66, 0.9], "energy": 0.16, "top": [0.03, 0.05, 0.15], "low": [0.12, 0.15, 0.30], "land": [0.06, 0.08, 0.14], "ambient": 0.9, "fill": [0.32, 0.38, 0.60], "room": 0.13, "day": 0.0, "haze": [0.05, 0.08, 0.17], "clouds": [0.03, 0.036, 0.055]},
+  {"h": 5.2, "pitch": -20, "yaw": 84, "sun": [0.55, 0.66, 0.9], "energy": 0.0, "top": [0.13, 0.19, 0.42], "low": [0.62, 0.45, 0.46], "land": [0.22, 0.20, 0.26], "ambient": 0.75, "fill": [0.55, 0.50, 0.62], "room": 0.25, "day": 0.2, "haze": [0.4, 0.32, 0.42], "clouds": [0.22, 0.13, 0.13]},
+  {"h": 5.21, "pitch": -6, "yaw": -76, "sun": [1.0, 0.66, 0.42], "energy": 0.0, "top": [0.13, 0.19, 0.42], "low": [0.62, 0.45, 0.46], "land": [0.22, 0.20, 0.26], "ambient": 0.75, "fill": [0.55, 0.50, 0.62], "room": 0.25, "day": 0.2, "haze": [0.4, 0.32, 0.42], "clouds": [0.22, 0.13, 0.13]},
+  {"h": 6.3, "pitch": -13, "yaw": -66, "sun": [1.0, 0.74, 0.50], "energy": 0.95, "top": [0.30, 0.50, 0.80], "low": [1.0, 0.80, 0.64], "land": [0.55, 0.52, 0.42], "ambient": 0.78, "fill": [1.0, 0.88, 0.78], "room": 0.68, "day": 0.7, "haze": [0.92, 0.84, 0.8], "clouds": [0.6, 0.4, 0.2]},
+  {"h": 7.8, "pitch": -26, "yaw": -52, "sun": [1.0, 0.84, 0.62], "energy": 1.15, "top": [0.36, 0.60, 0.88], "low": [1.0, 0.88, 0.74], "land": [0.62, 0.62, 0.46], "ambient": 0.82, "fill": [1.0, 0.90, 0.78], "room": 0.8, "day": 1.0, "haze": [0.92, 0.84, 0.8], "clouds": [0.6, 0.4, 0.2]},
+  {"h": 9.5, "pitch": -46, "yaw": -32, "sun": [1.0, 0.94, 0.82], "energy": 1.2, "top": [0.25, 0.53, 0.88], "low": [0.80, 0.90, 0.97], "land": [0.56, 0.64, 0.46], "ambient": 0.82, "fill": [1.0, 0.90, 0.78], "room": 1.0, "day": 1.0, "haze": [0.66, 0.8, 0.94], "clouds": [0.66, 0.5, 0.2]},
+  {"h": 12.5, "pitch": -66, "yaw": 24, "sun": [1.0, 0.97, 0.90], "energy": 1.25, "top": [0.22, 0.52, 0.90], "low": [0.74, 0.89, 1.0], "land": [0.56, 0.66, 0.46], "ambient": 0.82, "fill": [1.0, 0.90, 0.78], "room": 1.0, "day": 1.0, "haze": [0.64, 0.8, 0.95], "clouds": [0.7, 0.5, 0.18]},
+  {"h": 15.8, "pitch": -44, "yaw": 80, "sun": [1.0, 0.93, 0.80], "energy": 1.2, "top": [0.25, 0.53, 0.88], "low": [0.84, 0.90, 0.95], "land": [0.56, 0.62, 0.46], "ambient": 0.82, "fill": [1.0, 0.90, 0.78], "room": 0.95, "day": 1.0, "haze": [0.66, 0.8, 0.94], "clouds": [0.66, 0.5, 0.2]},
+  {"h": 18.4, "pitch": -11, "yaw": 126, "sun": [1.0, 0.64, 0.38], "energy": 0.95, "top": [0.24, 0.28, 0.56], "low": [1.0, 0.60, 0.42], "land": [0.50, 0.36, 0.38], "ambient": 0.60, "fill": [1.0, 0.90, 0.78], "room": 0.38, "day": 0.55, "haze": [0.8, 0.52, 0.5], "clouds": [0.55, 0.26, 0.12]},
+  {"h": 19.6, "pitch": -4, "yaw": 136, "sun": [1.0, 0.50, 0.32], "energy": 0.0, "top": [0.09, 0.12, 0.32], "low": [0.42, 0.28, 0.40], "land": [0.18, 0.15, 0.24], "ambient": 0.75, "fill": [0.52, 0.48, 0.66], "room": 0.2, "day": 0.15, "haze": [0.4, 0.32, 0.42], "clouds": [0.22, 0.13, 0.13]},
+  {"h": 19.61, "pitch": -26, "yaw": -50, "sun": [0.55, 0.66, 0.9], "energy": 0.0, "top": [0.09, 0.12, 0.32], "low": [0.42, 0.28, 0.40], "land": [0.18, 0.15, 0.24], "ambient": 0.75, "fill": [0.52, 0.48, 0.66], "room": 0.2, "day": 0.15, "haze": [0.4, 0.32, 0.42], "clouds": [0.22, 0.13, 0.13]},
+  {"h": 20.8, "pitch": -36, "yaw": -30, "sun": [0.55, 0.66, 0.9], "energy": 0.20, "top": [0.02, 0.035, 0.11], "low": [0.07, 0.11, 0.24], "land": [0.04, 0.06, 0.11], "ambient": 0.9, "fill": [0.30, 0.38, 0.62], "room": 0.12, "day": 0.0, "haze": [0.05, 0.08, 0.17], "clouds": [0.03, 0.036, 0.055]},
+  {"h": 24.0, "pitch": -48, "yaw": 20, "sun": [0.55, 0.66, 0.9], "energy": 0.20, "top": [0.02, 0.035, 0.11], "low": [0.07, 0.11, 0.24], "land": [0.04, 0.06, 0.11], "ambient": 0.9, "fill": [0.30, 0.38, 0.62], "room": 0.12, "day": 0.0, "haze": [0.05, 0.08, 0.17], "clouds": [0.03, 0.036, 0.055]}
+ ],
+ "keys": {
+  "forward": {"name": "Walk forward", "key": "W", "pad_axis": [1, -1]},
+  "back": {"name": "Walk back", "key": "S", "pad_axis": [1, 1]},
+  "left": {"name": "Walk left", "key": "A", "pad_axis": [0, -1]},
+  "right": {"name": "Walk right", "key": "D", "pad_axis": [0, 1]},
+  "run": {"name": "Run", "key": "Shift", "pad": 7},
+  "act": {"name": "Use what is in front", "key": "E", "pad": 0},
+  "other": {"name": "Other use: eat, feed, stir, turn down", "key": "F", "pad": 2},
+  "down": {"name": "Put down", "key": "Q", "pad": 1},
+  "talk": {"name": "Talk", "key": "T", "pad": 3},
+  "next": {"name": "Next thing carried", "wheel": "down", "pad": 10},
+  "before": {"name": "Last thing carried", "wheel": "up", "pad": 9},
+  "pause": {"name": "Pause", "key": "Escape", "pad": 6},
+  "frames": {"name": "Frame rate", "key": "F3"},
+  "look_up": {"pad_axis": [3, -1]},
+  "look_down": {"pad_axis": [3, 1]},
+  "look_left": {"pad_axis": [2, -1]},
+  "look_right": {"pad_axis": [2, 1]}
+ }
+}
