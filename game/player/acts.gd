@@ -115,7 +115,7 @@ static func _fixture(me: Person, t: Dictionary, held: Item) -> Dictionary:
 	var name: String = Words.FIXTURES[t.kind]
 	var empty: Dictionary = {"text": name, "no": Words.NOTHING.hand}
 	if has_kitchen(t):
-		return {"act": {"text": "%s: cook" % name, "own": "kitchen"}}
+		return {"act": {"text": "%s: lean in" % name, "own": "kitchen"}}
 	match t.kind:
 		"stove":
 			var state: Dictionary = sim.fixture_state.get(f, {})
