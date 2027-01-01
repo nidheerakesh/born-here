@@ -218,7 +218,7 @@ func _show_player(on: bool) -> void:
 
 # --- Pictures and tests ---
 
-## Sets up a view for tools/shot.sh: view=start|make|play, at=x,z  look=x,y,z  hour=12  say=text  level=low
+## Sets up a view for tools/shot.sh: view=start|make|lives|play, at=x,z  look=x,y,z  hour=12  say=text  level=low
 func shot(o: Dictionary) -> void:
 	while not built:
 		await get_tree().process_frame
@@ -231,6 +231,9 @@ func shot(o: Dictionary) -> void:
 		return
 	if view == "make":
 		screens.show_make()
+		return
+	if view == "lives":
+		screens.show_lives()
 		return
 	new_life("Ada", o.get("sex", "f"), {"tone": 0.45, "hair": "bob", "outfit": 0}, int(o.get("seed", "1")))
 	World.ask(&"sleep", {"wake": true})
@@ -306,4 +309,19 @@ func _until_there() -> void:
 
 func _do(what: String) -> void:
 	for one: String in what.split(";", false):
-		screens.act_out(one)
+		if one.begins_with("aim:"):
+			_aim(one.get_slice(":", 1))
+		else:
+			screens.act_out(one)
+
+
+## Points the eye at a thing of this kind nearby.
+func _aim(kind: String) -> void:
+	for id: int in town.things.views:
+		if World.sim.item(id).kind != kind or not World.sim.near(World.me(), town.things.views[id].global_position, 4.0):
+			continue
+		for n: int in 20:
+			var to: Vector3 = town.things.views[id].middle() - player.camera.eye.global_position
+			player.face(player.global_position + Vector3(to.x, 0, to.z), asin(to.normalized().y))
+		player.look()
+		return

@@ -46,7 +46,7 @@ func _ready() -> void:
 	screens.main.town.add_child(_stage)
 	_stage.position = STAND
 	_stage.add_child(_eye)
-	_eye.position = Vector3(-0.62, 1.25, 2.55)
+	_eye.position = Vector3(0.12, 1.25, 2.55)
 	_eye.rotation_degrees = Vector3(-6, 0, 0)
 	_eye.fov = 48
 	_eye.make_current()
