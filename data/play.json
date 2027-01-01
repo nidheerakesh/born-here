@@ -1,5 +1,5 @@
 {
- "body": {"radius": 0.24, "height": 1.5, "clear_below": 0.32, "speed_up": 9.0, "slow_down": 11.0, "turn": 11.0, "lead_s": 0.45, "ask_every_s": 0.12, "carry_off_m": 3.0, "pull_from_m": 0.9, "pull": 2.5, "elbow_room_m": 0.5},
+ "body": {"radius": 0.24, "height": 1.5, "clear_below": 0.32, "speed_up": 9.0, "slow_down": 11.0, "turn": 11.0, "lead_s": 0.45, "ask_every_s": 0.12, "carry_off_m": 3.0, "pull_from_m": 0.9, "pull": 2.5, "elbow_room_m": 0.5, "wall_m": 0.7},
  "camera": {
   "outside": {"back": 2.7, "side": 0.48, "up": 1.52, "fov": 62},
   "inside": {"back": 1.55, "side": 0.36, "up": 1.5, "fov": 70},

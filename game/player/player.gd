@@ -106,14 +106,47 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 	var goal: Vector3 = velocity
 	velocity += _elbow_room(me)
+	var was: Vector3 = global_position
 	move_and_slide()
 	global_position.y = 0.0
+	global_position = _outside(was, global_position)
+	var went: Vector3 = (global_position - was) / delta
 	velocity = velocity.limit_length(goal.length()) if goal != Vector3.ZERO else Vector3.ZERO
 	velocity.y = 0.0
 	if wish != Vector3.ZERO:
 		_yaw = lerp_angle(_yaw, atan2(wish.x, wish.z), 1.0 - exp(-delta * float(b.turn)))
-	_ask_to_move(me, fast, run, delta)
+	_ask_to_move(me, went, fast, run, delta)
 	_keep_to(me, fast, delta)
+
+
+## The ground of a building reaches a little past its walls. Gives `to` without the part of the step
+## from `from` that would stand on it where a wall is behind.
+func _outside(from: Vector3, to: Vector3) -> Vector3:
+	var map: TownMap = World.sim.map
+	var now: String = map.place_at(to)
+	if now == map.place_at(from) or not map.has_floor_plan(now):
+		return to
+	for side: Vector3 in [Vector3(to.x - from.x, 0, 0), Vector3(0, 0, to.z - from.z)]:
+		if map.place_at(from + side) == now and move_and_collide(side + side.normalized() * float(_body().wall_m), true) != null:
+			to -= side
+	return to
+
+
+## The person in the simulation is a step behind, so a straight line could cut the corner of a building.
+func _round_corner(from: Vector3, to: Vector3) -> Vector3:
+	for way: Vector3 in [to, Vector3(from.x, 0, to.z), Vector3(to.x, 0, from.z)]:
+		if not _cuts(from, way):
+			return way
+	return to
+
+
+func _cuts(from: Vector3, to: Vector3) -> bool:
+	var map: TownMap = World.sim.map
+	var ends: Array[String] = [map.place_at(from), map.place_at(to)]
+	for n: int in range(1, 8):
+		if map.place_at(from.lerp(to, n / 8.0)) not in ends:
+			return true
+	return false
 
 
 func _wish() -> Vector3:
@@ -121,14 +154,17 @@ func _wish() -> Vector3:
 	return (Basis(Vector3.UP, camera.yaw) * Vector3(v.x, 0, v.y)).limit_length(1.0)
 
 
-## Sends the simulation a point a little ahead, and the exact spot when stopping.
-func _ask_to_move(me: Person, fast: float, run: bool, delta: float) -> void:
+## Sends the simulation a point a little ahead on the way the body really goes, never past what
+## stands there, and the exact spot when stopping or held up by a wall.
+func _ask_to_move(me: Person, went: Vector3, fast: float, run: bool, delta: float) -> void:
 	_ask_in -= delta
-	var moving: bool = velocity.length() > 0.1
+	var moving: bool = went.length() > 0.1
 	if moving and _ask_in <= 0.0:
 		_ask_in = float(_body().ask_every_s)
 		_asked = true
-		_go(global_position + velocity.normalized() * fast * float(_body().lead_s) * minf(velocity.length() / maxf(fast, 0.1), 1.0), run)
+		var ahead: Vector3 = went.normalized() * minf(went.length(), fast) * float(_body().lead_s)
+		var hit: KinematicCollision3D = move_and_collide(ahead, true)
+		_go(_outside(global_position, global_position + (ahead if hit == null else hit.get_travel())), run)
 	elif not moving and _asked:
 		_asked = false
 		_go(global_position, run)
@@ -139,7 +175,7 @@ func _ask_to_move(me: Person, fast: float, run: bool, delta: float) -> void:
 
 
 func _go(to: Vector3, run: bool) -> void:
-	var r: Dictionary = World.ask(&"move_to", {"pos": to, "run": run})
+	var r: Dictionary = World.ask(&"move_to", {"pos": _round_corner(World.me().pos, to), "run": run})
 	if not r.ok:
 		told.emit(Words.no(&"move_to", r.why))
 

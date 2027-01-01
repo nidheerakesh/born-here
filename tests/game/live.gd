@@ -5,6 +5,7 @@ extends Node
 var main: Node3D
 var player: Player
 var sim: Sim
+var _longest: int = 0
 
 
 func _ready() -> void:
@@ -16,7 +17,8 @@ func say(ok: bool, what: String) -> void:
 	print(("ok " if ok else "FAIL ") + what)
 
 
-func _all() -> void:
+## Starts the game, with a life in it or at the start screen.
+func boot(life: bool = true) -> void:
 	await get_tree().process_frame
 	main = (load("res://game/main.tscn") as PackedScene).instantiate()
 	main.set("save_file", "user://test_life.dat")
@@ -26,8 +28,30 @@ func _all() -> void:
 		var from: int = Time.get_ticks_msec()
 		await get_tree().process_frame
 		longest = maxi(longest, Time.get_ticks_msec() - from)
-	say(longest < 1500, "the town goes up in steps; the longest took %d ms" % longest)
 	await frames(3)
+	_longest = longest
+	if life:
+		main.call("new_life", "Ada", "f", {}, 1)
+		_know()
+
+
+func finish() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_life.dat"))
+	print("DONE")
+	get_tree().quit()
+
+
+func put(at: Vector3) -> void:
+	World.me().path.clear()
+	World.me().activity = {}
+	World.me().pos = at
+	World.me().place = sim.map.place_at(at)
+	player.stand_where_i_am()
+
+
+func _all() -> void:
+	await boot(false)
+	say(_longest < 1500, "the town goes up in steps; the longest took %d ms" % _longest)
 	await _screens()
 	main.call("new_life", "Ada", "f", {}, 1)
 	_know()
@@ -42,9 +66,7 @@ func _all() -> void:
 	await _keep()
 	await _collapse()
 	await _cost()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_life.dat"))
-	print("DONE")
-	get_tree().quit()
+	finish()
 
 
 func _know() -> void:
