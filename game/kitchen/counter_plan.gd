@@ -20,8 +20,10 @@ var from_x: float
 var to_x: float
 ## How far the middle of the worktop lies from the stove's own point, along `out`.
 var mid_out: float
-var bag_at: Vector3
-var has_shelf: bool = false
+## The cloth on which the things from the bag lie: start along the worktop, and how wide. Nothing else stands there.
+var cloth_x: float = INF
+var cloth_wide: float = 0.0
+var _on_cloth: Dictionary = {}
 var _slots: Array[Vector3] = []
 var _marks: Dictionary
 var _kept: Dictionary = {}
@@ -94,6 +96,14 @@ func on_worktop(at: Vector3, more: float = 0.0) -> bool:
 	return a > from_x - more and a < to_x + more and absf(towards(at)) < float(_k.counter.deep_m) + more
 
 
+func on_stove(at: Vector3) -> bool:
+	return stove != "" and absf(along(at)) < float(_k.stove.half_m) and absf(towards(at)) < float(_k.stove.deep_m)
+
+
+func on_cloth(at: Vector3, more: float = 0.0) -> bool:
+	return cloth_x != INF and along(at) > cloth_x - more and along(at) < cloth_x + cloth_wide + more and absf(towards(at)) < float(_k.counter.deep_m) + more
+
+
 ## The nearest free spot of the worktop. `wide` is the radius of the thing. It never stands on the stove, on
 ## the sink or on something else.
 func settle(at: Vector3, wide: float, taken: Array) -> Vector3:
@@ -122,6 +132,8 @@ func settle(at: Vector3, wide: float, taken: Array) -> Vector3:
 
 func _free(s: Vector3, wide: float, taken: Array) -> bool:
 	if tap != "" and absf(along(s) - along(basin)) < 0.38 + wide * 0.7:
+		return false
+	if on_cloth(s, wide * 0.9):
 		return false
 	for t: Array in taken:
 		var o: Vector3 = t[0]
@@ -159,7 +171,7 @@ func at_of(i: Item, me: Person) -> Vector3:
 				return _on_shelf(box, i)
 		"person":
 			if i.where.id == me.id and i.where.slot == "bag":
-				return _in_bag(i, me)
+				return _on_cloth_at(i.id)
 	return Vector3.INF
 
 
@@ -168,13 +180,13 @@ func seen(me: Person) -> Dictionary:
 	var spots: Dictionary = {}
 	for i: Item in sim.lying_in(place):
 		if i.def().get("fixed", false):
-			has_shelf = true
 			for o: Item in sim.contents(i.id):
 				spots[o.id] = at_of(o, me)
 		elif on_worktop(i.where.pos, 0.4):
 			spots[i.id] = at_of(i, me)
+	_lay_cloth(me, spots)
 	for i: Item in sim.carried(me.id, "bag"):
-		spots[i.id] = _in_bag(i, me)
+		spots[i.id] = _on_cloth_at(i.id)
 	return spots
 
 
@@ -201,11 +213,13 @@ func _on_shelf(box: Item, i: Item) -> Vector3:
 	var n: int = kept[key][1]
 	var half: int = _slots.size() / 2
 	var s: Vector3
-	if kept[key][0]:
-		s = _slots[half + n % (_slots.size() - half)] + out * (0.02 * (n / 3)) + Vector3.UP * 0.13 * (n / 3)
+	if kept[key][0]:  # as the town shows them: three on the upper board, two more on the worktop
+		var wide: Array[Vector3] = _slots.slice(half)
+		for side: float in _k.counter.spare_m:
+			wide.append(spot(along(_mark("counter_top", spot(2.0))) + side, -0.08))
+		s = wide[n % wide.size()] + (out * 0.02 + Vector3.UP * 0.13) * (n / wide.size())
 	else:
-		var deep: int = 0 if n < half * 3 else 1
-		s = _slots[(n / 3) % half] + right * (0.18 * (n % 3) - 0.18) + out * (0.02 + 0.09 * deep - 0.04)
+		s = _slots[(n / 3) % half] + right * (0.15 * (n % 3) - 0.15) + out * (0.055 if n >= half * 3 or i.kind in ["knife", "spoon"] else -0.055)
 	if one_kind:
 		var stack: int = 0
 		for o: Item in sim.contents(box.id):
@@ -216,14 +230,48 @@ func _on_shelf(box: Item, i: Item) -> Vector3:
 	return s
 
 
-## The bag stands open at the right hand.
-func _in_bag(i: Item, me: Person) -> Vector3:
-	var n: int = 0
-	for o: Item in sim.carried(me.id, "bag"):
-		if o == i:
-			break
-		n += 1
-	bag_at = spot(clampf(along(me.pos) + 0.80, from_x + 0.2, to_x - 0.2), -0.06)
-	var a: float = n * 2.4
-	var r: float = 0.0 if n == 0 else 0.055 + 0.008 * n
-	return bag_at + Vector3(cos(a) * r, 0.05 + 0.03 * (n / 5), sin(a) * r)
+## Spreads the cloth for what is in the bag, where nothing stands yet, and gives each thing its own spot.
+func _lay_cloth(me: Person, spots: Dictionary) -> void:
+	var mine: Array[Item] = sim.carried(me.id, "bag")
+	for id: int in _on_cloth.keys():
+		if not mine.any(func(i: Item) -> bool: return i.id == id):
+			_on_cloth.erase(id)
+	var c: Dictionary = _k.cloth
+	var rows: int = c.rows
+	for i: Item in mine:
+		if not _on_cloth.has(i.id):
+			var n: int = 0
+			while _on_cloth.values().has(n):
+				n += 1
+			_on_cloth[i.id] = n
+	var most: int = 0 if _on_cloth.is_empty() else int(_on_cloth.values().max()) + 1
+	var wide: float = maxi(int(c.least), ceili(float(most) / rows)) * float(c.cell_m)
+	if cloth_x != INF and wide <= cloth_wide + 0.001:
+		return
+	var taken: Array = []
+	for id: int in spots:
+		var i: Item = sim.item(id)
+		if (spots[id] as Vector3).is_finite() and absf((spots[id] as Vector3).y - top_y) < 0.2:
+			taken.append([along(spots[id]), wide_of(i.kind)])
+	var best: float = float(c.from_stove_m)
+	var least: float = INF
+	var x: float = from_x
+	while x + wide < to_x:
+		var hit: float = 0.0
+		for t: Array in taken:
+			hit += maxf(0.0, minf(x + wide, t[0] + t[1]) - maxf(x, t[0] - t[1]))
+		if stove != "" and x < 0.34 and x + wide > -0.34 or tap != "" and x < along(basin) + 0.4 and x + wide > along(basin) - 0.4:
+			hit += 10.0
+		var bad: float = hit * 100.0 + absf(x - float(c.from_stove_m))
+		if bad < least:
+			least = bad
+			best = x
+		x += 0.05
+	cloth_x = best
+	cloth_wide = wide
+
+
+func _on_cloth_at(id: int) -> Vector3:
+	var n: int = _on_cloth.get(id, 0)
+	var c: Dictionary = _k.cloth
+	return spot(cloth_x + float(c.cell_m) * (n / int(c.rows) + 0.5), (n % int(c.rows) - 1) * float(c.row_m)) + Vector3.UP * 0.006

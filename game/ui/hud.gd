@@ -83,6 +83,7 @@ func step_aside(on: bool) -> void:
 		p.visible = not on
 	_slots.visible = not on
 	_front.visible = _front.visible and not on
+	queue_redraw()  # and the ring on the stove
 
 
 func _panel(corner: LayoutPreset, off: Vector2) -> VBoxContainer:

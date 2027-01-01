@@ -103,6 +103,8 @@ func did(what: String, about: Dictionary, k: Kitchen) -> void:
 
 
 func _hit(name_in: String) -> void:
+	if not is_inside_tree():
+		return
 	var row: Array = HITS[name_in]
 	var p: AudioStreamPlayer = _hits[_next]
 	_next = (_next + 1) % _hits.size()

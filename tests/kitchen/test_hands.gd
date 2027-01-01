@@ -94,14 +94,67 @@ func test_cutting_goes_where_the_knife_goes() -> void:
 	_carry(_has("potato", 80.0), _to(board, Vector3(0.05, 0.05, 0)))
 	var first: Dictionary = _piece(board, 0)
 	same(first.piece.kind, "onion", "the onion lies first")
-	var seen: Array[int] = []
-	for n: int in 4:
-		seen.append(bench.food[board].of_lot(first.piece.lot).size())
-		var t: Dictionary = _piece(board, 0)
-		check(bench.chop(t) == (n < 3), "cut %d" % n)
-		_weighs("cut %d" % n)
-	same(seen, [1, 2, 6, 16], "halves, slices, dice")
-	same(sim.item(board).state.vessel.items[1].size, 1.0, "the potato is whole")
+	check(bench.chop(_piece(board, 0)), "the first cut")
+	var onion: Callable = func(size: float) -> Array: return bench.food[board].pieces.filter(func(p: FoodPieces.Piece) -> bool: return p.kind == "onion" and p.size == size)
+	same([onion.call(1.0).size(), onion.call(0.5).size()], [0, 2], "two halves")
+	_weighs("halved")
+	var half: FoodPieces.Piece = onion.call(0.5)[0]
+	var other: FoodPieces.Piece = onion.call(0.5)[1]
+	check(bench.chop({"on": "piece", "item": board, "piece": half, "local": half.at}), "one half again")
+	same([onion.call(0.5), onion.call(0.25).size()], [[other], 3], "the other half is as it was, and lies where it lay")
+	_weighs("one half in slices")
+	check(bench.chop({"on": "piece", "item": board, "piece": other, "local": other.at}), "the other half")
+	same([onion.call(0.5).size(), onion.call(0.25).size()], [0, 6], "six slices")
+	_weighs("all in slices")
+	for n: int in 30:
+		var left: Array = onion.call(0.25)
+		if left.is_empty():
+			break
+		check(bench.chop({"on": "piece", "item": board, "piece": left[0], "local": left[0].at}), "slice %d" % n)
+		_weighs("slice %d" % n)
+	same(onion.call(0.25).size(), 0, "all of it small")
+	var bit: FoodPieces.Piece = onion.call(0.1)[0]
+	check(not bench.chop({"on": "piece", "item": board, "piece": bit, "local": bit.at}), "and no smaller")
+	same(sim.item(board).state.vessel.items.filter(func(l: Dictionary) -> bool: return l.k == "potato")[0].size, 1.0, "the potato is whole")
+
+
+func test_a_knife_needs_a_board() -> void:
+	_kitchen()
+	var onion: int = _has("onion", 60.0)
+	_carry(onion, {"on": "counter", "at": bench.plan.spot(0.5)})
+	check(bench.grab({"on": "thing", "item": _shelf_item("knife")}), "the knife")
+	check(bench.uses({"on": "thing", "item": onion}), "it is tried on the onion and not laid down")
+	check(not bench.chop({"on": "thing", "item": onion}), "but does not cut it")
+	same(said, ["No board under it"], "and says why")
+
+
+func test_a_bag_over_a_pot_is_not_laid_down_beside_it() -> void:
+	_kitchen()
+	var pot: int = _shelf_item("pot")
+	_carry(pot, {"on": "stove"})
+	var rice: int = _shelf_item("rice")
+	check(not _carry(rice, _to(pot)), "letting go over the pot")
+	same(bench.held.get("item", 0), rice, "the rice is still in the hand")
+	check(bench.release({"on": "counter", "at": bench.plan.spot(0.5)}), "put down elsewhere")
+
+
+func test_everything_from_the_bag_has_its_own_spot() -> void:
+	_kitchen()
+	_carry(_shelf_item("pan"), {"on": "counter", "at": bench.plan.spot(1.0)})
+	for kind: String in ["onion", "egg", "potato", "oil", "tomato", "fish", "milk", "flour"]:
+		_has(kind, 180.0)
+	_hands()
+	var seen: Dictionary = {}
+	for id: int in bench.spots:
+		if sim.item(id).where.in == "person" or sim.item(id).where.in == "place":
+			for other: int in seen:
+				check((seen[other] as Vector3).distance_to(bench.spots[id]) > 0.12, "%s and %s lie apart" % [sim.item(other).kind, sim.item(id).kind])
+			seen[id] = bench.spots[id]
+	check(seen.size() >= 9, "nine things: %d" % seen.size())
+	var was: Vector3 = bench.spots.values().back()
+	me.pos += Vector3(1.0, 0, 0)
+	bench.sync()
+	same(bench.spots.values().back(), was, "and they do not walk along with the person")
 
 
 func test_water_from_the_tap_and_pouring() -> void:

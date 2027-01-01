@@ -1,7 +1,8 @@
 class_name HandInput extends RefCounted
 ## Mouse and gamepad as one hand: where it points, whether it holds, and how far it tips.
-##   left button or right trigger: hold       right button or left trigger: tip, press, cut
-##   wheel or d-pad: tip, turn, lean closer   A, D or left and right of the pad: steps along the counter
+##   left button or right trigger: take, put down, use    right button or left trigger: tip, press
+##   wheel or d-pad: tip, turn, lean closer               A, D or the right stick: steps along the counter
+##   Esc, Q, B or Menu: leave
 
 signal took()
 signal let_go()
@@ -17,8 +18,7 @@ var tipping: bool = false
 var step: float = 0.0
 var _keys: Dictionary = {}
 
-const DEAD: float = 0.18
-const PAD_SPEED: float = 0.62
+static var _k: Dictionary = Data.dict("kitchen").pad
 
 
 func handle(e: InputEvent, size: Vector2) -> bool:
@@ -52,7 +52,7 @@ func handle(e: InputEvent, size: Vector2) -> bool:
 		match (e as InputEventJoypadButton).button_index:
 			JOY_BUTTON_DPAD_UP: wheel.emit(1)
 			JOY_BUTTON_DPAD_DOWN: wheel.emit(-1)
-			JOY_BUTTON_B: wants_out.emit()
+			JOY_BUTTON_B, JOY_BUTTON_START: wants_out.emit()
 			_: return false
 		return true
 	if e is InputEventKey:
@@ -60,7 +60,7 @@ func handle(e: InputEvent, size: Vector2) -> bool:
 		if k.physical_keycode in [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT]:
 			_keys[k.physical_keycode] = k.pressed
 			return true
-		if k.pressed and not k.echo and k.physical_keycode in [KEY_ESCAPE, KEY_S, KEY_E]:
+		if k.pressed and not k.echo and k.physical_keycode in [KEY_ESCAPE, KEY_Q]:
 			wants_out.emit()
 			return true
 	return false
@@ -68,15 +68,15 @@ func handle(e: InputEvent, size: Vector2) -> bool:
 
 func poll(delta: float) -> void:
 	var stick: Vector2 = Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
-	if stick.length() > DEAD:
-		var by: Vector2 = stick * PAD_SPEED * delta * Vector2(1.0, 1.4)
+	if stick.length() > float(_k.dead):
+		var by: Vector2 = stick * float(_k.speed) * delta * Vector2(1.0, 1.4)
 		at = (at + by).clamp(Vector2.ZERO, Vector2.ONE)
 		moved += by
 	step = 0.0
 	for row: Array in [[KEY_A, -1.0], [KEY_LEFT, -1.0], [KEY_D, 1.0], [KEY_RIGHT, 1.0]]:
 		step += float(row[1]) if _keys.get(row[0], false) else 0.0
 	var side: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
-	if absf(side) > DEAD:
+	if absf(side) > float(_k.dead):
 		step += side
 	step = clampf(step, -1.0, 1.0)
 

@@ -6,6 +6,8 @@ signal opened(fixture: String)
 signal closed()
 ## A plain fact for the screen, such as "Too far away".
 signal told(text: String)
+## Item ids that are drawn here from now on, so that the town does not draw them too.
+signal drawing(ids: Array)
 
 ## The skin and the sleeve of the hands.
 var skin: Color:
@@ -15,10 +17,15 @@ var cloth: Color:
 	set(c): _hands.cloth = c
 	get: return _hands.cloth
 
+## The model of the building, with its flames, knobs and marks. Whoever owns the town gives it before open().
+var building: Node3D
+
 ## Who asks the simulation. Left empty, it is the World of the game; tests give their own.
 var sim: Sim
 var me_id: int = 1
 var ask_with: Callable
+## False when another screen shows what `told` says.
+var shows_facts: bool = true
 ## Set false to drive the hand from a script.
 var listening: bool = true
 
@@ -40,7 +47,8 @@ var hand_at: Vector3
 ## Seconds left of the knife's stroke.
 var chop_left: float = 0.0
 
-var _things: Dictionary = {}
+var _things: KitchenThings = KitchenThings.new()
+var _drawn: Array = []
 var _held_view: HeldView = HeldView.new()
 var _extra: KitchenExtras = KitchenExtras.new()
 var _hands: KitchenHands = KitchenHands.new()
@@ -53,18 +61,26 @@ var _knob_from: float = 0.0
 var _knob_held: bool = false
 var _want_along: float = 0.0
 var _walk_in: float = 0.0
-var _parts: Dictionary = {}
-var _flying: Array = []
+## Pieces on their way back after something was refused.
+var flying: Array = []
 var _was_mouse: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _caught: bool = false
 var _open_for: float = 0.0
-var _aside: StandAside = StandAside.new()
+var _motion: HeldMotion = HeldMotion.new(self, _held_view)
+## Where the button went down, whether that took hold of something, and how far the hand went since.
+var _took: bool = false
+var _took_at: Vector2
+var _went: float = 0.0
+## The button is down on something that the held thing works on, such as a pot under a bag of rice.
+var _using: bool = false
+var _lost_for: float = 0.0
 
 static var _k: Dictionary = Data.dict("kitchen")
 
 
 func _ready() -> void:
 	add_child(camera)
+	add_child(_things)
 	add_child(_held_view)
 	add_child(_extra)
 	add_child(_hands)
@@ -75,7 +91,7 @@ func _ready() -> void:
 	input.pressed.connect(_press)
 	input.wheel.connect(_wheel)
 	input.wants_out.connect(func() -> void:
-		if _open_for > 0.2:  # not by the same key press that opened it
+		if _open_for > float(_k.look_at.deaf_s):  # not by the same key press that opened it
 			close())
 	visible = false
 	set_process(false)
@@ -112,12 +128,13 @@ func _open(fixture: String) -> bool:
 	bench.food = kept
 	bench.told.connect(func(t: String) -> void: told.emit(t))
 	bench.did.connect(_did)
-	_parts = _find_parts(String(sim.map.fixtures[fixture].place))
-	bench.open(fixture, _parts.marks)
+	bench.open(fixture, _marks())
 	plan = bench.plan
 	pointer.plan = plan
 	pointer.bench = bench
-	pointer.knob = _box_of_part("stove_knob_3")
+	pointer.knobs.clear()
+	for n: int in range(1, 5):
+		pointer.knobs.append(_box_of_part("stove_knob_%d" % n))
 	pointer.handle = _box_of_part("tap_handle")
 	bench.set_down_all()
 	physics.start()
@@ -129,11 +146,13 @@ func _open(fixture: String) -> bool:
 	visible = true
 	tilt = 0.0
 	_seen_t = -1.0
+	_forget_press()
 	input.reset()
+	input.at = Vector2(_k.look_at.start[0], _k.look_at.start[1])
+	camera.look = input.at
 	camera.lean_in(plan, _want_along, get_viewport().get_camera_3d())
 	camera.glide(_want_along, 0.0)
 	_extra.open()
-	_aside.look_for(get_tree().root)
 	set_process(true)
 	set_physics_process(true)
 	_caught = false
@@ -157,13 +176,12 @@ func close() -> void:
 	for id: int in views:
 		(views[id] as Node).queue_free()
 	views.clear()
-	for id: int in _things:
-		(_things[id].node as Node).queue_free()
 	_things.clear()
+	_drawn = []
+	_forget_press()
 	pointer.boxes.clear()
 	_held_view.clear()
 	_hands.hide_all()
-	_aside.back()
 	sound.hush()
 	_extra.close()
 	visible = false
@@ -188,7 +206,7 @@ func _exit_tree() -> void:
 
 ## Ids of the things drawn here.
 func drawn() -> Array:
-	return views.keys() + _things.keys() if is_open else []
+	return views.keys() + _things.shown.keys() if is_open else []
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -197,9 +215,9 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_open and listening and input.holding:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_open and listening:
 		input.reset()
-		_let_go()
+		_forget_press()  # the knob stays where it was, and the hand keeps what it has
 
 
 # --- Every frame ---
@@ -207,7 +225,7 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	_open_for += delta
 	var me: Person = sim.person(me_id)
-	if me == null or not me.is_awake():
+	if me == null or not me.is_awake() or _is_lost(me, delta):
 		close()
 		return
 	if listening:
@@ -229,7 +247,6 @@ func _process(delta: float) -> void:
 			v.touch()
 		v.draw()
 	_extra.step(delta)
-	_aside.step(drawn(), me_id)
 	sound.step(self, delta)
 	input.moved = Vector2.ZERO
 
@@ -265,67 +282,11 @@ func look_again() -> void:
 		if not bench.food.has(id):
 			(views[id] as Node).queue_free()
 			views.erase(id)
-	_show_things()
-
-
-func _show_things() -> void:
-	for id: int in _things.keys():
-		if not bench.spots.has(id) or bench.spots[id] == Vector3.INF:
-			(_things[id].node as Node).queue_free()
-			_things.erase(id)
-			pointer.boxes.erase(id)
-	for id: int in bench.spots:
-		var i: Item = sim.item(id)
-		var at: Vector3 = bench.spots[id]
-		if bench.food.has(id) or at == Vector3.INF:
-			continue
-		var one: float = i.def().get("piece_g", 0.0)
-		var n: int = clampi(ceili(i.amount / one - 0.05), 1, 9) if one > 0.0 and i.def().get("unit", "g") == "g" else 1
-		if _things.has(id) and _things[id].n != n:
-			(_things[id].node as Node).queue_free()
-			_things.erase(id)
-		if not _things.has(id):
-			var node: Node3D = Node3D.new()
-			var box: AABB = _heap(node, i.kind, n)
-			node.rotation.y = atan2(plan.out.x, plan.out.z) + (PI * 0.5 if i.kind in ["knife", "spoon"] else 0.0)
-			if i.kind in ["knife", "spoon"]:
-				box = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO) * box
-			add_child(node)
-			node.global_position = at
-			_things[id] = {"node": node, "n": n, "box": box, "at": at}
-		_things[id].at = at
-		var b: AABB = _things[id].box
-		pointer.boxes[id] = AABB(at + b.position, b.size).grow(0.008)
-	_extra.show_bag(not sim.carried(me_id, "bag").is_empty())
-
-
-## One to nine of a kind: a middle, a ring round it and some on top. Drawn as one.
-static func _heap(node: Node3D, kind: String, n: int) -> AABB:
-	var box: AABB = HeldView.box_of(kind)
-	var all: AABB = box
-	var spots: Array[Transform3D] = []
-	for k: int in n:
-		var a: float = k * TAU / 5.0
-		var out: float = maxf(box.size.x, box.size.z) * (0.0 if k == 0 else 0.55 if k > 5 else 0.95)
-		var t: Transform3D = Transform3D(Basis(Vector3.UP, k * 1.7), Vector3(cos(a) * out, box.size.y * 0.75 * (1 if k > 5 else 0), sin(a) * out))
-		spots.append(t)
-		all = all.merge(AABB(box.position + t.origin, box.size))
-	for row: Array in FoodMeshes.parts(HeldView.file_of(kind)):
-		if n == 1:
-			var m: MeshInstance3D = MeshInstance3D.new()
-			m.mesh = row[0]
-			m.transform = row[1]
-			node.add_child(m)
-			continue
-		var many: MultiMeshInstance3D = MultiMeshInstance3D.new()
-		many.multimesh = MultiMesh.new()
-		many.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		many.multimesh.mesh = row[0]
-		many.multimesh.instance_count = n
-		for k: int in n:
-			many.multimesh.set_instance_transform(k, spots[k] * (row[1] as Transform3D))
-		node.add_child(many)
-	return all
+	pointer.boxes = _things.show_all(bench)
+	_extra.show_cloth()
+	if drawn() != _drawn:
+		_drawn = drawn()
+		drawing.emit(_drawn.duplicate())
 
 
 ## Where a vessel stands when nobody lifts it. A pan turns its handle towards the person.
@@ -338,12 +299,19 @@ func _rest_of(id: int) -> Transform3D:
 
 # --- The body along the counter ---
 
+## Somebody or something took the person away from the stove, the worktop and the tap.
+func _is_lost(me: Person, delta: float) -> bool:
+	var near: bool = me.place == plan.place and [plan.stove, plan.counter, plan.tap].any(func(f: String) -> bool: return f != "" and sim.can_reach_fixture(me, f))
+	_lost_for = 0.0 if near else _lost_for + delta
+	return _lost_for > float(_k.look_at.lost_s)
+
+
 func _move_along(delta: float) -> void:
 	var push: float = input.step
 	if listening:
-		var edge: float = float(_k.look_at.edge) * 0.4
+		var edge: float = _k.look_at.edge
 		push += clampf((input.at.x - 1.0 + edge) / edge, 0.0, 1.0) - clampf((edge - input.at.x) / edge, 0.0, 1.0)
-	_want_along = clampf(_want_along + push * 1.1 * delta, plan.from_x + 0.75, plan.to_x - 0.7)
+	_want_along = clampf(_want_along + push * float(_k.look_at.walk_m_s) * delta, plan.from_x + 0.75, plan.to_x - 0.7)
 	_walk_in -= delta
 	if absf(plan.along(sim.person(me_id).pos) - _want_along) > 0.10 and _walk_in <= 0.0:
 		_walk_in = 0.2
@@ -373,12 +341,20 @@ func _point() -> void:
 	target = pointer.find(camera.project_ray_origin(input.at * size), camera.project_ray_normal(input.at * size), views)
 
 
+## The button goes down. An empty hand takes hold; a full one uses what it has, or puts it down.
 func _take() -> void:
-	if not is_open or not bench.held.is_empty():
+	if not is_open:
+		return
+	_forget_press()
+	if not bench.held.is_empty():
+		if bench.uses(target):
+			_using = true
+			_work_tool()
+		else:
+			_put()
 		return
 	if target.on == "knob":
 		_knob_held = true
-		_knob_from = 0.0
 		return
 	if target.on == "handle":
 		bench.turn_tap()
@@ -386,23 +362,39 @@ func _take() -> void:
 	_wheel_tilt = 0.0
 	tilt = 0.0
 	turn = 0.0
+	input.tipping = false  # a button that was down before does not tip what was only just lifted
 	var from: Vector3 = target.get("at", hand_at)
 	if bench.grab(target):
+		_took = true
+		_took_at = input.at
 		_tip_was = Vector3.INF
 		_held_view.global_position = from
 		look_again()
 
 
+## The button comes up. After a drag the thing is put down; after a plain click it stays in the hand, and so
+## it does over anything it would be used on: a bag of rice over a pot is never laid down beside it.
 func _let_go() -> void:
 	if not is_open:
 		return
-	if _knob_held:
-		_knob_held = false
-		if _knob_from == 0.0:
-			bench.turn_knob((bench.heat() + 1) % 4)
-		return
-	if bench.held.is_empty():
-		return
+	var turned: bool = _knob_held and _knob_from == 0.0
+	var dragged: bool = _took and _went > float(_k.hand.click_share)
+	_forget_press()
+	if turned:
+		bench.turn_knob((bench.heat() + 1) % 4)
+	elif dragged and not bench.held.is_empty() and not bench.uses(target):
+		_put()
+
+
+func _forget_press() -> void:
+	_knob_held = false
+	_knob_from = 0.0
+	_took = false
+	_went = 0.0
+	_using = false
+
+
+func _put() -> void:
 	var t: Dictionary = target.duplicate()
 	if t.has("local"):
 		t.local.y = bench.food[t.item].shape.rim_y() + float(_k.hand.lift_m) * 0.6
@@ -422,22 +414,32 @@ func _fly_back(some: Array, from: Vector3) -> void:
 		if some[0] in (views[id] as VesselView).food.pieces:
 			for p: FoodPieces.Piece in some:
 				p.held = true
-			_flying.append({"pieces": some, "from": from, "vessel": id, "t": 0.0})
+			flying.append({"pieces": some, "from": from, "vessel": id, "t": 0.0})
 			return
 
 
 func _land_all() -> void:
-	for fly: Dictionary in _flying:
+	for fly: Dictionary in flying:
 		for p: FoodPieces.Piece in fly.pieces:
 			p.held = false
 			p.awake = true
-	_flying.clear()
+	flying.clear()
 
 
+## The other button: what is in the hand works, and a bare hand presses.
 func _press() -> void:
 	if not is_open:
 		return
-	match String(bench.held.get("kind", "")):
+	if not bench.held.is_empty():
+		_work_tool()
+		return
+	_hands.press()
+	if bench.press(target):
+		look_again()
+
+
+func _work_tool() -> void:
+	match String(bench.held.kind):
 		"knife":
 			if chop_left <= 0.0:
 				chop_left = _k.hand.chop_s
@@ -446,10 +448,6 @@ func _press() -> void:
 		"spoon":
 			bench.scoop(target)
 			look_again()
-		"":
-			_hands.press()
-			if bench.press(target):
-				look_again()
 
 
 func _wheel(by: int) -> void:
@@ -459,21 +457,23 @@ func _wheel(by: int) -> void:
 		bench.turn_knob(bench.heat() + by)
 	elif bench.held.get("is", "") in ["vessel", "stuff"]:
 		_wheel_tilt = clampf(_wheel_tilt + by * float(_k.hand.wheel_deg), 0.0, float(_k.hand.most_tilt))
-	elif not bench.held.is_empty():
+	elif bench.held.get("is", "") in ["pieces", "lump"]:
 		turn += deg_to_rad(float(_k.hand.turn_deg)) * by
 	else:
 		if by > 0 and target.has("at"):
 			camera.focus = plan.along(target.at)
 			camera.focus_in = clampf(plan.towards(target.at), -0.2, 0.25)
-		camera.closer = clampf(camera.closer + by * 0.25, 0.0, 1.0)
+		camera.closer = clampf(camera.closer + by * float(_k.look_at.wheel_closer), 0.0, 1.0)
 
 
 ## What a held thing does each frame: tips, stirs, comes down.
 func _work(delta: float) -> void:
 	chop_left = maxf(0.0, chop_left - delta)
+	if _took:
+		_went = maxf(_went, input.at.distance_to(_took_at))
 	if _knob_held:
 		_knob_from += input.moved.x
-		if absf(_knob_from) > 0.05:
+		if absf(_knob_from) > float(_k.hand.knob_share):
 			bench.turn_knob(bench.heat() + int(signf(_knob_from)))
 			_knob_from = signf(_knob_from) * 0.0001
 	_run_tap(delta)
@@ -481,10 +481,10 @@ func _work(delta: float) -> void:
 		_tip(delta)
 	elif bench.held.get("kind", "") == "spoon":
 		_spoon(delta)
-	for fly: Dictionary in _flying.duplicate():
+	for fly: Dictionary in flying.duplicate():
 		fly.t += delta / 0.2
 		if fly.t >= 1.0:
-			_flying.erase(fly)
+			flying.erase(fly)
 			for p: FoodPieces.Piece in fly.pieces:
 				p.held = false
 				p.awake = true
@@ -502,10 +502,13 @@ func _run_tap(delta: float) -> void:
 	bench.run_tap(under, delta)
 
 
-## The button tips further as long as it is held, and the hand rights itself after. The wheel tips and stays.
+## Either button tips further as long as it is held, and the hand rights itself after. The wheel tips and stays.
+## Over an open pot a bag already leans a little, short of pouring.
 func _tip(delta: float) -> void:
 	var goal: float = _wheel_tilt
-	if input.tipping:
+	if bench.held.is == "stuff" and bench.uses(target):
+		goal = maxf(goal, float(_k.hand.ready_deg))
+	if input.tipping or _using:
 		goal = minf(tilt + float(_k.hand.tilt_deg_s) * 0.12, float(_k.hand.most_tilt))
 	tilt = lerpf(tilt, goal, 1.0 - exp(-8.0 * delta))
 	if tilt > 5.0:
@@ -541,122 +544,19 @@ func _spoon(delta: float) -> void:
 func _move_views(delta: float) -> void:
 	var soft: float = 1.0 - exp(-float(_k.hand.follow) * delta)
 	var in_hand: int = bench.held.get("item", 0)
-	hand_at = _goal_of_hand()
+	hand_at = _motion.goal()
 	for id: int in views:
 		var v: VesselView = views[id]
 		if id != in_hand and bench.spots[id] == Vector3.INF:
 			continue
-		var goal: Transform3D = _held_vessel(v) if id == in_hand else _rest_of(id)
+		var goal: Transform3D = _motion.vessel(v) if id == in_hand else _rest_of(id)
 		if v.global_transform.is_equal_approx(goal):
 			v.tilt_down = Vector3.DOWN if id != in_hand else v.tilt_down
 			continue
 		v.global_transform = Transform3D(Basis(v.global_basis.get_rotation_quaternion().slerp(goal.basis.get_rotation_quaternion(), soft)), v.global_position.lerp(goal.origin, soft))
 		v.tilt_down = (v.global_basis.inverse() * Vector3.DOWN).normalized() if id == in_hand else Vector3.DOWN
-	for id: int in _things:
-		var node: Node3D = _things[id].node
-		if not node.global_position.is_equal_approx(_things[id].at):
-			node.global_position = node.global_position.lerp(_things[id].at, soft)
-	_show_held(soft)
-
-
-## Where the lifted thing should be: over the target, high enough to clear it.
-func _goal_of_hand() -> Vector3:
-	var at: Vector3 = target.get("at", hand_at)
-	var up: float = 0.0
-	match String(bench.held.get("is", "")):
-		"":
-			if target.get("inside", false):  # an empty hand stays above the rim, on the line of sight
-				var rim: float = (views[target.item] as Node3D).global_position.y + bench.food[target.item].shape.rim_y() + 0.012
-				var eye: Vector3 = camera.global_position
-				return at.lerp(eye, clampf((rim - at.y) / maxf(eye.y - at.y, 0.01), 0.0, 0.8))
-			return at
-		"tool": return at
-		"pieces", "lump": up = _k.hand.lift_m
-		"vessel": up = _k.hand.vessel_lift_m if tilt < 10.0 else _k.hand.pour_lift_m
-		"stuff": up = _k.hand.pour_lift_m
-	if target.has("item") and views.has(target.get("item", 0)):
-		at.y = maxf(at.y, (views[target.item] as Node3D).global_position.y + bench.food[target.item].shape.rim_y())
-	elif target.on in ["counter", "sink"]:
-		at.y = plan.top_y
-		up *= 0.55
-	elif target.on in ["shelf", "mouth"]:
-		up = 0.0
-	return at + Vector3.UP * up
-
-
-func facing() -> Basis:
-	return Basis(Vector3.UP, atan2(plan.out.x, plan.out.z))
-
-
-## A vessel is held by its right side and tips to the left, its lip over the spot under the hand.
-func _held_vessel(v: VesselView) -> Transform3D:
-	var lean: float = deg_to_rad(tilt)
-	var s: VesselShape = v.food.shape
-	var r: float = s.half.x if s.flat else s.top_r
-	if target.on == "mouth":
-		return Transform3D(Basis(plan.right, lean * 0.6) * facing(), target.at)
-	var tipped: Basis = Basis(plan.out, lean) * facing()
-	var lip: Vector3 = tipped * Vector3(-r, s.rim_y(), 0) - Vector3.UP * 0.02
-	return Transform3D(tipped, hand_at - lip * clampf(tilt / 25.0, 0.0, 1.0))
-
-
-func _show_held(soft: float) -> void:
-	match String(bench.held.get("is", "")):
-		"pieces":
-			_held_view.show_pieces(bench.held.pieces, turn)
-			_held_view.global_basis = Basis.IDENTITY
-			_held_view.global_position = _held_view.global_position.lerp(hand_at, soft)
-		"lump":
-			_held_view.show_thing(bench.held.kind)
-			_held_view.global_basis = facing() * Basis(Vector3.UP, turn) * Basis(Vector3.BACK, 0.25)
-			_held_view.global_position = _held_view.global_position.lerp(hand_at, soft)
-		"stuff":
-			_held_view.show_thing(bench.held.kind)
-			var box: AABB = HeldView.box_of(bench.held.kind)
-			var b: Basis = Basis(plan.out, deg_to_rad(tilt * 1.15)) * facing()
-			_held_view.global_basis = b
-			_held_view.global_position = _held_view.global_position.lerp(hand_at - (b * Vector3(-box.size.x * 0.3, box.size.y, 0)) * clampf(tilt / 25.0, 0.0, 1.0), soft)
-		"tool": _show_tool(soft)
-		_:
-			if _flying.is_empty():
-				_held_view.clear()
-				return
-			var fly: Dictionary = _flying[0]
-			_held_view.show_pieces(fly.pieces, turn)
-			var home: Vector3 = fly.from
-			if views.has(fly.vessel):
-				home = (views[fly.vessel] as Node3D).global_transform * (fly.pieces[0] as FoodPieces.Piece).at
-			_held_view.global_position = (fly.from as Vector3).lerp(home, fly.t) + Vector3.UP * 0.05 * sin(PI * float(fly.t))
-
-
-func _show_tool(soft: float) -> void:
-	var kind: String = bench.held.kind
-	_held_view.show_thing(kind)
-	var at: Vector3 = hand_at
-	var b: Basis
-	var over: Node3D = views.get(target.get("item", 0))
-	if kind == "knife":
-		# Blade away from the person, edge down; it rocks as it comes down.
-		var down: float = sin(PI * clampf(chop_left / float(_k.hand.chop_s), 0.0, 1.0))
-		b = facing() * Basis(Vector3.UP, PI * 0.5 + 0.12 + turn) * Basis(Vector3.RIGHT, -PI * 0.5)
-		b = Basis(plan.right, 0.22 - 0.22 * down + sin(chop_left * 24.0) * 0.12 * down) * b
-		if over != null:
-			at.y = over.global_position.y + bench.food[target.item].shape.floor_y
-		at += Vector3.UP * lerpf(0.075, 0.022, down) - b * Vector3(0.10, 0.0125, 0.0)
-	else:
-		var inside: bool = target.get("inside", false) and over != null
-		var full: bool = bench.held.has("scoop")
-		b = Basis(plan.out, 0.30 if full else 0.95 if inside else 0.35) * Basis(plan.right, 0.45 if inside and not full else 0.1) * facing() * Basis(Vector3.UP, PI)
-		if full:
-			at += Vector3.UP * 0.07
-		elif inside:
-			at = over.global_transform * (target.local as Vector3)
-		else:
-			at += Vector3.UP * 0.03
-		at -= b * Vector3(0.135, 0.004, 0.0)
-		_held_view.show_scoop(bench.held.scoop.colour if full else Color.WHITE, full)
-	_held_view.global_basis = b
-	_held_view.global_position = _held_view.global_position.lerp(at, minf(1.0, soft * 1.6))
+	_things.step(soft)
+	_motion.show_held(soft)
 
 
 func _did(what: String, about: Dictionary) -> void:
@@ -666,24 +566,17 @@ func _did(what: String, about: Dictionary) -> void:
 
 # --- The model of the building ---
 
-## Marks and moving parts of the building this kitchen is in.
-func _find_parts(place: String) -> Dictionary:
+## Spots that the model of the building marks, by name.
+func _marks() -> Dictionary:
 	var marks: Dictionary = {}
-	var home: Node = null
-	var centre: Vector3 = sim.map.centre(place)
-	for m: Node in get_tree().root.find_children("stove_burner_3", "Marker3D", true, false):
-		var from: Vector3 = (m.get_parent() as Node3D).global_position
-		if Vector2(from.x - centre.x, from.z - centre.z).length() < 1.0:
-			home = m.get_parent()
-	if home != null:
-		for m: Node in home.find_children("*", "Marker3D", true, false):
+	if is_instance_valid(building):
+		for m: Node in building.find_children("*", "Marker3D", true, false):
 			marks[String(m.name)] = (m as Marker3D).global_position
-	return {"marks": marks, "home": home}
+	return marks
 
 
 func part(name_in: String) -> Node3D:
-	var home: Node = _parts.get("home")
-	return home.find_child(name_in, true, false) as Node3D if home != null and is_instance_valid(home) else null
+	return building.find_child(name_in, true, false) as Node3D if is_instance_valid(building) else null
 
 
 func _box_of_part(name_in: String) -> AABB:

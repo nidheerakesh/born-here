@@ -109,8 +109,10 @@ func sync(v: Dictionary) -> void:
 		var n: int = _how_many(l, form)
 		if mine.is_empty():
 			mine = _new(l, form, n)
-		elif mine[0].form != form or mine[0].size != l.size:
-			mine = _break(mine, l, form, n)
+		elif mine.any(func(p: Piece) -> bool: return p.form != form or p.size != l.size):
+			var still: Array[Piece] = mine.filter(func(p: Piece) -> bool: return p.form == form and p.size == l.size)
+			mine = mine.filter(func(p: Piece) -> bool: return p not in still)
+			mine = still + _break(mine, l, form, maxi(1, n - still.size()))
 		elif n != mine.size():
 			mine = _more_or_fewer(mine, l, form, n)
 		_weigh(mine, l)
@@ -228,9 +230,13 @@ func _place(p: Piece, i: int, n: int) -> void:
 ## Cutting, cracking, setting: every new bit starts where the one it came from lay.
 func _break(old: Array[Piece], l: Dictionary, form: String, n: int) -> Array[Piece]:
 	var out: Array[Piece] = []
+	var sum: float = 0.0
+	for p: Piece in old:
+		sum += p.g
 	for i: int in n:
 		var from: Piece = old[mini(i * old.size() / n, old.size() - 1)]
 		var p: Piece = _one(l, form)
+		p.g = sum / n
 		var each: int = maxi(1, ceili(float(n) / old.size()))
 		var side: float = (float(i % each) - (each - 1) * 0.5)
 		p.at = from.at + cut_along * side * 0.011 + Vector3(0, 0.004 * (i % 3), 0.006 * ((i * 7) % 3 - 1)) * (1.0 if each > 1 else 0.0)

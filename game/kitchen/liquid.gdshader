@@ -87,13 +87,17 @@ void fragment() {
 		c += vec3(0.30, 0.20, 0.05) * smoothstep(0.62, 0.9, w) * shimmer * colour.g;
 	}
 	float wall = smoothstep(0.90, 1.0, UV.x);
-	c = mix(c, c * 0.72 + 0.02, wall * 0.6);
+	// Clear water shows itself by a light edge and by glints that wander, as thick food does not.
+	float clear = (1.0 - smoothstep(0.35, 0.8, colour.a)) * (1.0 - thick) * step(oil, 0.99);
+	c = mix(c, mix(c * 0.72 + 0.02, vec3(0.93, 0.98, 1.0), clear), wall * mix(0.6, 0.75, clear));
+	float glint = smoothstep(0.60, 0.78, noise2(p * vec2(46.0, 78.0) + vec2(TIME * 0.22, -TIME * 0.16)) * 0.62 + noise2(p * 120.0 - TIME * 0.3) * 0.38) * clear;
+	c = mix(c, vec3(0.95, 0.99, 1.0), glint * 0.7);
 	c = mix(c, vec3(0.97, 0.96, 0.92), clamp(foam, 0.0, 0.8) * (1.0 - thick * 0.5));
 	ALBEDO = shown(c * CALM);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n), 0.0)).xyz);
 	ROUGHNESS = mix(mix(0.05, 0.24, thick), 0.35, setting);
 	SPECULAR = 0.55;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALPHA = clamp(alpha + rim * 0.35 + foam * 0.5 + wall * 0.12, 0.0, 1.0) * (1.0 - smoothstep(0.985, 1.0, UV.x) * step(oil, 1.5) * 0.5);
+	ALPHA = clamp(alpha + rim * 0.35 + foam * 0.5 + wall * mix(0.12, 0.55, clear) + glint * 0.35, 0.0, 1.0) * (1.0 - smoothstep(0.985, 1.0, UV.x) * step(oil, 1.5) * 0.5);
 	EMISSION = shown(c) * CALM * 0.06 * colour.a;
 }

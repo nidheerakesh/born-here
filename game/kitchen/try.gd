@@ -19,6 +19,7 @@ func start(o: Dictionary) -> void:
 	home.position = World.sim.map.centre("home")
 	for n: Node in home.find_children("*_flame_*", "MeshInstance3D", true, false):
 		(n as MeshInstance3D).visible = false
+	(home.find_child("goods_shelf", true, false) as Node3D).visible = false  # painted food, as in the town
 	for l: Node in home.find_children("*", "OmniLight3D", true, false):
 		(l as OmniLight3D).visible = o.get("lamps", "0") == "1"
 	var room: Node3D = (load("res://game/town/art_check.gd") as Script).new()
@@ -36,6 +37,7 @@ func start(o: Dictionary) -> void:
 		World.sim.make_item(kind, BAG[kind], Sim.in_bag(me), me.key())
 	kitchen = (load("res://game/kitchen/kitchen.tscn") as PackedScene).instantiate()
 	kitchen.listening = o.is_empty()
+	kitchen.building = home
 	add_child(kitchen)
 	kitchen.open("home/stove")
 

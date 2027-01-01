@@ -33,20 +33,31 @@
 "bed": {"bulk": {"rice": 1.25, "lentils": 1.25, "flour": 1.7, "sugar": 1.2, "salt": 1.0}, "gaps": 0.32, "dome_m": 0.006, "from_g": 12.0},
 "pool": {"thin_m": 0.0022, "oil_m": 0.0011},
 
-"hand": {"handful_g": 25.0, "spoon_g": 60.0, "lift_m": 0.085, "vessel_lift_m": 0.115, "pour_lift_m": 0.15, "follow": 16.0, "path_stir_m": 0.34, "stir_every_s": 0.3, "tilt_deg_s": 75.0, "wheel_deg": 9.0, "most_tilt": 118.0, "turn_deg": 22.0, "ask_every_s": 0.16, "chop_s": 0.42, "one_by_one_ml": 8.0, "slide_s": 0.2},
+"hand": {"click_share": 0.03, "knob_share": 0.05, "ready_deg": 20.0, "handful_g": 25.0, "spoon_g": 60.0, "lift_m": 0.085, "vessel_lift_m": 0.115, "pour_lift_m": 0.15, "follow": 16.0, "path_stir_m": 0.34, "stir_every_s": 0.3, "tilt_deg_s": 75.0, "wheel_deg": 9.0, "most_tilt": 118.0, "turn_deg": 22.0, "ask_every_s": 0.16, "chop_s": 0.42, "one_by_one_ml": 8.0, "slide_s": 0.2},
 "pour": {"from_deg": 26.0, "full_deg": 80.0, "vessel_ml_s": 260.0, "g_s": {"rice": 55, "lentils": 55, "flour": 45, "sugar": 14, "salt": 2.5, "chilli": 2.0, "turmeric": 1.5, "coriander": 3.0, "tea": 3.0, "oil": 22, "milk": 90}, "else_g_s": 20},
 "tap": {"ml_s": 130.0},
 "sip": {"ml_s": 90.0, "low_edge": 0.9},
 
-"look_at": {"eye_y": 1.66, "eye_out": 1.02, "eye_out_close": 0.68, "eye_y_close": 1.78, "aim_y": 0.93, "aim_in": 0.02, "fov": 46.0, "lean_s": 0.7, "glide": 4.0, "pan_m": 0.5, "edge": 0.16, "up_deg": 34.0, "closer_m": 0.52, "from_stove_m": 0.62, "ahead_m": 0.42, "body_out_m": 0.74},
-"counter": {"y": 0.9, "left_m": 1.1, "right_m": 1.4, "deep_m": 0.24, "inset_m": 0.05},
+"look_at_note": "the hand high on the screen: wide, shelf and stove; the hand low: near, over the worktop; wheel: closer still",
+"look_at": {
+  "wide": {"y": 1.60, "out": 1.55, "aim_y": 1.46, "aim_in": 0.0, "fov": 54.0},
+  "near": {"y": 1.78, "out": 0.92, "aim_y": 0.93, "aim_in": 0.02, "fov": 46.0},
+  "close": {"y": 1.78, "out": 0.68, "aim_y": 0.99},
+  "from_share": 0.42, "to_share": 0.60, "up_share": 0.16, "up_deg": 12.0, "start": [0.38, 0.44],
+  "closer_m": 0.52, "wheel_closer": 0.25, "lean_s": 0.7, "glide": 4.0, "edge": 0.064, "walk_m_s": 1.1,
+  "from_stove_m": 0.42, "body_out_m": 0.74, "deaf_s": 0.2, "lost_s": 0.6
+},
+"pad": {"dead": 0.18, "speed": 0.62},
+"counter": {"y": 0.9, "left_m": 1.1, "right_m": 1.4, "deep_m": 0.24, "spare_m": [-0.42, 0.42]},
+"stove": {"half_m": 0.30, "deep_m": 0.27},
+"cloth": {"cell_m": 0.165, "row_m": 0.155, "rows": 3, "least": 2, "from_stove_m": 0.95},
 
 "physics": {"scale": 10.0, "gravity": 7.5, "drag": 1.1, "spin_drag": 2.6, "water_drag": 7.0, "bounce": 0.12, "rub": 0.55, "slot_m": 60.0, "boil_push": 1.5, "wall_m": 0.32, "stir_push": 0.55},
 
 "told": {
   "too_far": "Too far away", "too_heavy": "Too heavy", "hands_full": "Both hands are full", "fixed": "It is fixed in place", "not_carrying": "Not in your hands",
   "full": "No room for more", "cannot": "That does not go there", "in_use": "The flame is taken", "not_a_vessel": "Nothing there to hold it", "nothing_there": "Nothing in it",
-  "bad_op": "That does not work", "bad_args": "That does not work", "no_such_item": "It is gone", "refused": "Not thirsty", "asleep": "Asleep", "dead": "Dead", "too_solid": "It does not cut", "else": "That does not work"
+  "bad_op": "That does not work", "bad_args": "That does not work", "no_such_item": "It is gone", "refused": "Not thirsty", "asleep": "Asleep", "dead": "Dead", "too_solid": "It does not cut", "no_board": "No board under it", "else": "That does not work"
 },
 "names": {"stove": "Stove", "tap": "Tap", "knob": "Stove: turn", "tap_on": "Tap: open", "tap_off": "Tap: close", "water": "Water", "milk": "Milk", "oil": "Oil"}
 }

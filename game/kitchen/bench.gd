@@ -158,6 +158,32 @@ func _grab_thing(t: Dictionary) -> bool:
 
 # --- Letting go ---
 
+## Whether a click here works with what is held instead of putting it down: the knife cuts, the spoon scoops,
+## a bag or a full pot pours, a cup is drunk from.
+func uses(t: Dictionary) -> bool:
+	var into: int = t.get("item", 0) if t.get("on", "") in ["piece", "vessel"] else 0
+	match String(held.get("is", "")):
+		"tool":
+			if held.kind == "knife":
+				return food.has(into) or t.get("on", "") == "thing" and _can_cut(t)
+			return food.has(into) and t.get("inside", true)
+		"stuff":
+			return food.has(into)
+		"vessel":
+			return (food.has(into) and into != held.item or t.get("on", "") == "mouth") and KitchenRules.mass(_inside(held.item)) > 0.0
+	return false
+
+
+func _can_cut(t: Dictionary) -> bool:
+	var i: Item = sim.item(t.get("item", 0))
+	return i != null and _k.pieces.has(i.kind)
+
+
+func _inside(vessel: int) -> Dictionary:
+	var v: Dictionary = sim.item(vessel).state.get("vessel", {})
+	return v if not v.is_empty() else {"items": [], "water": 0.0, "milk": 0.0, "oil": 0.0}
+
+
 ## Opens the hand over a target. Returns whether it stayed there; if not, it is back where it was.
 func release(t: Dictionary) -> bool:
 	if held.is_empty():
@@ -236,7 +262,7 @@ func _drop_thing(t: Dictionary) -> bool:
 	if is_food and into != null and food.has(into.id):
 		if held.is == "lump":
 			return _add_lump(i, into, t.get("local", Vector3.INF))
-		on = "counter"  # a bag of rice is set down beside the pot
+		return false  # a bag over an open pot stays in the hand
 	if held.is == "vessel" and on in ["stove", "piece", "vessel"] and _over_stove(t):
 		var r: Dictionary = ask(&"use", {"object": plan.stove, "item": i.id})
 		return _landed("set", i) if r.ok else _go_back(i)
@@ -260,7 +286,7 @@ func _drop_thing(t: Dictionary) -> bool:
 func _over_stove(t: Dictionary) -> bool:
 	if t.get("on", "") == "stove":
 		return true
-	return plan.stove != "" and t.has("at") and Vector2(t.at.x - plan.burner.x, t.at.z - plan.burner.z).length() < 0.16
+	return plan.stove != "" and t.has("at") and plan.on_stove(t.at)
 
 
 func _add_lump(i: Item, into: Item, local: Vector3) -> bool:
@@ -314,10 +340,8 @@ func _taken(but: int) -> Array:
 	var rows: Array = []
 	for id: int in spots:
 		var i: Item = sim.item(id)
-		if id != but and i != null and i.where.in == "place":
+		if id != but and i != null and (spots[id] as Vector3).is_finite() and absf((spots[id] as Vector3).y - plan.top_y) < 0.2:
 			rows.append([spots[id], CounterPlan.wide_of(i.kind)])
-	if plan.bag_at != Vector3.ZERO and not sim.carried(me_id, "bag").is_empty():
-		rows.append([plan.bag_at, CounterPlan.wide_of("basket")])
 	return rows
 
 
@@ -471,20 +495,27 @@ func scoop(t: Dictionary) -> bool:
 	return r.ok
 
 
-## The knife comes down on a piece: its lot is cut once.
+## The knife comes down on one piece and cuts it in two, or smaller if it was cut before.
 func chop(t: Dictionary, along_blade: Vector3 = Vector3.FORWARD) -> bool:
 	if t.get("on", "") != "piece":
-		if food.has(t.get("item", 0)):
+		if t.get("on", "") == "thing" and _can_cut(t):
+			say("no_board")
+		elif food.has(t.get("item", 0)):
 			did.emit("knock", {"vessel": t.item})
 		return false
 	var p: FoodPieces.Piece = t.piece
-	food[t.item].cut_along = Vector3(along_blade.z, 0, -along_blade.x).normalized()
-	var r: Dictionary = ask(&"cook", {"op": "cut", "vessel": t.item, "lot": p.lot})
+	var f: FoodPieces = food[t.item]
+	f.cut_along = Vector3(along_blade.z, 0, -along_blade.x).normalized()
+	var whole: float = 0.0
+	for q: FoodPieces.Piece in f.of_lot(p.lot):
+		whole += q.g
+	var r: Dictionary = ask(&"cook", {"op": "cut", "vessel": t.item, "lot": p.lot, "share": minf(p.g / maxf(whole, 0.001), 1.0)})
 	if not r.ok:
 		return false
 	if not r.data.changed:
 		did.emit("knock", {"vessel": t.item})
 		return false
+	p.lot = r.data.lot
 	_sync_food(sim.item(t.item))
 	did.emit("chop", {"vessel": t.item, "kind": p.kind, "local": p.at})
 	return true

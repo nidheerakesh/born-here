@@ -4,6 +4,11 @@ shader_type spatial;
 uniform vec3 skin : source_color = vec3(0.78, 0.55, 0.40);
 uniform vec3 cloth : source_color = vec3(0.86, 0.36, 0.22);
 
+// The sleeve runs on past the edge of the picture, also when the hand is far up at the shelf.
+void vertex() {
+	VERTEX.z += max(VERTEX.z - 0.35, 0.0) * 1.6;
+}
+
 void fragment() {
 	vec3 own = lit(skin);
 	vec3 warm = mix(own, own * vec3(1.05, 0.70, 0.62), COLOR.b * 0.55);

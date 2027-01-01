@@ -55,9 +55,11 @@ func _put(c: Control) -> void:
 # --- Which screen ---
 
 func show_start() -> void:
-	_kitchen_closed()
 	_player = null
 	if kitchen != null:
+		if kitchen.has_method("close"):
+			kitchen.call("close")
+		_kitchen_closed()
 		kitchen.queue_free()
 		kitchen = null
 	hud.visible = false
@@ -128,6 +130,7 @@ func show_kitchen(fixture: String) -> void:
 	hud.step_aside(true)
 	me.away = true
 	main.town.fixtures.hide_at(_kitchen_at)
+	kitchen.set("building", main.town.buildings.get(_kitchen_at))
 	kitchen.call("open", fixture)
 
 
@@ -137,6 +140,11 @@ func take_kitchen(k: Node) -> void:
 	k.connect("closed", _kitchen_closed)
 	if k.has_signal("told"):
 		k.connect("told", hud.tell)
+		k.set("shows_facts", false)
+	if k.has_signal("drawing"):
+		k.connect("drawing", func(ids: Array) -> void:
+			if _kitchen_at != "":
+				main.town.things.hide_at(_kitchen_at, ids))
 
 
 func _kitchen_closed() -> void:

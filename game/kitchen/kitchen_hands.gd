@@ -39,6 +39,7 @@ func _hand(mesh: Mesh) -> MeshInstance3D:
 	var m: MeshInstance3D = MeshInstance3D.new()
 	m.mesh = mesh
 	m.material_override = _paint
+	m.extra_cull_margin = 2.0  # the shader makes the sleeve longer
 	m.visible = false
 	add_child(m)
 	return m

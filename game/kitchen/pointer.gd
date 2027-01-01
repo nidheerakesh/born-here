@@ -7,8 +7,11 @@ var plan: CounterPlan
 var bench: Bench
 ## Boxes round things that are not vessels: {item id: AABB in the world}.
 var boxes: Dictionary = {}
-var knob: AABB
+## One for each burner.
+var knobs: Array[AABB] = []
 var handle: AABB
+
+static var _sizes: Dictionary = {}
 
 
 ## `views` are the vessels on show. The one in the hand is left out.
@@ -30,7 +33,7 @@ func find(eye: Vector3, ahead: Vector3, views: Dictionary) -> Dictionary:
 			if far < least:
 				least = far
 				best = {"on": "thing", "item": id, "at": eye + ahead * far, "far": far}
-	for pair: Array in [[knob, "knob"], [handle, "handle"]]:
+	for pair: Array in knobs.map(func(b: AABB) -> Array: return [b, "knob"]) + [[handle, "handle"]]:
 		if (pair[0] as AABB).size != Vector3.ZERO and in_hand == 0:
 			var far: float = _hit(pair[0], eye, ahead)
 			if far < least:
@@ -50,12 +53,12 @@ func _place(eye: Vector3, ahead: Vector3) -> Dictionary:
 	if on == null:
 		return NONE
 	var at: Vector3 = on
-	if plan.stove != "" and Vector2(at.x - plan.burner.x, at.z - plan.burner.z).length() < 0.17:
-		return {"on": "stove", "at": plan.burner}
+	if plan.on_stove(at):  # there is one flame, and whatever is put on the stove goes to it
+		return {"on": "stove", "at": plan.burner if bench.held.get("is", "") == "vessel" else at}
 	if plan.tap != "" and absf(plan.along(at) - plan.along(plan.basin)) < 0.36 and absf(plan.towards(at)) < 0.24:
 		return {"on": "sink", "at": plan.basin}
-	if plan.bag_at != Vector3.ZERO and at.distance_to(plan.bag_at) < 0.17:
-		return {"on": "bag", "at": plan.bag_at}
+	if plan.on_cloth(at):
+		return {"on": "bag", "at": at}
 	if plan.on_worktop(at, 0.12):
 		return {"on": "counter", "at": at}
 	return {"on": "none", "at": at}
@@ -66,8 +69,11 @@ func _in_vessel(id: int, v: VesselView, eye: Vector3, ahead: Vector3) -> Diction
 	var back: Transform3D = v.global_transform.affine_inverse()
 	var o: Vector3 = back * eye
 	var d: Vector3 = (back.basis * ahead).normalized()
-	if d.y > -0.05:
-		return {}
+	if d.y > -0.05:  # seen from the side or from below, as on the shelf: only its outside
+		var outside: AABB = _box_of(f.kind)
+		outside.size.y = maxf(outside.size.y, 0.035)  # a plate at the height of the eye is only a line
+		var side: float = _hit(outside, o, d)
+		return {} if side == INF else {"on": "vessel", "item": id, "at": v.global_transform * (o + d * side), "local": f.shape.inside(o + d * side, 0.012), "far": side, "inside": false}
 	var surface: float = f.shape.floor_y + maxf(maxf(float(f.mix.get("bed", 0.0)), float(f.mix.get("level", 0.0))), 0.008)
 	var rim: Vector3 = o + d * ((f.shape.rim_y() - o.y) / d.y)
 	var deep: Vector3 = o + d * ((surface - o.y) / d.y)
@@ -80,14 +86,20 @@ func _in_vessel(id: int, v: VesselView, eye: Vector3, ahead: Vector3) -> Diction
 			t.piece = p
 			t.at = v.global_transform * p.at
 		return t
-	var box: AABB = AABB()
-	for row: Array in FoodMeshes.parts(VesselView.MODELS[f.kind]):
-		var b: AABB = (row[1] as Transform3D) * (row[0] as Mesh).get_aabb()
-		box = b if box.size == Vector3.ZERO else box.merge(b)
-	var far: float = _hit(box.grow(0.004), o, d)
+	var far: float = _hit(_box_of(f.kind), o, d)
 	if far == INF:
 		return {}
 	return {"on": "vessel", "item": id, "at": v.global_transform * (o + d * far), "local": f.shape.inside(deep, 0.012), "far": far, "inside": false}
+
+
+static func _box_of(kind: String) -> AABB:
+	if not _sizes.has(kind):
+		var box: AABB = AABB()
+		for row: Array in FoodMeshes.parts(VesselView.MODELS[kind]):
+			var b: AABB = (row[1] as Transform3D) * (row[0] as Mesh).get_aabb()
+			box = b if box.size == Vector3.ZERO else box.merge(b)
+		_sizes[kind] = box.grow(0.004)
+	return _sizes[kind]
 
 
 func _piece_on(f: FoodPieces, o: Vector3, d: Vector3) -> FoodPieces.Piece:
