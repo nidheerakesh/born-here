@@ -10,7 +10,20 @@ func _all() -> void:
 	World.ask(&"sleep", {"wake": true})
 	for id: String in ["home", "house_1", "clinic", "tea_stall"]:
 		await _push(id)
+	await _stays_at_the_wall()
 	finish()
+
+
+## The person in the simulation stops a little further from a wall. The body is not drawn back for that.
+func _stays_at_the_wall() -> void:
+	for row: Array in [[0.2, true], [0.45, false]]:
+		put(sim.map.standing(Vector3(-36, 0, -13.5)))
+		await frames(5)
+		var at: Vector3 = player.global_position
+		World.me().pos += Vector3(float(row[0]), 0, 0)
+		await frames(90)
+		var went: float = player.global_position.distance_to(at)
+		say((went < 0.01) == row[1], "with the person %.2f m away the body goes %.2f m" % [row[0], went])
 
 
 func _push(id: String) -> void:

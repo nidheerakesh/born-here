@@ -174,7 +174,7 @@ func _ask_to_move(me: Person, went: Vector3, fast: float, run: bool, delta: floa
 		_go(global_position, run)
 	elif not moving and me.path.is_empty() and not me.activity.has("verb"):
 		var off: float = Vector2(me.pos.x - global_position.x, me.pos.z - global_position.z).length()
-		if off > 0.04 and off < 0.6:
+		if off > float(_body().rest_gap_m) and off < 0.6:
 			global_position = global_position.lerp(Vector3(me.pos.x, 0, me.pos.z), 1.0 - exp(-delta * 4.0))
 
 
