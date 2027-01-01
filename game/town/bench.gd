@@ -24,7 +24,7 @@ func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	var main: Node3D = (load("res://game/main.tscn") as PackedScene).instantiate()
-	main.set("save_file", "user://bench.dat")
+	(main.get("lives") as Lives).folder = "user://bench"
 	add_child(main)
 	_run(main, float(o.get("seconds", "15")))
 

@@ -2,8 +2,11 @@ extends Node3D
 ## The game: the start screen over the living town, then a life in it. Holds the town, the player and the screens.
 
 
-## Where the life is kept. Tests and tools use another file.
-var save_file: String = "user://life.dat"
+var lives: Lives = Lives.new()
+## The id of the life that is played, under which it is kept.
+var life: String = ""
+## Whether the last time it was written down went well.
+var kept: bool = false
 var town: Town = Town.new()
 var player: Player
 var screens: Screens = Screens.new()
@@ -66,35 +69,39 @@ func to_start() -> void:
 
 
 func has_life() -> bool:
-	return FileAccess.file_exists(save_file)
+	return not lives.all().is_empty()
 
 
 ## A new town, with the player as they made themselves, waking at home on the first morning.
 func new_life(called: String, sex: String, look: Dictionary, seed_value: int = 0) -> void:
-	World.start_new(seed_value if seed_value != 0 else randi())
+	_take(Sim.new_game(seed_value if seed_value != 0 else randi()))
 	# Nothing has happened yet, so this is who was born and not a change to a life.
 	World.me().name = called
 	World.me().sex = sex
 	looks = {World.player_id: look}
+	life = lives.fresh()
 	_begin()
 	_first_morning()
 	player.stand_where_i_am()
 	town.things.sync()
 
 
-func go_on() -> bool:
-	var f: FileAccess = FileAccess.open(save_file, FileAccess.READ)
-	if f == null:
+## False when the life cannot be read. Then nothing has changed.
+func go_on(id: String) -> bool:
+	var got: Dictionary = lives.wake(id, World.player_id)
+	if got.is_empty():
 		return false
-	var got: Variant = f.get_var()
-	if not (got is Dictionary and (got as Dictionary).has("sim")):
-		return false
-	var s: Sim = Sim.new()
-	s.from_dict(got.sim)
-	World.use_sim(s)
+	_take(got.sim)
 	looks = got.looks
+	life = id
 	_begin()
 	return true
+
+
+func _take(s: Sim) -> void:
+	var old: Sim = World.sim
+	World.use_sim(s)
+	Lives.free_of(old)
 
 
 func _begin() -> void:
@@ -124,17 +131,18 @@ func _first_morning() -> void:
 
 ## Writes the life down. The simulation is the same as if it had never stopped.
 func keep() -> bool:
-	var f: FileAccess = FileAccess.open(save_file, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_var({"sim": World.sim.to_dict(), "looks": looks})
+	if not playing:
+		return false  # asked for just before the life was left, which kept it already
+	kept = lives.keep(life, World.me().name, World.sim, looks)
 	_keep_in = float(Data.dict("play").save_every_s)
-	return true
+	return kept
 
 
+## Closes the game. A life that cannot be kept stays open the first time, on a screen that says so.
 func leave() -> void:
-	if playing:
-		keep()
+	if playing and not keep() and not screens.page is PausePage:
+		screens.show_pause()
+		return
 	get_tree().quit()
 
 
@@ -166,8 +174,8 @@ func _process(delta: float) -> void:
 		return
 	_mind_speed(delta)
 	_keep_in -= delta
-	if _keep_in <= 0.0:
-		keep()
+	if _keep_in <= 0.0 and not keep():
+		screens.hud.tell(Words.NOT_KEPT)
 
 
 ## Time runs faster while the lone player sleeps or is nursed. See docs/decisions.md, 6.
@@ -215,8 +223,7 @@ func shot(o: Dictionary) -> void:
 	while not built:
 		await get_tree().process_frame
 	var view: String = o.get("view", "play")
-	if save_file == "user://life.dat":
-		save_file = "user://shot.dat"
+	lives.folder = "user://shots"
 	if o.has("level"):
 		Settings.values.level = o.level
 		change_level()

@@ -10,6 +10,10 @@ func test_walls() -> void:
 	_run("part.tscn", "walls.gd")
 
 
+func test_saving() -> void:
+	_run("part.tscn", "saving.gd")
+
+
 func test_words() -> void:
 	_run("cases.tscn", "words_case.gd")
 

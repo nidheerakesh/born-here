@@ -5,6 +5,9 @@ class_name Words extends RefCounted
 const TITLE: String = "Born Here"
 const START: Dictionary = {"new": "New life", "go_on": "Go on", "settings": "Settings", "leave": "Leave"}
 const NO_LIFE: String = "No life has been kept yet"
+const UNREAD: String = "The kept life cannot be read"
+const NOT_KEPT: String = "This life is not kept: the file cannot be written"
+const LIVES: Dictionary = {"title": "Lives", "row": "%s, day %d", "unread": "A life that cannot be read", "delete": "Delete", "sure": "Delete %s?", "no": "No", "back": "Back"}
 const BUILDING: String = "The town, %d%%"
 const MAKE: Dictionary = {"title": "Who are you?", "name": "Name", "sex": "Sex", "f": "Woman", "m": "Man", "face": "Face", "tone": "Skin", "hair": "Hair", "hair_colour": "Hair colour", "eyes": "Eyes", "build": "Build", "outfit": "Clothes", "begin": "Be born", "back": "Back", "no_name": "The name is empty"}
 const PAUSE: Dictionary = {"title": "Paused", "go_on": "Go on", "settings": "Settings", "leave": "Start screen", "keys": "Keys", "saved": "Kept %s"}

@@ -21,7 +21,8 @@ func say(ok: bool, what: String) -> void:
 func boot(life: bool = true) -> void:
 	await get_tree().process_frame
 	main = (load("res://game/main.tscn") as PackedScene).instantiate()
-	main.set("save_file", "user://test_life.dat")
+	_lives().folder = "user://test_lives"
+	_sweep()
 	get_tree().root.add_child(main)
 	var longest: int = 0
 	while not main.get("built"):
@@ -36,9 +37,18 @@ func boot(life: bool = true) -> void:
 
 
 func finish() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_life.dat"))
+	_sweep()
 	print("DONE")
 	get_tree().quit()
+
+
+func _lives() -> Lives:
+	return main.get("lives")
+
+
+func _sweep() -> void:
+	for f: String in DirAccess.get_files_at(_lives().folder) if DirAccess.dir_exists_absolute(_lives().folder) else PackedStringArray():
+		DirAccess.remove_absolute(_lives().folder + "/" + f)
 
 
 func put(at: Vector3) -> void:
@@ -416,7 +426,7 @@ func _keep() -> void:
 	var pos: Vector3 = World.me().pos
 	main.call("to_start")
 	await frames(3)
-	var ok: bool = main.call("go_on")
+	var ok: bool = main.call("go_on", main.get("life"))
 	_know()
 	say(ok and World.me().money == money and absf(sim.clock.t - hour) < 1.0 and World.me().pos.distance_to(pos) < 1.0 and World.me().name == "Ada", "a kept life goes on where it was")
 	await frames(3)

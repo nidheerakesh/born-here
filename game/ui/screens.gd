@@ -68,6 +68,10 @@ func show_make() -> void:
 	_open(MakePage.new())
 
 
+func show_lives() -> void:
+	_open(LivesPage.new())
+
+
 func show_settings(back: Callable) -> void:
 	var p: SettingsPage = SettingsPage.new()
 	p.back = back

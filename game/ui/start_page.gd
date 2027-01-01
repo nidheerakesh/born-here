@@ -56,9 +56,13 @@ func _process(_delta: float) -> void:
 		_no.text = Words.BUILDING % int(screens.main.town.done * 100.0)
 
 
+## The one life there is, or the list of them.
 func _go_on() -> void:
-	if not screens.main.has_life() or not screens.main.go_on():
-		_no.text = Words.NO_LIFE
+	var all: Array[Dictionary] = screens.main.lives.all()
+	if all.size() > 1:
+		screens.show_lives()
+	elif all.is_empty() or not screens.main.go_on(all[0].id):
+		_no.text = Words.NO_LIFE if all.is_empty() else Words.UNREAD
 		_no.visible = true
 
 
