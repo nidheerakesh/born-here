@@ -99,6 +99,7 @@ func test_every_way_to_fail_changes_nothing() -> void:
 		["cook", {"op": "crack", "vessel": bowl}, "nothing_there"],
 		["cook", {"op": "flatten", "vessel": bowl}, "nothing_there"],
 		["cook", {"op": "cut", "vessel": pot, "lot": 999}, "nothing_there"],
+		["cook", {"op": "cut", "vessel": pot, "lot": lot, "share": 0}, "bad_args"],
 		["cook", {"op": "add", "vessel": bowl}, "nothing_there"],
 		["cook", {"op": "add", "vessel": bowl, "item": 99999}, "nothing_there"],
 		["cook", {"op": "add", "vessel": bowl, "item": far_egg}, "too_far"],
@@ -287,3 +288,22 @@ func test_cooking_with_a_strangers_food_is_noticed() -> void:
 	_do(&"cook", {"op": "add", "vessel": bowl, "item": shops, "amount": 10.0})
 	var seen: Array = heard.filter(func(e: Dictionary) -> bool: return e.type == &"theft")
 	check(seen.size() == 1 and seen[0].data.seen_by == [2] and seen[0].data.owner == "shop:market", "seen by her mother")
+
+
+func test_the_knife_cuts_one_piece() -> void:
+	_start()
+	var board: int = _new("board")
+	_do(&"cook", {"op": "add", "vessel": board, "item": _new("onion", 120.0)})
+	var v: Dictionary = sim.item(board).state.vessel
+	var whole: int = v.items[0].id
+	var first: int = _do(&"cook", {"op": "cut", "vessel": board, "lot": whole, "share": 0.5}).data.lot
+	check(first != whole and KitchenRules.lot(v, whole).size == 1.0 and KitchenRules.lot(v, first).size == 0.5, "one onion cut, one whole: %s" % [v.items])
+	close(KitchenRules.lot(v, first).g, 60.0, 0.0001, "half the weight is cut")
+	same(_do(&"cook", {"op": "cut", "vessel": board, "lot": whole, "share": 1.0}).data.changed, true, "the other one")
+	_do(&"cook", {"op": "cut", "vessel": board, "lot": first, "share": 0.25})
+	# However somebody chops, no weight goes astray and like pieces lie together.
+	for n: int in 200:
+		var l: Dictionary = v.items[n % v.items.size()]
+		_do(&"cook", {"op": "cut", "vessel": board, "lot": l.id, "share": 0.3})
+	close(KitchenRules.grams(v, "onion"), 120.0, 0.0001, "all the onion is still there")
+	check(v.items.size() <= 8, "%d lots" % v.items.size())

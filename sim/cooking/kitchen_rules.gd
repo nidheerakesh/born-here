@@ -217,6 +217,23 @@ static func cut(v: Dictionary, only: int = 0) -> bool:
 	return changed
 
 
+## Cuts only a share of one lot, such as the piece under the knife. Returns the lot the cut part
+## is in now, or 0 when it cannot be cut any smaller.
+static func cut_part(v: Dictionary, id: int, share: float) -> int:
+	var whole: Dictionary = lot(v, id)
+	var parts: Array = _whole_grains(v, [[id, share]])
+	if parts.is_empty():
+		return 0
+	if parts[0][1] >= ALL:
+		return id if cut(v, id) else 0
+	var n: Dictionary = whole.duplicate()
+	n.g = whole.g * parts[0][1]
+	if not cut({"items": [n]}, id):
+		return 0
+	whole.g -= n.g
+	return _join(v, n)
+
+
 static func crack(v: Dictionary, only: int = 0) -> bool:
 	var changed: bool = false
 	for i: Dictionary in v.items:
@@ -508,6 +525,11 @@ static func _give_lot(a: Dictionary, b: Dictionary, id: int, share: float) -> in
 				break
 	if b.id in _cracks:
 		n.shell = 0
+	return _join(b, n)
+
+
+## Puts a lot with others like it, or beside them. Returns the id it has there.
+static func _join(b: Dictionary, n: Dictionary) -> int:
 	for s: Dictionary in b.items:
 		if _alike(s, n):
 			var total: float = s.g + n.g

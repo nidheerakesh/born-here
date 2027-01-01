@@ -25,7 +25,7 @@
   "garlic": {"name": "Garlic", "unit": "g", "piece_g": 30, "portion": 30, "keeps_days": 30},
   "ginger": {"name": "Ginger", "unit": "g", "portion": 30, "keeps_days": 20},
   "green_chilli": {"name": "Green chilli", "unit": "g", "portion": 20, "keeps_days": 8},
-  "coriander": {"name": "Coriander leaves", "unit": "g", "portion": 20, "keeps_days": 3},
+  "coriander": {"name": "Coriander powder", "unit": "g", "portion": 20, "keeps_days": 200},
   "curry_leaves": {"name": "Curry leaves", "unit": "g", "portion": 10, "keeps_days": 5},
   "chilli": {"name": "Chilli powder", "unit": "g", "portion": 20},
   "turmeric": {"name": "Turmeric", "unit": "g", "portion": 20},

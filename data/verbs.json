@@ -1,5 +1,5 @@
 {
-  "move_to": {"need": {}, "may": {"pos": "vec3", "place": "text", "run": "bool"}},
+  "move_to": {"need": {}, "may": {"pos": "vec3", "place": "text", "run": "bool", "find_way": "bool"}},
   "take": {"need": {"item": "int"}, "may": {"amount": "num", "slot": "text"}},
   "put": {"need": {"item": "int"}, "may": {"amount": "num", "into": "int", "place": "text", "pos": "vec3"}},
   "give": {"need": {"item": "int", "to": "int"}, "may": {"amount": "num"}},

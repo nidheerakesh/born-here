@@ -16,9 +16,9 @@ func apply(sim: Sim, actor: Person, _verb: StringName, args: Dictionary) -> Dict
 	actor.running = args.get("run", false)
 	if actor.activity.get("verb", "") == "work":
 		actor.activity = {}
-	# A player steers a few steps at a time, so short hops go straight there.
-	if actor.is_player and not args.has("place"):
-		actor.path = [target]
+	# A player steers a few steps at a time, so short hops go straight there, up to any wall.
+	if actor.is_player and not args.has("place") and not args.get("find_way", false):
+		actor.path = sim.map.steer(actor.pos, target)
 	else:
 		actor.path = sim.map.route(actor.pos, target)
 	return done({"steps": actor.path.size()})

@@ -7,4 +7,5 @@ shots
 build
 reference
 tests
-art/blender
+art/blender/**
+!art/blender/**/*.gd

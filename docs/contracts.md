@@ -75,7 +75,7 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 
 | Verb | Arguments | What happens | Fails with |
 | --- | --- | --- | --- |
-| `move_to` | pos or place, run | Walks there over time. A player with `pos` goes straight; everyone else uses the paths | `no_such_place` |
+| `move_to` | pos or place, run, find_way | Walks there over time. A player with `pos` goes straight, at most round a corner, and stops at walls, unless `find_way` is true; everyone else uses the paths | `no_such_place` |
 | `take` | item, amount, slot hands/bag | Picks up all or part. Taking what is someone else's works, and is a `theft` event | `no_such_item`, `too_far`, `too_heavy`, `hands_full`, `fixed` |
 | `put` | item, amount, into or pos | Puts down or into a container | `no_such_item`, `not_carrying`, `too_far`, `full` |
 | `give` | item, to, amount | Hands over, ownership goes too | `no_such_person`, `too_far`, `not_carrying`, `too_heavy` |
@@ -92,7 +92,7 @@ Arguments and types are in `data/verbs.json` and are checked before a system see
 | `play` | kind, object, stop | Fun: sit, ball, music, swim, fish. `activity` is `{verb: "play", kind, object?, since}` | `not_here`, `closed`, `too_ill`, `too_far`, `in_use`, `bad_kind`, `cannot` |
 | `visit_clinic` | none | Sees the clinic: pays the fee. The sickest of the actor and those of the same home standing close is treated | `not_here`, `closed`, `no_money`, `not_needed` |
 
-`cook` ops: `add` item to vessel by `amount`; `take` a `share` of `lot` from vessel `into` another vessel; `pour` vessel `into` another; `stir`; `cut` a lot, or everything; `crack`; `flatten`.
+`cook` ops: `add` item to vessel by `amount`; `take` a `share` of `lot` from vessel `into` another vessel; `pour` vessel `into` another; `stir`; `cut` a `share` of a lot, a whole lot, or everything; `crack`; `flatten`.
 
 ## Events
 

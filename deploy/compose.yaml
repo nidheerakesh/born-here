@@ -5,7 +5,7 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile
       args:
-        WITH_GAME: "${WITH_GAME:-0}"
+        WITH_GAME: "${WITH_GAME:-1}"
     image: born-here
     restart: unless-stopped
     environment:

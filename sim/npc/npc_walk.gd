@@ -17,10 +17,7 @@ static func go(sim: Sim, p: Person, pos: Vector3) -> bool:
 		pos = spot(sim, p, pos)
 		if sim.near(p, pos, 0.25):
 			return true  # no room anywhere near
-	if p.is_player and p.place != place:
-		sim.submit(p.id, &"move_to", {"place": place})  # a player with a position would go straight through walls
-	else:
-		sim.submit(p.id, &"move_to", {"pos": pos})
+	sim.submit(p.id, &"move_to", {"pos": pos, "find_way": true})
 	return false
 
 

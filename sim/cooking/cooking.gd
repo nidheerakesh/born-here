@@ -129,6 +129,12 @@ func _cook(sim: Sim, actor: Person, args: Dictionary) -> Dictionary:
 		return _move(sim, actor, i, args)
 	if KitchenRules.empty(v):
 		return fail("nothing_there")
+	if op == "cut" and args.has("lot") and args.has("share"):
+		if args.share <= 0.0:
+			return fail("bad_args")
+		var part: int = KitchenRules.cut_part(v, only, minf(args.share, 1.0))
+		i.state.by = actor.id
+		return done({"changed": part != 0, "lot": part if part != 0 else only})
 	var changed: bool = true
 	match op:
 		"stir": KitchenRules.stir(v)
